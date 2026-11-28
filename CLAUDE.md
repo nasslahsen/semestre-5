@@ -278,8 +278,12 @@ formules en direct. Pas de texte « Essaie : … Observe : … » sous les figur
 il prenait de la place sans aider) ; `R.figure` ignore `essai`. Format large conseillé (960 × 540).
 
 **Règle permanente : une figure tient sur un écran.** `R.figure` pose le dessin à gauche, les commandes à droite, sur toute la largeur de la colonne (la même que le texte, les tableaux et les blocs « Jouer » : mêmes bords gauche et droit) ; le bloc entier tient sous la barre, sans défilement (le dessin se
-réduit). Les nombres en direct (`f.direct`) vont sous le dessin (`directCote: true` pour les mettre à droite) ; une
-ligne trop large est réduite, au plus de 30 % : au-delà, la couper en plusieurs lignes. Peu de commandes, noms de
+réduit). Le texte et les nombres en direct (`f.direct`) vont sous le dessin, en taille normale (demandé par l'utilisatrice : à
+droite, il se comprime) ; `directCote: true` seulement par exception. Pas de colonne de droite à moitié vide : une figure
+sans commandes, ou dont les commandes ne sont que des boutons (étapes, recommencer), devient un seul bloc centré (dessin,
+boutons sur une ligne, texte), largeur plafonnée ; curseurs et bascules restent à droite. Des espacements réguliers dans
+le dessin (mêmes marges entre les blocs et jusqu'au cadre). Une ligne de formule trop large est réduite, au plus de 30 % :
+au-delà, la couper en plusieurs lignes. Peu de commandes, noms de
 curseur courts (sur une ligne), étiquettes du dessin d'au moins 16 dans le viewBox. Vérifier avec
 `node tests/navigateur/ecran.js <id>` aux deux tailles d'écran.
 

@@ -23,7 +23,7 @@ NIVEAU(SIS.rejouable({
         { html: "Le poste est sûr : le port 3389 est filtré", aide: "Un seul port filtré ne protège pas les trois autres ouverts." },
         { html: "SSH est le risque principal", aide: "La version de SSH est récente ; regarde les deux autres services." },
         { html: "La version de SMB et Telnet en clair révèlent une cible non corrigée, à traiter en priorité", juste: true }
-      ], { colonnes: 1, ok: function () { j.bravo("La détection de version a fait son travail : elle désigne la cible non corrigée."); j.expliquer("SMBv1 est le protocole exploité par WannaCry (chapitre 7) ; Telnet passe en clair."); j.suite(); } });
+      ], { colonnes: 1, ok: function () { j.bravo("La détection de version a fait son travail : elle désigne la cible non corrigée."); j.expliquer("SMBv1 est le protocole exploité par WannaCry (chapitre 1) ; Telnet passe en clair."); j.suite(); } });
     } },
     { nom: "Le premier signal", jouer: function (j, n) {
       SIS.scene(n.g, { icones: ["reseau", "bouclier"], titre: "Trois jours avant l'attaque", sous: "ce que l'IDS aurait pu voir" });
