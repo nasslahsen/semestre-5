@@ -15,6 +15,8 @@
 PLATEFORME.parcours("informatique", {
   // Pages libres : chaque page de cours suit sa matière (pas de plan imposé Intuition / Formalisation / Exemple / Formules clés).
   pagesLibres: true,
+  // « Teste-toi » en fin de chapitre : questions et réponses cachées (questions.js)
+  questions: true,
   // Versions courtes (court/chapitre-<n>.html) : l'essentiel, puis les questions d'examen ; accès sous le titre du chapitre.
   court: [1, 2, 3, 4, 5, 6, 19, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18],
   // podcasts des chapitres (lecteur sous le titre de la page du chapitre)
