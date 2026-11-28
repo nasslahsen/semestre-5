@@ -452,7 +452,7 @@
     "Suite": "Next", "Jouer": "Play", "Rejouer": "Play again", "Étape faite": "Step done", "J'ai fait cette étape": "I did this step",
     // écran de niveau
     "BOSS · ": "BOSS · ", "RÉVISION · ": "REVIEW · ", "EXERCICES · ": "EXERCISES · ", "Revenir au cours": "Back to the lesson",
-    "ÉTAPE": "STEP", "Étape": "Step", "Voir la réponse": "Show the answer", "Passer": "Skip",
+    "ÉTAPE": "STEP", "Étape": "Step", "Voir la réponse": "Show the answer", "Teste-toi": "Test yourself", "questions sur tout le chapitre": "questions on the whole chapter", "Passer": "Skip",
     "Cette question n'a pas de réponse toute prête : passe-la.": "This question has no ready-made answer: skip it.",
     "Réponse : ": "Answer: ", "Revenir au bilan": "Back to the results", "Continuer": "Continue", "Terminer le niveau": "Finish the level",
     "Pas tout à fait. Regarde la figure.": "Not quite. Look at the picture.", "Effacer": "Clear", "Vérifier": "Check",

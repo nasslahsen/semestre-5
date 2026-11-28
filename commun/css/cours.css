@@ -322,6 +322,16 @@ html[data-module="biomateriaux"] details.corrige p { margin-top: 10px; margin-bo
 .court-lien a { font-weight: 600; }
 .court-note { color: #4a4f5c; margin: 0 0 6px; }
 .question-court { margin: 22px 0 0; }
+/* « Teste-toi » en fin de chapitre : une grande section repliée, les questions dedans */
+details.teste-toi { margin: 18px 0 26px; border: 1.5px solid var(--trait); border-radius: 22px; background: var(--fond-doux); }
+details.teste-toi > summary { list-style: none; cursor: pointer; min-height: 72px; display: flex; align-items: center; gap: 14px; padding: 12px 24px; font: 700 19px "Bricolage Grotesque", Inter, sans-serif; }
+details.teste-toi > summary::-webkit-details-marker { display: none; }
+details.teste-toi > summary small { display: block; font: 600 14px Inter, sans-serif; color: var(--jeu-texte); margin-bottom: 2px; }
+details.teste-toi > summary::after { content: ""; margin-left: auto; width: 12px; height: 12px; border-right: 3px solid var(--encre); border-bottom: 3px solid var(--encre); transform: rotate(45deg); transition: transform .15s; }
+details.teste-toi[open] > summary::after { transform: rotate(-135deg); }
+details.teste-toi[open] { padding: 0 24px 24px; }
+details.teste-toi[open] > summary { margin: 0 -24px; border-bottom: 1.5px solid var(--trait); }
+details.teste-toi .question-court .q { color: var(--encre); }
 .question-court .q { margin: 0 0 2px; font-weight: 600; font-size: 18px; line-height: 1.4; }
 .question-court .q span { font: 700 16px "JetBrains Mono", monospace; color: var(--jeu-texte); margin-right: 4px; }
 .question-court details.corrige > div, .question-court details.corrige > p { padding: 0 20px; }

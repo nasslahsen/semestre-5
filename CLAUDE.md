@@ -56,6 +56,9 @@ modules/<id>/              un dossier par module actif
   court/chapitre-<n>.html  version courte d'un chapitre (demandée par l'utilisatrice) : l'essentiel sans chiffres de marché ni
                            historique détaillé, schémas repris, puis 6 à 10 questions d'examen à réponse cachée ; `court: [ids]`
                            de module.js ajoute l'accès « Version courte » sous le titre de la page du chapitre
+  questions.js             « Teste-toi » (demandé par l'utilisatrice) : en fin de page de chapitre, une grande section repliée avec
+                           toutes les questions du chapitre, chaque réponse cachée derrière « Voir la réponse » ; `questions: true`
+                           de module.js, QUESTIONS[<chapitre>] = [[question, [ligne de réponse, …]]], tout tiré des pages de cours
   audio/                   podcasts des chapitres (m4a, AAC mono 64 kb/s) : `podcasts[<chapitre>]` de module.js, lecteur sous le titre
   liens-cours.js           pour chaque étape de chaque niveau, la section du cours qui l'explique (généré)
   sources/                 PDF du cours (jamais commités ni publiés, voir .gitignore)
