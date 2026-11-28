@@ -408,7 +408,8 @@
     essai.style.display = "none";
     if (o.direct === false) direct.style.display = "none";
     function ajuster() {
-      var dh = direct.parentNode === zd && direct.offsetHeight ? direct.offsetHeight + 12 : 0;
+      var dh = (direct.parentNode === zd && direct.offsetHeight ? direct.offsetHeight + 12 : 0) +
+        (reglages.parentNode === zd && reglages.offsetHeight ? reglages.offsetHeight + 12 : 0);
       svgs.forEach(function (s, i) {
         var hmax = "calc((var(--h-fig) - " + dh + "px - " + 12 * (svgs.length - 1) + "px) / " + svgs.length + ")";
         s.style.maxHeight = hmax;
@@ -425,22 +426,21 @@
         d.style.fontSize = "";
         if (d.scrollWidth > d.clientWidth + 1) d.style.fontSize = Math.max(0.7, d.clientWidth / d.scrollWidth * 0.98).toFixed(3) + "em";
       });
-      // texte passé à droite mais trop large pour la colonne, même réduit : il revient sous le dessin, pour de bon
-      if (direct.parentNode === cote && !o.directCote) {
-        var deborde = direct.scrollWidth > direct.clientWidth + 1 || [].some.call(direct.querySelectorAll(".katex-display, .katex-ligne"), function (d) { return d.scrollWidth > d.clientWidth + 1; });
-        if (deborde) { direct.dataset.large = "1"; zd.appendChild(direct); ajuster(); rangerFigure(racine); serrer(); }
-      }
     }
     if (global.MutationObserver) new global.MutationObserver(function () { if (!attente) { attente = true; requestAnimationFrame(serrer); } })
       .observe(direct, { childList: true, subtree: true, characterData: true });
+    // les polices des formules arrivent après le premier rendu et élargissent les lignes : on revérifie une fois chargées
+    if (global.document && document.fonts && document.fonts.ready) document.fonts.ready.then(function () { requestAnimationFrame(serrer); });
+    if (global.addEventListener) global.addEventListener("load", function () { requestAnimationFrame(serrer); });
     // une figure sans rien à droite prend toute la largeur : vérifié dès que ses commandes sont posées (juste après ce
     // montage), puis à chaque commande ajoutée ou retirée, sans attendre la fin du chargement de la page
-    // sans commandes à droite, le texte en direct (ce que dit la figure quand on la touche) passe à droite du dessin :
-    // la colonne n'est pas vide et le dessin garde une taille raisonnable ; il revient sous le dessin si des commandes arrivent
+    // le texte en direct reste sous le dessin, en taille normale (demandé par l'utilisatrice : à droite, il se comprime) ;
+    // une figure sans commandes passe en une colonne, centrée, largeur plafonnée
+    // des commandes réduites à quelques boutons (étapes, recommencer) passent sous le dessin, au-dessus du texte :
+    // la figure devient un seul bloc centré, sans colonne de droite à moitié vide ; curseurs et bascules restent à droite
     function ranger() {
-      var sansCommandes = !reglages.childNodes.length && essai.style.display === "none";
-      if (sansCommandes && direct.parentNode === zd && !direct.dataset.large) { cote.appendChild(direct); ajuster(); serrer(); }
-      else if (!sansCommandes && !o.directCote && direct.parentNode === cote) { zd.appendChild(direct); ajuster(); }
+      var simple = reglages.childNodes.length && !reglages.querySelector("input, select, .curseur") && !o.directCote;
+      if (simple && reglages.parentNode === cote) { zd.insertBefore(reglages, direct.parentNode === zd ? direct : null); reglages.classList.add("sous"); ajuster(); }
       rangerFigure(racine);
     }
     if (global.requestAnimationFrame) requestAnimationFrame(ranger);

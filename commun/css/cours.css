@@ -99,6 +99,9 @@ th { font-weight: 600; background: var(--fond-doux); }
 .fig-cote { min-width: 0; max-height: var(--h-fig); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 4px 4px 0; }
 .fig .reglages { margin: 0; }
 .fig .reglages:empty { display: none; }
+/* quelques boutons seulement : sous le dessin, centrés, sur une ligne */
+.fig .reglages.sous { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; }
+.fig .reglages.sous .boutons { margin: 0; justify-content: center; }
 @media (max-width: 900px) {
   .fig { grid-template-columns: minmax(0, 1fr); width: auto; margin-left: 0; max-height: none; }
   .fig-cote { max-height: none; }

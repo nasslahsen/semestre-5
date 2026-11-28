@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var R = RM, A = SIS, C = A.C;
-  var f = R.figure("fig-preuves", { largeur: 960, hauteur: 340, titre: "Exigence = preuve",
+  var f = R.figure("fig-preuves", { largeur: 960, hauteur: 365, titre: "Exigence = preuve",
     essai: "<strong>Essaie</strong> : touche l'exigence, puis chaque preuve. <strong>Observe</strong> : une exigence sans preuve n'est qu'une promesse." });
   var items = [
     { x: 20, y: 110, w: 300, h: 130, t: "Exigence", sous: "la bonne prescription arrive sur le bon patient", texte: "ce que le système doit garantir.", coul: C.jeu, pale: C.jeuPale },
@@ -12,7 +12,7 @@
   ];
   A.explorer(f, items, { fond: function (g) {
     [1, 2, 3].forEach(function (k) { A.relier(g, items[0], items[k], { ep: 4, coul: C.doux }); });
-    A.texte(g, "Preuves : comment le fournisseur le démontre", [780, 333], { taille: 15, coul: C.doux });
+    A.texte(g, "Preuves : comment le fournisseur le démontre", [780, 345], { taille: 16, coul: C.doux });
   }, invite: "Touche l'exigence." });
 
   var E = [
