@@ -252,7 +252,7 @@ QUESTIONS[10] = [
   ["Qu'est-ce qu'un SPOF, à quels niveaux en trouve-t-on, et quel est le remède ?", ["Un point de défaillance unique : un maillon dont la panne interrompt tout.", "Hardware, logiciel, humain.", "La redondance."]]
 ];
 
-// Sécurité, chapitre 6 (id 12) : Préparer une attaque réseau
+// Sécurité, chapitre 5 (id 12) : Préparer une attaque réseau
 QUESTIONS[12] = [
   ["Donne les sept phases de la kill chain de la séance 2.", ["Reconnaissance.", "Armement.", "Livraison.", "Exploitation.", "Installation.", "C2 (pilotage).", "Objectifs."]],
   ["Pourquoi découper une attaque en phases aide-t-il le défenseur ?", ["Chaque phase prépare la suivante : si on en casse une, la chaîne s'arrête."]],
@@ -270,7 +270,7 @@ QUESTIONS[12] = [
   ["Pourquoi la détection de version est-elle la plus dangereuse ?", ["Connaître la version exacte d'un logiciel, c'est savoir s'il a une faille connue non corrigée."]]
 ];
 
-// Sécurité, chapitre 7 (id 13) : Notions de réseaux
+// Sécurité, chapitre 6 (id 13) : Notions de réseaux
 QUESTIONS[13] = [
   ["Qu'est-ce que le modèle OSI ?", ["Un cadre conceptuel normatif à 7 couches qui standardise les fonctions de communication réseau entre systèmes hétérogènes."]],
   ["Donne les sept couches OSI, de 7 à 1.", ["Application, présentation, session, transport, réseau, liaison, physique."]],
@@ -292,7 +292,7 @@ QUESTIONS[13] = [
   ["Quels équipements visent les attaques de couche 2 ? Et de couche 3 ?", ["Couche 2 : les switchs (table MAC, ARP, VLAN).", "Couche 3 : les routeurs (adresses IP, ICMP, DNS du routeur)."]]
 ];
 
-// Sécurité, chapitre 8 (id 14) : Attaques des couches 2 et 3
+// Sécurité, chapitre 7 (id 14) : Attaques des couches 2 et 3
 QUESTIONS[14] = [
   ["Cite les quatre vulnérabilités courantes des équipements réseau.", ["Firmware obsolète ou non corrigé.", "Identifiants par défaut (admin/admin).", "Services de gestion exposés à Internet.", "Configurations par défaut non sécurisées (Telnet, SNMP v1/v2)."]],
   ["Quelles attaques visent un switch (couche 2) ?", ["ARP spoofing / poisoning.", "MAC flooding.", "VLAN hopping."]],
@@ -311,7 +311,7 @@ QUESTIONS[14] = [
   ["Comment se protéger d'une inondation ICMP, et quel critère est touché ?", ["Limiter ou désactiver les réponses ICMP, utiliser des solutions anti-DDoS.", "La disponibilité."]]
 ];
 
-// Sécurité, chapitre 9 (id 15) : Couches 4 à 7, Wi-Fi et télémaintenance
+// Sécurité, chapitre 8 (id 15) : Couches 4 à 7, Wi-Fi et télémaintenance
 QUESTIONS[15] = [
   ["Pourquoi FTP (21) et Telnet (23) sont-ils visés ?", ["Ils transmettent en clair, sans chiffrement : sniffing et vol de données."]],
   ["SSH (22), SMTP (25), DNS (53) : pourquoi chacun est-il visé ?", ["SSH : force brute pour accéder aux serveurs.", "SMTP : spam et phishing.", "DNS : attaques DDoS."]],
@@ -335,7 +335,7 @@ QUESTIONS[15] = [
   ["Et les manques techniques, de conception et physiques ?", ["Pas de cryptographie, équipements mal configurés.", "Conception aléatoire, administration sans maîtrise de la sécurité.", "Sécurité physique des équipements négligée."]]
 ];
 
-// Sécurité, chapitre 10 (id 16) : Cloisonner le réseau
+// Sécurité, chapitre 9 (id 16) : Cloisonner le réseau
 QUESTIONS[16] = [
   ["Quel est l'objectif de la séance 3 ?", ["Donner des recommandations pour la conception et la configuration du réseau hospitalier, pour qu'il soit le moins vulnérable possible."]],
   ["Quels objectifs de sécurité intégrer à la conception d'un réseau ?", ["Le triangle d'or (confidentialité, intégrité, disponibilité) plus la traçabilité."]],
@@ -354,7 +354,7 @@ QUESTIONS[16] = [
   ["Pourquoi l'analyse des risques vient-elle en premier ?", ["C'est elle qui dit quelles zones sont critiques."]]
 ];
 
-// Sécurité, chapitre 11 (id 17) : Défense en profondeur et architectures
+// Sécurité, chapitre 10 (id 17) : Défense en profondeur et architectures
 QUESTIONS[17] = [
   ["Donne la définition de la défense en profondeur.", ["Des barrières selon la criticité du bien à protéger, en couches : si une couche est franchie, les autres peuvent réagir."]],
   ["Cite les couches de défense du cours.", ["Sécurité physique.", "Pare-feu.", "IDS / IPS.", "VPN.", "Journalisation, supervision.", "Solutions antivirales."]],
@@ -378,7 +378,7 @@ QUESTIONS[17] = [
   ["Comment applique-t-on Purdue à la sécurité réseau ?", ["Pare-feu industriels à chaque frontière.", "Une DMZ industrielle (IDMZ) stricte.", "Inspection profonde des protocoles (DPI).", "Accès distants (télémaintenance) sécurisés."]]
 ];
 
-// Sécurité, chapitre 12 (id 18) : Gestion centralisée et disponibilité
+// Sécurité, chapitre 11 (id 18) : Gestion centralisée et disponibilité
 QUESTIONS[18] = [
   ["Qu'est-ce qu'une gestion réseau centralisée, et qu'apporte-t-elle ?", ["Piloter configuration, accès, supervision, journalisation et correctifs de tous les équipements depuis une plateforme commune.", "Cohérence, visibilité, rapidité de réaction."]],
   ["Pourquoi le plan de gestion est-il la cible numéro un ?", ["Un attaquant qui obtient un accès d'administration sur un pare-feu ou un switch peut changer les règles et contourner toute la segmentation."]],

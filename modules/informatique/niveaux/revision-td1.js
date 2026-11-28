@@ -48,7 +48,7 @@ NIVEAU(SIS.rejouable({
         { html: "Une menace", aide: "Une menace vient de l'extérieur et veut nuire. Le robot est un maillon du système." },
         { html: "Une vulnérabilité logicielle", aide: "Le problème n'est pas un défaut de logiciel : c'est qu'il n'y a qu'un seul maillon." },
         { html: "Un point de défaillance unique (SPOF)", juste: true }
-      ], { colonnes: 1, ok: function () { j.bravo("Sa panne arrête tout le circuit : c'est la définition du SPOF (chapitre 10)."); j.suite(); } });
+      ], { colonnes: 1, ok: function () { j.bravo("Sa panne arrête tout le circuit : c'est la définition du SPOF (chapitre 4 de la sécurité)."); j.suite(); } });
     } }
   ]
 }));

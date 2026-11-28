@@ -58,13 +58,13 @@ PLATEFORME.parcours("informatique", {
     { id: 9, titre: "Le cadre réglementaire", sous: "Loi 05-20, DGSSI, DNSSI, loi 09-08, normes et règlements internationaux", ligne: "Loi 05-20, loi 09-08, normes", sousModule: "securite" },
     { id: 10, titre: "Le vocabulaire du risque", sous: "Menace, vulnérabilité, attaque, surface d'attaque, kill chain, risque, incident, SPOF", ligne: "Menace, vulnérabilité, risque, SPOF", sousModule: "securite" },
     { id: 11, td: true, numero: "TD 1", titre: "Centre d'oncologie du CHU Atlas", sous: "AMDEC du circuit de chimiothérapie, choix entre deux offres, plan d'audit et mode dégradé", ligne: "AMDEC, choix d'offre, audit, mode dégradé", sousModule: "sis" },
-    { id: 12, titre: "Préparer une attaque réseau", sous: "Kill chain, MITRE ATT&CK, reconnaissance passive et active, Nmap", ligne: "Kill chain, ATT&CK, reconnaissance, Nmap", sousModule: "securite" },
-    { id: 13, titre: "Notions de réseaux", sous: "Modèles OSI et TCP/IP, encapsulation, IPv4 et IPv6, ports, équipements", ligne: "OSI, TCP/IP, ports, switch et routeur", sousModule: "securite" },
-    { id: 14, titre: "Attaques des couches 2 et 3", sous: "Équipements vulnérables, ARP spoofing, MAC flooding, VLAN hopping, ICMP flood", ligne: "ARP spoofing, MAC flooding, ICMP flood", sousModule: "securite" },
-    { id: 15, titre: "Couches 4 à 7, Wi-Fi et télémaintenance", sous: "Ports vulnérables, empoisonnement DNS, 0-day, rogue AP, evil twin, WPA", ligne: "Ports, DNS, 0-day, Wi-Fi, télémaintenance", sousModule: "securite" },
-    { id: 16, titre: "Cloisonner le réseau", sous: "Sécurité dès la conception, VLAN, DMZ, règles de cloisonnement", ligne: "Conception, VLAN, DMZ, règles", sousModule: "securite" },
-    { id: 17, titre: "Défense en profondeur et architectures", sous: "Couches de défense, VPN et IPsec, SD-WAN, tri-tiers, zero trust, Purdue", ligne: "VPN, IPsec, SD-WAN, zero trust, Purdue", sousModule: "securite" },
-    { id: 18, titre: "Gestion centralisée et disponibilité", sous: "Plan de gestion, politiques d'administration, outils, suppression des SPOF", ligne: "Administration, outils, haute disponibilité", sousModule: "securite" }
+    { id: 12, numero: 5, titre: "Préparer une attaque réseau", sous: "Kill chain, MITRE ATT&CK, reconnaissance passive et active, Nmap", ligne: "Kill chain, ATT&CK, reconnaissance, Nmap", sousModule: "securite" },
+    { id: 13, numero: 6, titre: "Notions de réseaux", sous: "Modèles OSI et TCP/IP, encapsulation, IPv4 et IPv6, ports, équipements", ligne: "OSI, TCP/IP, ports, switch et routeur", sousModule: "securite" },
+    { id: 14, numero: 7, titre: "Attaques des couches 2 et 3", sous: "Équipements vulnérables, ARP spoofing, MAC flooding, VLAN hopping, ICMP flood", ligne: "ARP spoofing, MAC flooding, ICMP flood", sousModule: "securite" },
+    { id: 15, numero: 8, titre: "Couches 4 à 7, Wi-Fi et télémaintenance", sous: "Ports vulnérables, empoisonnement DNS, 0-day, rogue AP, evil twin, WPA", ligne: "Ports, DNS, 0-day, Wi-Fi, télémaintenance", sousModule: "securite" },
+    { id: 16, numero: 9, titre: "Cloisonner le réseau", sous: "Sécurité dès la conception, VLAN, DMZ, règles de cloisonnement", ligne: "Conception, VLAN, DMZ, règles", sousModule: "securite" },
+    { id: 17, numero: 10, titre: "Défense en profondeur et architectures", sous: "Couches de défense, VPN et IPsec, SD-WAN, tri-tiers, zero trust, Purdue", ligne: "VPN, IPsec, SD-WAN, zero trust, Purdue", sousModule: "securite" },
+    { id: 18, numero: 11, titre: "Gestion centralisée et disponibilité", sous: "Plan de gestion, politiques d'administration, outils, suppression des SPOF", ligne: "Administration, outils, haute disponibilité", sousModule: "securite" }
   ],
   niveaux: [
     { id: "informatique-medicale", chapitre: 1, titre: "Informatique médicale, matériel et logiciel", cours: true, pret: true },
