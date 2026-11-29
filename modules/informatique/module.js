@@ -30,6 +30,12 @@ PLATEFORME.parcours("informatique", {
     8: { titre: "Les principes de la sécurité", duree: "22 min", fichier: "audio/chapitre-8.m4a" },
     9: { titre: "Le cadre réglementaire", duree: "24 min", fichier: "audio/chapitre-9.m4a" },
     10: { titre: "Le vocabulaire du risque", duree: "22 min", fichier: "audio/chapitre-10.m4a" },
+    12: { titre: "Préparer une attaque réseau", duree: "21 min", fichier: "audio/chapitre-12.m4a" },
+    13: { titre: "Notions de réseaux", duree: "26 min", fichier: "audio/chapitre-13.m4a" },
+    14: { titre: "Attaques des couches 2 et 3", duree: "21 min", fichier: "audio/chapitre-14.m4a" },
+    15: { titre: "Couches 4 à 7, Wi-Fi et télémaintenance", duree: "23 min", fichier: "audio/chapitre-15.m4a" },
+    16: { titre: "Cloisonner le réseau", duree: "23 min", fichier: "audio/chapitre-16.m4a" },
+    17: { titre: "Défense en profondeur et architectures", duree: "23 min", fichier: "audio/chapitre-17.m4a" },
   },
   // Documents reçus (titres seulement : les fichiers restent hors du dépôt) ; page « Mon suivi ».
   documents: {
