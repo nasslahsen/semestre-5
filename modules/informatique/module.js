@@ -37,6 +37,7 @@ PLATEFORME.parcours("informatique", {
     15: { titre: "Couches 4 à 7, Wi-Fi et télémaintenance", duree: "23 min", fichier: "audio/chapitre-15.m4a" },
     16: { titre: "Cloisonner le réseau", duree: "23 min", fichier: "audio/chapitre-16.m4a" },
     17: { titre: "Défense en profondeur et architectures", duree: "23 min", fichier: "audio/chapitre-17.m4a" },
+    18: { titre: "Gestion centralisée et disponibilité", duree: "20 min", fichier: "audio/chapitre-18.m4a" },
   },
   // Documents reçus (titres seulement : les fichiers restent hors du dépôt) ; page « Mon suivi ».
   documents: {
