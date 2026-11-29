@@ -25,7 +25,7 @@
 
 <article class="notion" id="n-circuit-patient">
 <h3>Suivre un patient à travers les modules</h3>
-<p class="chapeau">22 h 40 : un homme de 68 ans arrive aux urgences avec une douleur thoracique, sans pièce d'identité, accompagné d'un proche. Quels modules du SIH, quels processus et quels acteurs vont intervenir ?</p>
+<p class="chapeau">Le cours suit un homme de 68 ans arrivé aux urgences à 22 h 40, sans pièce d'identité : à chaque étape de son parcours interviennent un module du SIH, des processus et des acteurs.</p>
 
 <div id="fig-frise"></div>
 
@@ -48,7 +48,7 @@
 
 <article class="notion" id="n-identite">
 <h3>Création et vérification d'une identité</h3>
-<p class="chapeau">Sans CIN, la recherche affiche trois « Fatima Idrissi ». Laquelle est la patiente devant le guichet ? Se tromper, c'est soigner la mauvaise personne.</p>
+<p class="chapeau">Avant de créer une identité, l'agent d'admission la recherche et la contrôle, par la CIN ou la date de naissance ; l'identitovigilance évite ainsi les doublons et les collisions de dossiers.</p>
 <div id="fig-bpmn"></div>
 
 <p>Processus de création / vérification d'une identité (cours, en BPMN) : le patient se présente au guichet correspondant à sa catégorie (AC/1) ; l'agent d'admission recherche l'identité du patient (AC/2), puis :</p>
@@ -73,7 +73,7 @@
 
 <article class="notion" id="n-appariement">
 <h3>Algorithmes d'appariement et Golden Record</h3>
-<p class="chapeau">« BENJELLOUN » et « BENJELLOUNE », même prénom, même date de naissance, même CIN : une règle stricte dit « deux patients », un score dit « presque sûrement le même ».</p>
+<p class="chapeau">Pour savoir si deux enregistrements désignent le même patient, on compare leurs champs : l'appariement déterministe exige qu'ils soient identiques, le probabiliste calcule un score, et les doublons fusionnés donnent le Golden Record.</p>
 <div id="fig-score"></div>
 
 <p><b>Appariement déterministe</b> (règles strictes). Règle : si (NOM + PRÉNOM + DATE_DE_NAISSANCE) sont identiques → même patient. Exemple du cours : A = BENJELLOUN / AHMED / 15/03/1978 et B identique → MATCH (score = 100 %) ; C = BENJELLOUNE / AHMED / 15/03/1978 → PAS DE MATCH (faute de frappe).</p>
@@ -110,7 +110,7 @@
 
 <article class="notion" id="n-identitovigilance">
 <h3>Organisation de l'identitovigilance</h3>
-<p class="chapeau">Un doublon détecté, une collision à corriger, un bracelet oublié : qui s'en occupe ? L'identitovigilance est l'affaire de tout l'hôpital, à chacun son geste.</p>
+<p class="chapeau">L'identitovigilance mobilise tout l'hôpital : un comité fixe la politique, une cellule corrige doublons et collisions, et chaque service a ses gestes ; deux indicateurs en suivent la qualité.</p>
 <div id="fig-orga"></div>
 
 <div class="tableau"><table>
@@ -134,7 +134,7 @@
 
 <article class="notion" id="n-admission-facturation">
 <h3>Circuit admission → facturation</h3>
-<p class="chapeau">Le compte rendu de sortie parle d'une échographie qu'aucun acte saisi ne mentionne. La facture partira incomplète, et les statistiques de l'hôpital seront fausses.</p>
+<p class="chapeau">Le circuit admission → facturation va de l'ouverture du séjour au recouvrement ; à chaque étape, un oubli ou une erreur se paie en facture incomplète et en statistiques fausses.</p>
 <div id="fig-circuit"></div>
 
 <div class="tableau"><table>
@@ -161,7 +161,7 @@
 
 <article class="notion" id="n-circuit-lis">
 <h3>LIS : circuit d'un examen biologique</h3>
-<p class="chapeau">Une troponine est demandée aux urgences. Entre la prescription et le résultat, où passe le temps, et où naissent les erreurs ?</p>
+<p class="chapeau">Un examen biologique passe par trois phases, pré-analytique, analytique et post-analytique, qui se partagent le délai de rendu ; la première est le principal gisement d'erreurs.</p>
 <div id="fig-phases"></div>
 <div id="fig-tat"></div>
 
@@ -187,7 +187,7 @@
 
 <article class="notion" id="n-circuit-ris-pis">
 <h3>RIS et PIS : imagerie et médicament</h3>
-<p class="chapeau">Un scanner est demandé ; un antibiotique est prescrit. Deux circuits de cinq étapes, deux modules du SIH, et dans chacun un appareil dont l'ingénieur biomédical a la charge.</p>
+<p class="chapeau">Le RIS gère le circuit de l'imagerie et le PIS celui du médicament, chacun en cinq étapes, avec ses acteurs, ses risques, ses indicateurs et ses appareils suivis par l'ingénieur biomédical.</p>
 <div id="fig-ris"></div>
 <div id="fig-pis"></div>
 
@@ -212,7 +212,7 @@
 <h2>Bloc opératoire et circuit du sang</h2>
 
 <article class="notion" id="n-circuit-bloc">
-<p class="chapeau">Une prothèse de hanche est posée ce matin. Le SIH doit suivre le patient de la programmation au codage, et garder la trace du dispositif implanté.</p>
+<p class="chapeau">Le circuit du bloc opératoire suit le patient de la programmation au codage en cinq étapes, et garde la trace des dispositifs implantés, base de la matériovigilance.</p>
 <div id="fig-bloc"></div>
 
 <h4>Cinq étapes</h4>
@@ -248,7 +248,7 @@
 
 <article class="notion" id="n-circuit-sang">
 <h3>Le circuit transfusionnel</h3>
-<p class="chapeau">Une poche de sang part du dépôt vers un patient. Entre les deux, une seule erreur d'identité peut provoquer une incompatibilité ABO. Le SIH doit rapprocher prescription, poche et patient.</p>
+<p class="chapeau">Le circuit transfusionnel va de la prescription à la traçabilité en cinq étapes ; le SIH y rapproche prescription, poche et patient pour éviter l'incompatibilité ABO, sous la surveillance de l'hémovigilance.</p>
 <div id="fig-sang"></div>
 
 <h4>Cinq étapes</h4>
@@ -307,7 +307,7 @@
 
 <article class="notion" id="n-parc-dm">
 <h3>Le parc de DM et les DM communicants</h3>
-<p class="chapeau">Le scanner tombe en panne : tout le circuit RIS s'arrête. Un moniteur reste associé au patient qui a changé de chambre. Ces deux incidents partent d'un DM et arrivent dans le SIH : c'est le terrain de l'ingénieur biomédical.</p>
+<p class="chapeau">Le parc de DM se gère dans la GMAO, avec ses indicateurs ; les DM communicants posent leurs propres incidents quand leurs données arrivent dans le dossier patient.</p>
 <div id="fig-gmao"></div>
 
 <h4>Le parc de DM dans le SIH : la GMAO</h4>
@@ -351,7 +351,7 @@
 
 <article class="notion" id="n-tracabilite-dm">
 <h3>Traçabilité des DM et matrice des responsabilités</h3>
-<p class="chapeau">Une alerte de matériovigilance tombe sur un lot de prothèses. Il faut retrouver, vite, chaque patient qui en a reçu une. Seule la traçabilité le permet. Et quand un incident touche un DM, il faut savoir qui est responsable.</p>
+<p class="chapeau">La traçabilité des DM relie dispositif, lot et patient, ce qui permet de retrouver les patients concernés par une alerte ; une matrice dit qui est responsable de chaque activité.</p>
 <div id="fig-trace"></div>
 
 <h4>Trois traçabilités</h4>

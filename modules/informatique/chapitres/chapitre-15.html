@@ -24,7 +24,7 @@
 <h2>Couches 4 à 7 et DNS</h2>
 
 <article class="notion" id="n-ports-vulnerables">
-<p class="chapeau">Le scan de l'auditeur montre les ports 21, 23 et 445 ouverts sur le serveur du laboratoire. Pour un attaquant, chacun de ces numéros raconte déjà une histoire.</p>
+<p class="chapeau">Certains ports et protocoles sont des cibles connues, chacun pour une raison précise ; le cours liste aussi les principales attaques des couches 4 à 7.</p>
 <h4>Principaux ports et protocoles vulnérables</h4>
 <div class="tableau"><table>
 <tr><th>Port</th><th>Protocole</th><th>Pourquoi il est visé</th></tr>
@@ -59,7 +59,7 @@
 
 <article class="notion" id="n-dns-empoisonnement">
 <h3>DNS et empoisonnement du cache</h3>
-<p class="chapeau">Une infirmière tape l'adresse du portail de l'hôpital, sans faute. La page qui s'ouvre lui ressemble trait pour trait, et lui demande son mot de passe. Le nom était juste, c'est l'annuaire qui mentait.</p>
+<p class="chapeau">Le DNS traduit les noms de sites en adresses IP ; l'empoisonnement de son cache redirige tous les utilisateurs d'un résolveur vers un faux site, et il existe des parades pour les administrateurs comme pour les utilisateurs.</p>
 <h4>Fonctionnement normal du DNS</h4>
 <p>Le <b>DNS</b> (Domain Name System, système de noms de domaine) est l'annuaire d'Internet : il traduit les noms de sites lisibles par l'homme (ex. : <code>hôpital.santé.ma</code>) en adresses IP numériques (ex. : <code>142.250.179.196</code>) compréhensibles par les machines. On navigue sans mémoriser des suites de chiffres.</p>
 <p>Protocoles utilisés : <b>UDP port 53</b>, et TCP.</p>
@@ -99,7 +99,7 @@
 <h2>Vulnérabilités non corrigées et 0-day</h2>
 
 <article class="notion" id="n-zero-day">
-<p class="chapeau">Le correctif existe depuis trois mois, mais le serveur n'a jamais été redémarré pour l'installer. Ailleurs, une faille que personne ne connaît encore est déjà exploitée. Deux situations, un même mécanisme.</p>
+<p class="chapeau">Une faille non corrigée est exploitée avant que son correctif soit appliqué ; une faille 0-day l'est avant même que l'éditeur la connaisse.</p>
 <h4>Exploiter une faille avant le correctif</h4>
 <p>L'<b>exploitation de vulnérabilités non corrigées</b> est l'utilisation malveillante d'une faille de sécurité avant qu'un correctif (patch) n'ait été développé ou appliqué. Elle touche toutes les couches, de 1 à 7. Quand la faille n'est même pas encore connue de l'éditeur, on parle d'attaque <b>zero-day</b> (0-day).</p>
 <p>Une faille <b>0-day</b> est découverte et exploitée par des pirates avant même que les créateurs du logiciel ne soient au courant de son existence ou n'aient publié un correctif.</p>
@@ -129,7 +129,7 @@
 <h2>Wi-Fi et télémaintenance</h2>
 
 <article class="notion" id="n-wifi-telemaintenance">
-<p class="chapeau">Un agent branche sa propre borne Wi-Fi dans son bureau pour avoir du réseau. Un fabricant se connecte chaque semaine par VPN pour entretenir l'IRM. Deux portes qui étendent le réseau de l'hôpital au-delà de ses murs.</p>
+<p class="chapeau">Le Wi-Fi et la télémaintenance étendent le réseau de l'hôpital au-delà de ses murs : faux points d'accès, protocoles sans fil plus ou moins sûrs, et accès distants des fabricants.</p>
 <p>Le <b>Wi-Fi</b> et les <b>accès distants</b> ont un point commun : ils étendent le réseau de l'hôpital au-delà de ses murs, ce qui en fait des cibles privilégiées.</p>
 
 <h4>Deux faux points d'accès</h4>
@@ -169,7 +169,7 @@
 <h2>Autres menaces du réseau hospitalier</h2>
 
 <article class="notion" id="n-autres-menaces">
-<p class="chapeau">Toutes les menaces ne sont pas des attaques techniques. Un réseau conçu au hasard, sans politique ni procédure, est vulnérable avant même qu'un attaquant ne s'y intéresse.</p>
+<p class="chapeau">Toutes les menaces ne sont pas techniques : le cours termine par neuf manques d'organisation, de technique, de conception et de sécurité physique qui fragilisent un réseau hospitalier.</p>
 <p>Le cours termine la séance par neuf manques qui fragilisent un réseau hospitalier :</p>
 <div class="schema" id="sc-autres-menaces"></div>
 <div class="tableau"><table>

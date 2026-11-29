@@ -259,7 +259,8 @@ notion quand elle est seule dans sa section, ou quand elle est la première et q
 Pas de phrase qui redit une étiquette (« Version courte : … » sous « Version courte »), ni de bloc qui redit le titre juste au-dessus.
 
 Une page par notion, pour relire. Structure classique (vérifiée par `tests/static-check.js` sauf `pagesLibres`) :
-titre, `chapeau` (la situation qui rend la notion nécessaire), **Intuition**, au moins une figure
+titre, `chapeau` (une ou deux phrases qui disent directement ce que couvre la section : pas de mise en situation ni de
+question d'accroche, demandé par l'utilisatrice pour que la lecture reste fluide), **Intuition**, au moins une figure
 (`<div id="fig-...">`), **Formalisation**, **Exemple**, **Formules clés**. Un rappel de prérequis va sur la page,
 sous « Rappel : ... ». Pas de section de questions : l'entraînement est dans le jeu.
 

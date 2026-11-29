@@ -24,7 +24,7 @@
 <h2>La défense en profondeur</h2>
 
 <article class="notion" id="n-defense-couches">
-<p class="chapeau">Le pare-feu a laissé passer une pièce jointe piégée. Ce n'est pas la fin : derrière lui, d'autres barrières attendent. Une seule barrière, c'est un seul point de rupture.</p>
+<p class="chapeau">La défense en profondeur empile des barrières selon la criticité du bien : sécurité physique, pare-feu, IDS/IPS, VPN, journalisation et antivirus, pour que la chute d'une couche ne suffise pas.</p>
 <p>La <b>défense en profondeur</b> consiste à mettre en place des barrières, des mécanismes et des solutions <b>selon la criticité et l'importance du bien à protéger</b>, suivant une <b>approche en couches</b> : si une couche de sécurité de niveau inférieur est franchie, les autres couches peuvent réagir.</p>
 <div id="fig-couches"></div>
 
@@ -54,7 +54,7 @@
 <h2>VPN et IPsec</h2>
 
 <article class="notion" id="n-vpn-ipsec">
-<p class="chapeau">Le cardiologue consulte les ECG depuis chez lui, le fabricant entretient l'IRM depuis l'Allemagne. Leurs données traversent Internet : il faut un tunnel que personne ne peut lire ni modifier.</p>
+<p class="chapeau">Un VPN crée un tunnel chiffré pour les accès distants et les liaisons entre sites ; IPsec en est la suite de protocoles de référence, avec ses deux modes.</p>
 <p>Un <b>VPN</b> (Virtual Private Network, réseau privé virtuel) est un outil de cybersécurité qui crée un <b>tunnel chiffré sécurisé</b> entre un appareil et Internet, en masquant son adresse IP et ses données.</p>
 <ul>
 <li>Il fournit : <b>authentification</b>, <b>intégrité</b>, <b>confidentialité</b>.</li>
@@ -100,7 +100,7 @@
 <h2>SD-WAN et tri-tiers</h2>
 
 <article class="notion" id="n-sdwan-tritiers">
-<p class="chapeau">Un CHU, trois centres de santé de quartier et un cabinet de radiologie doivent partager le DPI et le PACS. Deux questions se posent : comment relier les sites, et comment ranger les serveurs dans le datacenter.</p>
+<p class="chapeau">Le SD-WAN relie les sites distants par plusieurs liaisons pilotées par logiciel, et l'architecture tri-tiers range les serveurs d'une application en trois zones séparées par des pare-feu.</p>
 <h4>SD-WAN : relier les sites</h4>
 <p>Le <b>SD-WAN</b> (Software Defined Wide Area Network) est l'architecture moderne par excellence pour connecter des <b>sites distants</b> : hôpitaux périphériques, cliniques, cabinets de radiologie.</p>
 <p><b>Principe</b> : le SD-WAN <b>virtualise le contrôle du réseau</b>. Il combine plusieurs liaisons physiques (par exemple une fibre et un secours en 4G/5G ou VSAT) et gère le trafic de manière intelligente, par logiciel.</p>
@@ -139,7 +139,7 @@
 <h2>Zero trust et comparaison</h2>
 
 <article class="notion" id="n-zero-trust">
-<p class="chapeau">Un poste du bureau des entrées est infecté par un rançongiciel. Dans un grand LAN ouvert, il voit le PACS, le DPI et tous les autres postes. Dans un réseau zero trust, il ne voit presque rien.</p>
+<p class="chapeau">Le zero trust n'accorde la confiance à personne d'office, découpe le réseau en îlots et vérifie chaque accès ; on le compare ensuite au SD-WAN et au tri-tiers.</p>
 <p>L'architecture <b>zero trust</b> (micro-segmentation) est recommandée pour la <b>gestion des accès</b>.</p>
 <ul>
 <li><b>Aucun utilisateur ni aucun appareil</b> externe n'est d'office digne de confiance (sur site ou à distance, jamais approuvé d'office).</li>
@@ -180,7 +180,7 @@
 <h2>Le modèle de Purdue</h2>
 
 <article class="notion" id="n-purdue">
-<p class="chapeau">Un virus arrivé par le courriel d'un employé ne doit jamais pouvoir arrêter une turbine. À l'hôpital, la même idée protège les automates du traitement d'air ou de l'eau, et les équipements qui n'ont pas d'antivirus.</p>
+<p class="chapeau">Le modèle de Purdue segmente les réseaux industriels pour séparer l'OT de l'IT, en niveaux allant de l'entreprise jusqu'aux capteurs ; à l'hôpital, il protège les automates et les équipements sans antivirus.</p>
 <p>Le <b>modèle de Purdue</b> (Purdue Reference Model) est un standard mondial utilisé pour structurer l'architecture des <b>réseaux industriels</b> et sécuriser les environnements <b>OT</b> (Operational Technology, technologies opérationnelles) par rapport aux réseaux <b>IT</b> (Information Technology, informatique d'entreprise).</p>
 <p>Il a été développé dans les années 1990 à l'université de Purdue, puis intégré dans la norme internationale de cybersécurité des réseaux industriels <b>ISA/IEC 62443</b>.</p>
 
