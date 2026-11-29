@@ -24,7 +24,7 @@
 <h2>Équipements vulnérables et attaques</h2>
 
 <article class="notion" id="n-vuln-equipements">
-<p class="chapeau">Le switch du bloc opératoire a toujours son mot de passe d'usine, et son interface d'administration répond depuis Internet. Avant même de parler d'attaque, l'équipement est déjà une porte ouverte.</p>
+<p class="chapeau">Les équipements réseau ont des vulnérabilités courantes avant même toute attaque, et chaque type d'équipement a ses attaques propres : les switchs en couche 2, les routeurs en couche 3.</p>
 <h4>Vulnérabilités courantes des équipements réseau</h4>
 <ul>
 <li><b>Firmware obsolète ou non corrigé</b> : des failles connues (CVE) restent sans correctif.</li>
@@ -61,7 +61,7 @@
 <h2>ARP spoofing</h2>
 
 <article class="notion" id="n-arp-spoofing">
-<p class="chapeau">Le poste du laboratoire envoie ses résultats au serveur. Tout semble normal, mais chaque paquet passe d'abord par la machine d'un intrus branché sur le même switch. Le coupable : un protocole qui croit tout ce qu'on lui dit.</p>
+<p class="chapeau">ARP associe une adresse IP à une adresse MAC sans rien vérifier ; l'ARP spoofing en profite pour placer l'attaquant au milieu des échanges, et le switch a des parades pour l'en empêcher.</p>
 <h4>Fonctionnement normal du protocole ARP</h4>
 <p>Sur un réseau local, une machine connaît l'<b>adresse IP</b> de son destinataire, mais le switch achemine les trames grâce à l'<b>adresse MAC</b>. Le protocole <b>ARP</b> fait le lien entre les deux :</p>
 <ol>
@@ -110,7 +110,7 @@
 <h2>Inondation ICMP</h2>
 
 <article class="notion" id="n-icmp-flood">
-<p class="chapeau">Le serveur de télémétrie des moniteurs ne répond plus. Personne n'y est entré : il est simplement noyé sous des milliers de « ping » par seconde.</p>
+<p class="chapeau">L'inondation ICMP est un déni de service : la cible est submergée de demandes d'écho ; plusieurs sources en font une DDoS, et quelques parades la limitent.</p>
 <h4>Principe</h4>
 <p>Un <b>ping flood</b> (inondation ICMP) est une attaque par <b>déni de service</b> : l'attaquant tente de submerger un appareil ciblé avec des paquets de <b>demande d'écho ICMP</b>, rendant la cible inaccessible au trafic normal.</p>
 <p>Lorsque le trafic d'attaque provient de plusieurs appareils, l'attaque devient une <b>DDoS</b> (déni de service distribué).</p>

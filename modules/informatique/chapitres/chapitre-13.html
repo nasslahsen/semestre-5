@@ -24,7 +24,7 @@
 <h2>Les modèles OSI et TCP/IP</h2>
 
 <article class="notion" id="n-osi-tcpip">
-<p class="chapeau">Pour savoir où frappe une attaque (« couche 2 », « couche 7 »), il faut d'abord savoir ce que fait chaque couche. Le modèle OSI est la carte qui sert de référence.</p>
+<p class="chapeau">Le modèle OSI décrit la communication réseau en sept couches, chacune avec son rôle et son unité de données ; le modèle TCP/IP les regroupe en quatre.</p>
 <p>Le <b>modèle OSI</b> (Open System Interconnection) est un cadre conceptuel normatif à <b>7 couches</b> qui standardise les fonctions de communication réseau entre systèmes hétérogènes.</p>
 <div id="fig-osi"></div>
 
@@ -65,7 +65,7 @@
 <h2>Encapsulation, IPv4 et IPv6</h2>
 
 <article class="notion" id="n-encapsulation-ip">
-<p class="chapeau">Une page web demandée au portail patient part comme un message HTTP et arrive comme une suite de bits sur un câble. Entre les deux, chaque couche ajoute son enveloppe.</p>
+<p class="chapeau">À l'envoi, chaque couche ajoute son en-tête aux données (encapsulation), à la réception chacune retire le sien ; IPv4 et IPv6 diffèrent par la taille, la notation et la configuration des adresses.</p>
 <div id="fig-encap"></div>
 
 <h4>Encapsulation et désencapsulation</h4>
@@ -104,7 +104,7 @@
 <h2>Services, ports et protocoles</h2>
 
 <article class="notion" id="n-ports-protocoles">
-<p class="chapeau">Sur le même serveur tournent le portail web, la messagerie et le DNS. Quand un paquet arrive, comment la machine sait-elle à quel programme le donner ? Par son numéro de port.</p>
+<p class="chapeau">Un service écoute sur un port, un protocole fixe les règles de l'échange et un socket associe une adresse IP et un port ; les ports se répartissent en trois plages.</p>
 <p>Les services, ports et protocoles réseaux sont les piliers de la communication informatique.</p>
 <ul>
 <li><b>Service</b> : application qui écoute sur un port, comme un serveur web (HTTP) ou un serveur de messagerie (SMTP).</li>
@@ -152,7 +152,7 @@
 <h2>Switchs, routeurs et switchs multicouches</h2>
 
 <article class="notion" id="n-equipements-reseau">
-<p class="chapeau">Dans le local technique d'un étage, plusieurs boîtiers clignotent. Lequel relie les postes entre eux, lequel sort vers Internet, et lequel est le plus exposé ? Chaque équipement travaille à une couche différente.</p>
+<p class="chapeau">Le hub, le switch, le routeur et le switch multicouche ne travaillent pas à la même couche ni avec la même intelligence, ce qui décide aussi des attaques qui les visent.</p>
 <ul>
 <li><b>Switch</b> (commutateur réseau) : connecte des périphériques sur un réseau local (LAN), comme une multiprise intelligente pour câbles Ethernet. Il gère une <b>table d'adresses MAC</b>.</li>
 <li><b>Routeur</b> : relie le réseau local à d'autres réseaux, notamment Internet. Il gère une <b>table de routage</b> et assure le routage statique et dynamique (RIP, OSPF...).</li>

@@ -24,7 +24,7 @@
 <h2>La sécurité dès la conception</h2>
 
 <article class="notion" id="n-conception-securisee">
-<p class="chapeau">L'hôpital agrandit son réseau pour un nouveau bâtiment. Ajouter la sécurité après coup coûte cher et laisse des trous ; la prévoir sur le plan ne coûte presque rien. C'est l'objectif de toute la séance 3.</p>
+<p class="chapeau">La séance 3 donne des recommandations pour concevoir un réseau hospitalier le moins vulnérable possible : intégrer la sécurité dès la conception, puis cloisonner.</p>
 <p><b>Objectif du cours</b> : fournir des recommandations pour la conception et la configuration du réseau hospitalier, pour qu'il soit le moins vulnérable possible.</p>
 
 <h4>Considérations générales</h4>
@@ -56,7 +56,7 @@
 <h2>Cloisonnement par VLAN</h2>
 
 <article class="notion" id="n-vlan">
-<p class="chapeau">Les postes de radiologie, les pompes de réanimation et les ordinateurs de l'administration sont branchés sur les mêmes switchs. Sans rien recâbler, on peut pourtant les mettre dans des réseaux qui ne se voient pas.</p>
+<p class="chapeau">Un VLAN découpe un réseau physique en réseaux logiques indépendants ; des trunks les relient, un routeur les fait communiquer, et quelques bonnes pratiques les protègent du saut de VLAN.</p>
 <p>Un <b>VLAN</b> (réseau local virtuel) est une technologie qui permet de segmenter un réseau physique unique en plusieurs <b>réseaux logiques indépendants</b>.</p>
 <div id="fig-vlan"></div>
 
@@ -99,7 +99,7 @@
 <h2>Cloisonnement par DMZ</h2>
 
 <article class="notion" id="n-dmz">
-<p class="chapeau">L'hôpital publie un portail de prise de rendez-vous sur Internet. Ce serveur sera attaqué un jour : il ne faut pas qu'il soit posé à côté de la base des dossiers patients.</p>
+<p class="chapeau">Une DMZ est une zone tampon entre Internet et le réseau interne : on y place les services joignables depuis l'extérieur, isolés des données par un second pare-feu.</p>
 <p>Une <b>DMZ</b> (zone démilitarisée) est un sous-réseau physique ou logique intermédiaire, qui agit comme une <b>zone tampon sécurisée</b> entre Internet (réseau public non fiable) et le réseau local (LAN, réseau privé fiable).</p>
 <div id="fig-dmz"></div>
 
@@ -125,7 +125,7 @@
 <h2>Règles à respecter</h2>
 
 <article class="notion" id="n-regles-cloisonnement">
-<p class="chapeau">Le réseau est découpé, mais selon quelle logique ? Le cours donne cinq règles pour décider où passent les frontières.</p>
+<p class="chapeau">Le cours donne cinq règles pour décider où passent les frontières du réseau, en commençant par l'analyse des risques.</p>
 <p>Les cinq règles du cours pour cloisonner un réseau hospitalier :</p>
 <ol>
 <li><b>Procéder à une analyse des risques</b> pour identifier les exigences de sécurité réseau de chaque domaine hospitalier.</li>

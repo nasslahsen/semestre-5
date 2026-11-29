@@ -18,7 +18,7 @@
 <main>
 <p class="etiquette" data-etiquette></p>
 <h1>ARP spoofing ou empoisonnement du cache ARP</h1>
-<p class="chapeau">Le poste du laboratoire envoie ses résultats au serveur. Tout semble normal, mais chaque paquet passe d'abord par la machine d'un intrus branché sur le même switch. Le coupable : un protocole qui croit tout ce qu'on lui dit.</p>
+<p class="chapeau">ARP associe une adresse IP à une adresse MAC sans rien vérifier ; l'ARP spoofing en profite pour placer l'attaquant au milieu des échanges, et le switch a des parades pour l'en empêcher.</p>
 <h2>Fonctionnement normal du protocole ARP</h2>
 <p>Sur un réseau local, une machine connaît l'<b>adresse IP</b> de son destinataire, mais le switch achemine les trames grâce à l'<b>adresse MAC</b>. Le protocole <b>ARP</b> fait le lien entre les deux :</p>
 <ol>

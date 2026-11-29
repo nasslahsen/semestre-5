@@ -24,7 +24,7 @@
 <h2>Centralisation de la gestion réseau</h2>
 
 <article class="notion" id="n-gestion-centralisee">
-<p class="chapeau">L'hôpital a 180 switchs, 12 pare-feu et 40 bornes Wi-Fi. Les configurer un par un, c'est autant d'oublis possibles. Les piloter depuis un seul endroit change tout, à condition de protéger cet endroit.</p>
+<p class="chapeau">Une gestion réseau centralisée pilote tous les équipements depuis une plateforme commune ; elle gagne en cohérence, mais son plan de gestion devient la cible numéro un.</p>
 <p>Une <b>gestion réseau centralisée</b> pilote la <b>configuration</b>, les <b>accès</b>, la <b>supervision</b>, la <b>journalisation</b> et les <b>correctifs</b> de tous les équipements depuis une <b>plateforme commune</b>, plutôt qu'équipement par équipement.</p>
 <div id="fig-centrale"></div>
 <ul>
@@ -50,7 +50,7 @@
 <h2>Politiques et outils d'administration</h2>
 
 <article class="notion" id="n-politiques-admin">
-<p class="chapeau">Qui peut se connecter au cœur de réseau, par quel chemin, avec quel protocole, et qui le saura ? Le cours répond domaine par domaine, puis donne les outils qui rendent ces règles applicables.</p>
+<p class="chapeau">Le cours fixe les politiques d'administration du réseau domaine par domaine, des accès aux sauvegardes, puis donne les outils qui les rendent applicables.</p>
 <h4>Politiques à adopter pour l'administration réseau</h4>
 <div class="tableau"><table>
 <tr><th>Domaine</th><th>Politique</th><th>Exemple d'exigence</th></tr>
@@ -94,7 +94,7 @@
 <h2>Points de vigilance</h2>
 
 <article class="notion" id="n-vigilance-gestion">
-<p class="chapeau">La plateforme est en place, les règles sont écrites. Le cours prévient : quatre pièges guettent encore, dont deux propres à l'hôpital.</p>
+<p class="chapeau">Même avec une plateforme et des règles écrites, quatre points de vigilance restent, dont deux propres à l'hôpital.</p>
 <ol>
 <li><b>La plateforme de gestion doit être l'élément le mieux protégé du réseau</b> : serveurs durcis, haute disponibilité, mises à jour prioritaires, accès strictement limités. Elle est un <b>point unique de défaillance et de compromission</b>.</li>
 <li><b>À l'hôpital, tout ne se gère pas depuis le même endroit</b> : les dispositifs médicaux sont souvent administrés par le <b>fabricant</b> ou l'<b>ingénierie biomédicale</b>, pas par l'équipe réseau. Leurs accès de maintenance doivent passer par le <b>même bastion</b> et être <b>limités dans le temps</b>.</li>
@@ -121,7 +121,7 @@
 
 <article class="notion" id="n-disponibilite">
 <h3>La disponibilité des réseaux</h3>
-<p class="chapeau">Le réseau tombe vingt minutes en pleine garde : plus de résultats de labo, plus d'images, plus d'alarmes centralisées. À l'hôpital, la disponibilité touche directement la sécurité du patient.</p>
+<p class="chapeau">À l'hôpital, la disponibilité du réseau touche directement la sécurité du patient ; le cours liste ce qui la menace et trois leviers pour la garantir.</p>
 <p>En milieu hospitalier, la <b>disponibilité prime souvent sur la confidentialité</b>, car elle touche directement la <b>sécurité du patient</b>.</p>
 <div class="schema" id="sc-disponibilite"></div>
 
@@ -151,7 +151,7 @@
 
 <article class="notion" id="n-spof-redondance">
 <h3>Supprimer les points uniques de défaillance</h3>
-<p class="chapeau">Un seul pare-feu, un seul opérateur, un seul serveur DNS : chacun peut arrêter tout l'hôpital. La réponse tient en un mot, doubler, mais elle se décline à chaque niveau.</p>
+<p class="chapeau">Supprimer un SPOF, c'est doubler, et le cours décline cette redondance à chaque niveau : équipements, liens, topologie et services.</p>
 <p>Rappel (chapitre « Le vocabulaire du risque ») : un <b>SPOF</b> est un maillon dont la défaillance entraîne une interruption majeure. Le cours liste comment les supprimer, niveau par niveau.</p>
 <div id="fig-spof"></div>
 

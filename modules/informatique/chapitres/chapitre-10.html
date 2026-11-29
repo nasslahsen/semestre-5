@@ -24,7 +24,7 @@
 <h2>Menace, vulnérabilité et surface d'attaque</h2>
 
 <article class="notion" id="n-menace-vulnerabilite">
-<p class="chapeau">Un groupe de rançongiciel vise les hôpitaux ; le serveur du PACS tourne sous un Windows non corrigé. Le premier est une menace, le second une vulnérabilité. Quand ils se rencontrent, c'est une attaque.</p>
+<p class="chapeau">Une menace est la cause potentielle d'un incident, une vulnérabilité une faiblesse d'un bien ; l'attaque est la menace qui se concrétise en exploitant la vulnérabilité.</p>
 
 <div id="fig-attaque"></div>
 
@@ -39,7 +39,7 @@
 
 <article class="notion" id="n-surface-attaque">
 <h3>La surface d'attaque</h3>
-<p class="chapeau">Un local technique laissé ouvert, un portail patient sur Internet, un faux technicien au téléphone : trois portes d'entrée très différentes dans le même hôpital.</p>
+<p class="chapeau">La surface d'attaque est l'ensemble des points d'entrée qu'un attaquant peut exploiter ; elle est physique, numérique et humaine.</p>
 <div id="fig-surface"></div>
 
 <p><b>Surface d'attaque</b> : ensemble des points d'entrée (matériels, logiciels, humains) vulnérables qu'un attaquant peut exploiter pour s'introduire dans un système ou voler des données.</p>
@@ -61,7 +61,7 @@
 <h2>Le cycle de vie d'une attaque</h2>
 
 <article class="notion" id="n-kill-chain">
-<p class="chapeau">L'équipe sécurité repère un scan du réseau. Ce n'est pas encore une attaque réussie, c'est son tout premier pas. Savoir où en est l'attaquant, c'est savoir quoi couper.</p>
+<p class="chapeau">La cyber kill chain du cours découpe une attaque en huit phases, de la reconnaissance à l'exfiltration, chacune avec un signal qui permet de la détecter.</p>
 <div id="fig-killchain"></div>
 
 <p>Le cours présente la <b>cyber kill chain</b> (schéma Varonis), en huit phases, chacune avec un signal de détection :</p>
@@ -88,7 +88,7 @@
 <h2>Risque, incident et SPOF</h2>
 
 <article class="notion" id="n-risque">
-<p class="chapeau">Deux risques pour un seul budget : la climatisation du local serveur, qui lâche souvent sans gravité, et un rançongiciel sur le PACS, moins fréquent mais majeur. Lequel traiter d'abord ?</p>
+<p class="chapeau">Le risque combine la probabilité d'une menace et l'impact de son exploitation, R = P × I ; la matrice du cours sert à classer les risques pour traiter d'abord les plus élevés.</p>
 <div id="fig-matrice-risque"></div>
 
 <p><b>Risque</b> : la probabilité qu'une menace exploite une vulnérabilité d'un système d'information, entraînant des conséquences négatives.</p>
@@ -107,7 +107,7 @@
 
 <article class="notion" id="n-incident-spof">
 <h3>Incident de sécurité et SPOF</h3>
-<p class="chapeau">Un antivirus bloque une pièce jointe piégée : un événement, rien de plus. Le PACS chiffré par un rançongiciel : un incident. Et si le seul switch du réseau tombe, tout s'arrête.</p>
+<p class="chapeau">Un incident de sécurité compromet la CID et perturbe le fonctionnement, ce qui le distingue d'un simple événement ; un SPOF est le maillon dont la panne arrête tout.</p>
 <div id="fig-spof"></div>
 
 <p><b>Incident de sécurité</b> : événement malveillant ou accidentel ; compromet la CID des données et des SI ; perturbe le fonctionnement normal ; entraîne des risques financiers, juridiques, de réputation. Les incidents de cybersécurité sont une partie des événements de cybersécurité.</p>
