@@ -26,6 +26,7 @@ PLATEFORME.parcours("informatique", {
     3: { titre: "Le système d'information hospitalier", duree: "23 min", fichier: "audio/chapitre-3.m4a" },
     4: { titre: "Les données de santé", duree: "21 min", fichier: "audio/chapitre-4.m4a" },
     5: { titre: "Le dossier patient informatisé", duree: "22 min", fichier: "audio/chapitre-5.m4a" },
+    6: { titre: "Circuits patient dans le SIH", duree: "24 min", fichier: "audio/chapitre-6.m4a" },
     7: { titre: "L'hôpital face à la menace cyber", duree: "21 min", fichier: "audio/chapitre-7.m4a" },
     8: { titre: "Les principes de la sécurité", duree: "22 min", fichier: "audio/chapitre-8.m4a" },
     9: { titre: "Le cadre réglementaire", duree: "24 min", fichier: "audio/chapitre-9.m4a" },
