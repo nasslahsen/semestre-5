@@ -1,0 +1,1499 @@
+<!doctype html>
+<html lang="fr" data-module="informatique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>Sécuriser la couche 2 sur Packet Tracer</title>
+<link rel="stylesheet" href="../../../commun/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../commun/css/cours.css">
+<link rel="stylesheet" href="../../../commun/css/barre.css">
+<script src="../../../registre.js"></script>
+<script src="../../../commun/js/plateforme.js"></script>
+<script src="../module.js"></script>
+</head>
+<body>
+<!-- Généré par outils/regrouper.js à partir des pages de cours du chapitre 12. -->
+<main class="cours-chapitre" data-chapitre="12">
+<p class="etiquette" data-etiquette></p>
+<h1>Sécuriser la couche 2 sur Packet Tracer</h1>
+
+<section class="partie" id="s-lab1-port-security">
+<h2>Exercice 1 : port security</h2>
+
+<article class="notion" id="n-lab-port-security">
+<p class="chapeau">À l'hôpital, les prises murales des chambres, des couloirs et des salles d'examen sont à portée de main des patients, des visiteurs et du personnel extérieur. Un seul équipement branché au mauvais endroit peut écouter des flux HL7 ou DICOM en clair, sans jamais franchir un pare-feu. Premier exercice du TP : transformer la prise murale en point de contrôle.</p>
+
+<h4>Le TP en un coup d'œil</h4>
+<p>La <b>couche 2</b> (le réseau local, les commutateurs) est le maillon faible. Les quatre exercices construisent une <b>défense en profondeur</b> sur ce réseau local, sur Cisco Packet Tracer :</p>
+<table>
+<thead><tr><th>Exercice</th><th>Ce qu'on contrôle</th><th>Mécanisme</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Qui se branche sur une prise</td><td>Port security</td></tr>
+<tr><td>2</td><td>Qui a le droit d'entrer, filaire et Wi-Fi</td><td>AAA, RADIUS, 802.1X, WLC</td></tr>
+<tr><td>3</td><td>Qui distribue les adresses IP</td><td>DHCP snooping</td></tr>
+<tr><td>4</td><td>Qui répond aux questions ARP</td><td>Dynamic ARP Inspection (DAI)</td></tr>
+</tbody>
+</table>
+<p>Ces mesures répondent aux exigences de protection des systèmes d'information sensibles (loi 05-20, DNSSI) et des données de santé (loi 09-08), vues au chapitre « Le cadre réglementaire ».</p>
+
+<h4>Le problème : un commutateur fait confiance à tout le monde</h4>
+<ul>
+<li>Un commutateur <b>apprend tout seul</b> les adresses MAC des équipements branchés et les inscrit dans sa <b>table CAM</b> (adresse MAC → port).</li>
+<li>Il ne vérifie <b>ni l'identité ni le droit</b> de l'équipement : tout appareil branché obtient l'accès.</li>
+<li>À l'hôpital : un portable, un mini-commutateur ou un point d'accès sauvage branché sur une prise de couloir passe sans aucun contrôle.</li>
+</ul>
+
+<h4>Le principe de port security</h4>
+<p>Sur un port d'accès, <b>port security</b> limite le <b>nombre</b> d'adresses MAC sources autorisées et, au choix, la <b>liste exacte</b> de ces adresses. Dès qu'une trame arrive avec une adresse non autorisée, ou que le maximum est dépassé, le commutateur déclenche l'<b>action de violation</b> configurée.</p>
+<p>La fonction ne s'active que sur un port en <b>mode access</b>, jamais sur un port dynamique ou un trunk négocié.</p>
+
+<h5>Trois façons d'obtenir une adresse sécurisée</h5>
+<table>
+<thead><tr><th>Type</th><th>Origine</th><th>Persistance</th><th>Commande</th></tr></thead>
+<tbody>
+<tr><td>Statique</td><td>Saisie à la main par l'administrateur</td><td>Inscrite dans la configuration</td><td><code>switchport port-security mac-address ADRESSE</code></td></tr>
+<tr><td>Dynamique</td><td>Apprise automatiquement jusqu'au maximum</td><td>Perdue au redémarrage (table CAM seulement)</td><td><code>switchport port-security</code> (par défaut)</td></tr>
+<tr><td>Sticky (collante)</td><td>Apprise automatiquement, puis ajoutée à la configuration</td><td>Conservée si la configuration est sauvegardée</td><td><code>switchport port-security mac-address sticky</code></td></tr>
+</tbody>
+</table>
+
+<h5>Les trois modes de violation</h5>
+<table>
+<thead><tr><th>Mode</th><th>Trames de l'intrus</th><th>Journal (syslog, SNMP)</th><th>Compteur</th><th>État du port</th><th>Appareils légitimes</th></tr></thead>
+<tbody>
+<tr><td>protect</td><td>Abandonnées</td><td>Non</td><td>Non</td><td>Actif</td><td>Aucun effet</td></tr>
+<tr><td>restrict</td><td>Abandonnées</td><td>Oui</td><td>Oui</td><td>Actif</td><td>Aucun effet</td></tr>
+<tr><td>shutdown (défaut)</td><td>Port coupé</td><td>Oui</td><td>Oui</td><td>err-disabled</td><td>Tous perdent la connexion</td></tr>
+</tbody>
+</table>
+<p>Un quatrième mode, « shutdown vlan », ne coupe que le VLAN fautif sur certaines plates-formes. Il n'existe ni sur le 2960 ni dans Packet Tracer.</p>
+<p>Deux situations déclenchent une violation :</p>
+<ul>
+<li>le nombre d'adresses sécurisées <b>dépasse le maximum</b> configuré ;</li>
+<li>une adresse sécurisée sur un port est <b>vue sur un autre port</b> du même VLAN.</li>
+</ul>
+
+<h5>Ce que port security arrête, et ce qu'il n'arrête pas</h5>
+<table>
+<thead><tr><th>Menace</th><th>Principe</th><th>Couverte ?</th><th>Limite</th></tr></thead>
+<tbody>
+<tr><td>Équipement non autorisé</td><td>PC personnel, mini-commutateur ou point d'accès sauvage sur une prise murale</td><td>Oui : maximum et adresses autorisées</td><td>Liste à tenir à jour (sticky aide)</td></tr>
+<tr><td>Saturation de la table CAM (MAC flooding)</td><td>Des milliers de fausses MAC (outil macof) : le commutateur diffuse tout comme un hub, on peut écouter</td><td>Oui : le maximum par port bloque l'attaque</td><td>Aucune au niveau du port</td></tr>
+<tr><td>Épuisement DHCP (starvation)</td><td>Chaque requête avec une fausse MAC prend une adresse du pool</td><td>En partie : le maximum borne le nombre de MAC</td><td>La vraie parade : DHCP snooping (exercice 3)</td></tr>
+<tr><td>Usurpation de MAC (MAC spoofing)</td><td>L'attaquant copie l'adresse d'un appareil autorisé</td><td>Non, si l'appareil légitime est débranché</td><td>802.1X (exercice 2), DAI (exercice 4)</td></tr>
+</tbody>
+</table>
+
+<h5>Quel réglage pour quelle prise</h5>
+<table>
+<thead><tr><th>Prise</th><th>Réglage</th></tr></thead>
+<tbody>
+<tr><td>Poste de soins fixe</td><td>maximum 1</td></tr>
+<tr><td>Poste avec téléphone IP</td><td>maximum 2</td></tr>
+<tr><td>Couloir, salle d'attente</td><td>mode shutdown</td></tr>
+<tr><td>Poste critique (bloc, réanimation)</td><td>mode restrict : un branchement parasite ne coupe pas le poste légitime</td></tr>
+</tbody>
+</table>
+
+<h4>Ce que tu vas faire</h4>
+<ul>
+<li>Limiter à <b>deux</b> le nombre d'équipements sur Fa0/1 et mémoriser leurs adresses (sticky).</li>
+<li>Comparer les trois modes de violation et leurs effets visibles.</li>
+<li>Diagnostiquer et rétablir un port <b>err-disabled</b>.</li>
+<li>Choisir le mode et le maximum adaptés à un type de prise hospitalière.</li>
+</ul>
+
+<div class="etape-lab">
+<h4>Préparation : construire la topologie</h4>
+<p>Dans Packet Tracer, place les équipements et relie-les comme sur la figure. Les PC obtiennent leur adresse par DHCP auprès de R1.</p>
+<figure class="photo"><img src="../images/lab1-topo-port-security.jpg" alt="Topologie de l'exercice 1 : R1 relié à SW1 par Fa0/24, un hub sur Fa0/1 avec PC1, PC2 et l'intrus PC3, PC4 sur Fa0/2, PC5 sur Fa0/3, l'intrus PC6"><figcaption>Figure 1 du support de cours « TP de sécurité réseau » : topologie de l'exercice 1. Pointillés rouges : intrus à brancher pendant les tests.</figcaption></figure>
+<table>
+<thead><tr><th>Équipement</th><th>Modèle Packet Tracer</th><th>Rôle</th><th>Liaison</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Routeur 2911</td><td>Passerelle et serveur DHCP</td><td>G0/0 vers SW1 Fa0/24</td></tr>
+<tr><td>SW1</td><td>Commutateur 2960-24TT</td><td>Port security</td><td>Fa0/1 vers Hub0, Fa0/2 vers PC4, Fa0/3 vers PC5</td></tr>
+<tr><td>Hub0</td><td>Hub-PT</td><td>Deux PC sur un même port</td><td>PC1, PC2 (et PC3 plus tard)</td></tr>
+<tr><td>PC1 à PC6</td><td>PC-PT</td><td>Autorisés (1, 2, 4, 5), intrus (3, 6)</td><td>Câble droit, DHCP activé</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois avoir : tous les câbles posés, sauf PC3 et PC6 que tu gardes de côté.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Préparation : configurer R1 en serveur DHCP</h4>
+<p>Clique sur R1, onglet CLI, et tape (ou colle) :</p>
+<pre class="code" data-titre="R1 : passerelle et serveur DHCP"><code>enable
+configure terminal
+hostname R1
+interface gigabitEthernet 0/0
+ ip address 10.10.10.1 255.255.255.0
+ no shutdown
+ exit
+ip dhcp excluded-address 10.10.10.1 10.10.10.10
+ip dhcp pool HOP-LAN
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1
+ end
+copy running-config startup-config</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>enable</code>, <code>configure terminal</code></td><td>Mode privilégié, puis configuration globale</td></tr>
+<tr><td><code>ip address 10.10.10.1 255.255.255.0</code></td><td>Adresse de la passerelle sur l'interface vers le commutateur</td></tr>
+<tr><td><code>no shutdown</code></td><td>Active l'interface (un routeur les garde éteintes par défaut)</td></tr>
+<tr><td><code>ip dhcp excluded-address 10.10.10.1 10.10.10.10</code></td><td>Réserve .1 à .10 aux équipements fixes</td></tr>
+<tr><td><code>ip dhcp pool HOP-LAN</code></td><td>Crée le pool DHCP et entre dans son mode</td></tr>
+<tr><td><code>network</code>, <code>default-router</code></td><td>Réseau distribué et passerelle donnée aux clients</td></tr>
+<tr><td><code>copy running-config startup-config</code></td><td>Sauvegarde la configuration</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h4>Préparation : nommer SW1 et lancer DHCP sur les PC</h4>
+<pre class="code" data-titre="SW1"><code>enable
+configure terminal
+hostname SW1
+end</code></pre>
+<p>Sur chaque PC : Desktop, IP Configuration, coche <b>DHCP</b>. Pour lire l'adresse MAC d'un PC : Desktop, Command Prompt, <code>ipconfig /all</code> (ligne Physical Address).</p>
+<p class="attendu">Tu dois voir : chaque PC reçoit une adresse 10.10.10.11 ou plus, passerelle 10.10.10.1.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 1 : observer le réseau sans protection</h4>
+<p>Objectif : constater que n'importe quel équipement obtient l'accès et que la table CAM se remplit seule.</p>
+<ol>
+<li>Sur PC1, PC2, PC4 et PC5 : <code>ping 10.10.10.1</code>.</li>
+<li>Branche PC3 sur le hub, active DHCP : il obtient lui aussi une adresse et communique.</li>
+<li>Sur SW1, lis la table CAM :</li>
+</ol>
+<pre class="code" data-titre="SW1 : table CAM"><code>show mac address-table
+show mac address-table count</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle montre</th></tr></thead>
+<tbody>
+<tr><td><code>show mac address-table</code></td><td>Adresse MAC, VLAN, type (DYNAMIC) et port. Repère les adresses du port Fa0/1.</td></tr>
+<tr><td><code>show mac address-table count</code></td><td>Le nombre d'adresses apprises : utile pour repérer une saturation.</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir : plusieurs adresses DYNAMIC sur Fa0/1. Aucun contrôle n'a lieu : c'est l'état par défaut d'un commutateur.</p>
+<p class="attention">Débranche PC3 avant de continuer.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 2 : activer port security sur Fa0/1</h4>
+<p>Objectif : autoriser exactement deux équipements sur le port partagé (maximum 2, sticky, shutdown).</p>
+<pre class="code" data-titre="SW1 : Fa0/1, maximum 2, sticky, shutdown"><code>configure terminal
+interface fastEthernet 0/1
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ end</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>switchport mode access</code></td><td>Impose le mode access : port security est refusée sur un port dynamique</td></tr>
+<tr><td><code>switchport port-security</code></td><td>Active la fonction (par défaut : maximum 1, violation shutdown)</td></tr>
+<tr><td><code>... maximum 2</code></td><td>Autorise deux adresses MAC (1 à 132 selon la plate-forme)</td></tr>
+<tr><td><code>... mac-address sticky</code></td><td>Apprend les adresses et les inscrit dans la configuration</td></tr>
+<tr><td><code>... violation shutdown</code></td><td>Coupe le port en cas d'intrusion (le défaut, écrit pour être explicite)</td></tr>
+</tbody>
+</table>
+<p>Ensuite, fais un <code>ping 10.10.10.1</code> depuis PC1 et PC2 : c'est le <b>trafic</b> qui déclenche l'apprentissage sticky. Si le port était déjà actif, les adresses déjà connues sont converties.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 3 : vérifier la configuration</h4>
+<pre class="code" data-titre="SW1 : vérifications"><code>show port-security
+show port-security interface fastEthernet 0/1
+show port-security address
+show running-config interface fastEthernet 0/1</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle montre</th></tr></thead>
+<tbody>
+<tr><td><code>show port-security</code></td><td>Récapitulatif : maximum, adresses courantes, violations et action de chaque port sécurisé</td></tr>
+<tr><td><code>show port-security interface fastEthernet 0/1</code></td><td>Détail : état (Secure-up), mode, maximum, adresses sticky, dernière adresse source, compteur de violations</td></tr>
+<tr><td><code>show port-security address</code></td><td>Les adresses sécurisées (type SecureSticky) et leur port</td></tr>
+<tr><td><code>show running-config interface fastEthernet 0/1</code></td><td>Les deux lignes <code>mac-address sticky 0001.xxxx.xxxx</code> ajoutées automatiquement</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir (adresses indicatives) :</p>
+<pre class="code" data-titre="Résultat attendu"><code>Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 2
+Total MAC Addresses        : 2
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 2
+Last Source Address:Vlan   : 0001.C9A2.1B3C:1
+Security Violation Count   : 0</code></pre>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 4 : provoquer une violation en mode shutdown</h4>
+<p>Objectif : observer l'effet d'un troisième équipement. Relie PC3 (l'intrus) au hub, puis lance <code>ping 10.10.10.1</code> ou <code>ipconfig /renew</code> depuis PC3.</p>
+<pre class="code" data-titre="SW1 : diagnostic"><code>show interfaces fastEthernet 0/1 status
+show port-security interface fastEthernet 0/1
+show interfaces status err-disabled</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce que tu dois lire</th></tr></thead>
+<tbody>
+<tr><td><code>show interfaces fastEthernet 0/1 status</code></td><td>err-disabled : le port est coupé</td></tr>
+<tr><td><code>show port-security interface fastEthernet 0/1</code></td><td>Port Status : Secure-shutdown, compteur à 1, dernière adresse = celle de PC3</td></tr>
+<tr><td><code>show interfaces status err-disabled</code></td><td>Tous les ports coupés par une fonction de sécurité, avec la cause (psecure-violation)</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir dans le journal (adresse indicative) :</p>
+<pre class="code" data-titre="Messages du journal"><code>%PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 0060.2F12.3456 on port FastEthernet0/1.
+%PM-4-ERR_DISABLE: psecure-violation error detected on Fa0/1, putting Fa0/1 in err-disable state</code></pre>
+<p class="attention">Effet collatéral : PC1 et PC2, légitimes, ont aussi perdu leur connexion. Le mode shutdown peut donc servir de <b>déni de service</b> : il suffit qu'un intrus se branche pour couper les postes autorisés du port.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 5 : rétablir le port</h4>
+<p>Retire d'abord PC3, sinon la violation se reproduit tout de suite. Puis remets le port en service, à la main :</p>
+<pre class="code" data-titre="SW1 : remise en service manuelle"><code>configure terminal
+interface fastEthernet 0/1
+ shutdown
+ no shutdown
+ exit</code></pre>
+<p>Puis, pour que le commutateur le fasse seul la prochaine fois :</p>
+<pre class="code" data-titre="SW1 : remise en service automatique"><code>errdisable recovery cause psecure-violation
+errdisable recovery interval 30
+end
+show errdisable recovery</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>shutdown</code> puis <code>no shutdown</code></td><td>Coupe puis réactive le port : il sort de l'état err-disabled</td></tr>
+<tr><td><code>errdisable recovery cause psecure-violation</code></td><td>Remise en service automatique pour cette cause</td></tr>
+<tr><td><code>errdisable recovery interval 30</code></td><td>Délai avant réactivation, en secondes (300 par défaut)</td></tr>
+<tr><td><code>show errdisable recovery</code></td><td>Les causes surveillées et le délai</td></tr>
+</tbody>
+</table>
+<p class="attention">Les commandes <code>errdisable recovery</code> sont données pour le matériel réel : selon la version de Packet Tracer, elles peuvent être refusées. La méthode manuelle marche toujours.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 6 : comparer restrict et protect</h4>
+<p>Objectif : voir les deux modes qui ne coupent pas le port. Fa0/2 (PC4) en restrict avec sticky, Fa0/3 (PC5) en protect avec l'adresse statique de PC5.</p>
+<pre class="code" data-titre="SW1 : Fa0/2 en restrict, Fa0/3 en protect"><code>configure terminal
+interface fastEthernet 0/2
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+ exit
+interface fastEthernet 0/3
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address 0001.C7A2.3B10
+ switchport port-security violation protect
+ end</code></pre>
+<p class="attention">Remplace <code>0001.C7A2.3B10</code> par la vraie adresse MAC de PC5, relevée avec <code>ipconfig /all</code>.</p>
+<p>Le test :</p>
+<ol>
+<li>Débranche PC4 et branche PC6 à sa place sur Fa0/2.</li>
+<li>Donne à PC6 une adresse statique : 10.10.10.60/24, passerelle 10.10.10.1 (pour qu'il envoie du trafic).</li>
+<li>Lance <code>ping 10.10.10.1</code> depuis PC6, puis lis le compteur : <code>show port-security interface fastEthernet 0/2</code>.</li>
+<li>Rebranche PC4. Refais le même test sur Fa0/3 en remplaçant PC5 par PC6.</li>
+</ol>
+<p class="attendu">Tu dois obtenir :</p>
+<table>
+<thead><tr><th>Mode</th><th>Ping de l'intrus</th><th>État du port</th><th>Message dans le journal</th><th>Compteur</th></tr></thead>
+<tbody>
+<tr><td>restrict (Fa0/2)</td><td>Échoue</td><td>Secure-up</td><td>Oui</td><td>Augmente</td></tr>
+<tr><td>protect (Fa0/3)</td><td>Échoue</td><td>Secure-up</td><td>Non</td><td>Reste à 0</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 7 : vieillissement et effacement (pour aller plus loin)</h4>
+<p>Objectif : gérer le cycle de vie des adresses sécurisées.</p>
+<pre class="code" data-titre="SW1 : vieillissement, effacement, sauvegarde"><code>configure terminal
+interface fastEthernet 0/1
+ switchport port-security aging time 5
+ switchport port-security aging type inactivity
+ end
+clear port-security sticky interface fastEthernet 0/1
+clear port-security dynamic interface fastEthernet 0/1
+copy running-config startup-config</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>aging time 5</code></td><td>Durée de vie des adresses apprises, en minutes (0 : pas de vieillissement)</td></tr>
+<tr><td><code>aging type inactivity</code></td><td>L'adresse expire après 5 minutes sans trafic (absolute : à échéance fixe)</td></tr>
+<tr><td><code>clear port-security sticky ...</code></td><td>Efface les adresses sticky du port pour en apprendre de nouvelles</td></tr>
+<tr><td><code>clear port-security dynamic ...</code></td><td>Efface les adresses dynamiques du port</td></tr>
+<tr><td><code>copy running-config startup-config</code></td><td>Sauvegarde les adresses sticky : sinon elles sont perdues au redémarrage</td></tr>
+</tbody>
+</table>
+<p>Prolongement sur machine virtuelle (la VM Kali du TP2) : <code>macof -i eth0 -n 2000</code> envoie 2000 fausses adresses MAC. Sans port security, <code>show mac address-table count</code> explose. Avec maximum 2 et mode shutdown, le port se coupe en moins d'une seconde. Packet Tracer ne peut pas reproduire cette attaque.</p>
+</div>
+
+<h4>Questions de l'exercice 1</h4>
+<p>Réponds d'abord seule, puis ouvre la correction. Les corrections sont rédigées à partir du support du TP.</p>
+
+<h5>Q1.1 Combien d'adresses MAC le commutateur voit-il sur Fa0/1 avant port security ? Qu'en déduis-tu ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Deux adresses (PC1 et PC2, derrière le hub), puis trois quand PC3 est branché, toutes de type DYNAMIC.</p>
+<p>Le commutateur apprend toutes les adresses qui se présentent, sans limite ni contrôle : n'importe quel équipement branché sur la prise obtient l'accès.</p>
+</details>
+
+<h5>Q1.2 Pourquoi écrire switchport mode access avant d'activer port security ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Port security ne s'active que sur un port en mode access. Sur un port dynamique (mode négocié, par défaut sur le 2960), la commande est refusée.</p>
+<p>Un port d'accès sert un poste, c'est là qu'on veut limiter les adresses.</p>
+</details>
+
+<h5>Q1.3 Quelle différence entre une adresse dynamique, statique et sticky ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li><b>Statique</b> : saisie à la main, inscrite dans la configuration.</li>
+<li><b>Dynamique</b> : apprise automatiquement, gardée seulement dans la table CAM, perdue au redémarrage.</li>
+<li><b>Sticky</b> : apprise automatiquement puis ajoutée à la configuration, conservée si on sauvegarde.</li>
+</ul>
+</details>
+
+<h5>Q1.4 Quel est l'état de Fa0/1 après la violation en mode shutdown ? Comment le voir ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Le port est <b>err-disabled</b> (Port Status : Secure-shutdown).</p>
+<p>On le voit avec :</p>
+<ul>
+<li><code>show interfaces fastEthernet 0/1 status</code> (err-disabled) ;</li>
+<li><code>show port-security interface fastEthernet 0/1</code> (compteur à 1, dernière adresse = PC3) ;</li>
+<li><code>show interfaces status err-disabled</code> (cause : psecure-violation) ;</li>
+<li>le message <code>%PORT_SECURITY-2-PSECURE_VIOLATION</code> dans le journal.</li>
+</ul>
+</details>
+
+<h5>Q1.5 Pourquoi PC1 et PC2 perdent-ils leur connexion alors qu'ils sont légitimes ? Quel risque ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Le mode shutdown coupe le <b>port entier</b>, pas seulement les trames de l'intrus. PC1 et PC2 sont derrière ce même port (le hub) : ils sont coupés avec lui.</p>
+<p>Risque : un <b>déni de service</b>. Un intrus n'a qu'à se brancher pour priver de réseau les postes autorisés, par exemple un poste de soins.</p>
+</details>
+
+<h5>Q1.6 Dans quel mode la violation reste-t-elle invisible ? Pourquoi est-ce dangereux ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>En mode <b>protect</b> : les trames sont abandonnées, mais ni journal, ni compteur.</p>
+<p>L'administrateur ne sait jamais qu'on a tenté de se brancher : une tentative répétée ou une préparation d'attaque passe inaperçue.</p>
+</details>
+
+<h5>Q1.7 Quel mode pour (a) une prise de salle d'attente, (b) le poste d'un bloc opératoire ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>(a) Salle d'attente : <b>shutdown</b>. La prise est exposée au public et rien de légitime n'en dépend : on coupe et on alerte. On ajoute <code>errdisable recovery</code> pour limiter la durée de coupure.</p>
+<p>(b) Bloc opératoire : <b>restrict</b>. L'intrus est bloqué et journalisé, mais le poste légitime reste connecté : la disponibilité du soin passe avant tout.</p>
+</details>
+
+<h5>Q1.8 Un attaquant copie l'adresse MAC de PC1 (absent). Port security le bloque-t-il ? Que proposer ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Non. Port security ne regarde que l'adresse MAC : une adresse autorisée copiée passe, surtout si le vrai PC1 est débranché.</p>
+<p>Protections complémentaires :</p>
+<ul>
+<li><b>802.1X</b> (exercice 2) : il faut un identifiant ou un certificat, pas seulement une MAC ;</li>
+<li><b>DAI</b> (exercice 4) et le DHCP snooping : vérifient la cohérence IP/MAC.</li>
+</ul>
+</details>
+
+<h4>À retenir</h4>
+<ul>
+<li>Port security fait de la prise murale un point de contrôle : <b>combien</b> d'équipements, <b>lesquels</b>, et <b>quelle réaction</b>.</li>
+<li>Toujours : <code>switchport mode access</code>, un maximum adapté à l'usage, sticky pour alléger l'administration.</li>
+<li>Le choix du mode est un arbitrage entre détection et disponibilité : protect est discret mais aveugle, restrict détecte sans couper, shutdown coupe et alerte mais ouvre la porte au déni de service.</li>
+<li>Restrict pour les postes critiques, shutdown pour les prises exposées, avec <code>errdisable recovery</code>.</li>
+<li>Port security ne remplace pas l'authentification : l'usurpation de MAC le contourne.</li>
+</ul>
+</article>
+
+<div class="fin-partie" data-section="lab1-port-security"></div>
+</section>
+
+<section class="partie" id="s-lab1-aaa">
+<h2>Exercice 2 : AAA, 802.1X et WLC</h2>
+
+<article class="notion" id="n-lab-aaa-8021x">
+<p class="chapeau">Port security reconnaît une adresse MAC, pas une personne. Ici, chaque poste filaire et chaque terminal Wi-Fi doit prouver son identité à un serveur RADIUS avant d'entrer sur le réseau. Deuxième exercice du TP.</p>
+
+<h4>Le modèle AAA</h4>
+<table>
+<thead><tr><th>Fonction</th><th>Question</th><th>Exemple hospitalier</th></tr></thead>
+<tbody>
+<tr><td>Authentication (authentification)</td><td>Qui es-tu ?</td><td>Un médecin présente son compte, une machine son identité</td></tr>
+<tr><td>Authorization (autorisation)</td><td>Qu'as-tu le droit de faire ?</td><td>Le médecin accède au VLAN des soins, le technicien biomédical au VLAN des consoles d'imagerie</td></tr>
+<tr><td>Accounting (traçabilité)</td><td>Qu'as-tu fait, et quand ?</td><td>Début et fin de session, durée, volumes : la preuve en cas d'incident</td></tr>
+</tbody>
+</table>
+
+<h4>RADIUS et TACACS+</h4>
+<table>
+<thead><tr><th>Critère</th><th>RADIUS</th><th>TACACS+</th></tr></thead>
+<tbody>
+<tr><td>Transport</td><td>UDP 1812 (authentification) et 1813 (comptabilité), anciens ports 1645 et 1646</td><td>TCP 49</td></tr>
+<tr><td>Chiffrement</td><td>Seul le mot de passe est chiffré</td><td>Tout le corps du paquet</td></tr>
+<tr><td>Authentification et autorisation</td><td>Combinées dans une même réponse</td><td>Séparées : droits fins, commande par commande</td></tr>
+<tr><td>Usage typique</td><td>Accès au réseau : 802.1X, Wi-Fi, VPN</td><td>Administration des équipements (SSH, console)</td></tr>
+</tbody>
+</table>
+
+<h4>802.1X : une authentification avant d'ouvrir le port</h4>
+<p>La norme <b>802.1X</b> impose une authentification avant d'ouvrir l'accès à un port ou à un réseau sans fil. Trois acteurs :</p>
+<ul>
+<li>le <b>demandeur</b> (supplicant) : PC, portable, téléphone ;</li>
+<li>l'<b>authentificateur</b> (authenticator) : le commutateur ou le contrôleur WLC ;</li>
+<li>le <b>serveur d'authentification</b> : RADIUS (Remote Authentication Dial-In User Service).</li>
+</ul>
+<p>Tant que l'authentification n'a pas réussi, le port reste <b>non autorisé</b> et ne laisse passer que les trames <b>EAPOL</b> (Extensible Authentication Protocol over LAN). Le commutateur ne décide pas : il relaie les échanges au serveur RADIUS.</p>
+<figure class="photo"><img src="../images/lab1-acteurs-8021x.jpg" alt="Les trois acteurs de 802.1X : le demandeur, l'authentificateur et le serveur RADIUS"><figcaption>Figure 2 du support de cours « TP de sécurité réseau » : les trois acteurs de 802.1X.</figcaption></figure>
+
+<h5>Les trois valeurs de port-control</h5>
+<table>
+<thead><tr><th>Valeur</th><th>Effet</th></tr></thead>
+<tbody>
+<tr><td>auto</td><td>802.1X actif : port non autorisé jusqu'à la réussite de l'authentification</td></tr>
+<tr><td>force-authorized</td><td>Port toujours autorisé, sans authentification (valeur par défaut)</td></tr>
+<tr><td>force-unauthorized</td><td>Port toujours refusé : aucun équipement ne peut s'authentifier</td></tr>
+</tbody>
+</table>
+
+<h5>Les méthodes EAP</h5>
+<table>
+<thead><tr><th>Méthode</th><th>Principe</th><th>Sécurité</th></tr></thead>
+<tbody>
+<tr><td>EAP-MD5</td><td>Le serveur envoie une valeur aléatoire (challenge). Le client la combine avec son mot de passe, applique MD5 et renvoie le résultat. Le serveur fait le même calcul et compare.</td><td>Seule méthode de Packet Tracer (pédagogique)</td></tr>
+<tr><td>PEAP (MSCHAPv2)</td><td>Un tunnel TLS chiffré grâce au certificat du serveur, puis identifiant et mot de passe à l'intérieur (souvent relié à Active Directory)</td><td>Bon, très répandu</td></tr>
+<tr><td>EAP-TLS</td><td>Authentification mutuelle par certificats : le serveur et le client présentent chacun le sien. Aucun mot de passe.</td><td>Le plus élevé : recommandé pour les postes gérés</td></tr>
+</tbody>
+</table>
+
+<h4>Le Wi-Fi d'entreprise et le contrôleur WLC</h4>
+<ul>
+<li><b>WPA2-Personal</b> : une clé partagée, la même pour tous. Elle circule, et on ne peut pas retirer l'accès à une seule personne.</li>
+<li><b>WPA2-Enterprise</b> : la clé partagée est remplacée par une authentification 802.1X individuelle contre un serveur RADIUS.</li>
+<li>Le <b>WLC</b> centralise la gestion des points d'accès (protocole <b>CAPWAP</b>, Control And Provisioning of Wireless Access Points), joue l'authentificateur pour chaque WLAN et applique la politique : VLAN, filtrage (ACL), qualité de service.</li>
+</ul>
+<p>L'<b>autorisation</b> est la décision prise après une authentification réussie. Sur un vrai réseau, le serveur RADIUS renvoie des attributs dans sa réponse Access-Accept :</p>
+<ul>
+<li><code>Tunnel-Type = VLAN</code> ;</li>
+<li><code>Tunnel-Medium-Type = 802</code> ;</li>
+<li><code>Tunnel-Private-Group-ID</code> = numéro de VLAN, ou des attributs d'ACL.</li>
+</ul>
+<p>Le WLC (ou le commutateur) applique alors cette politique à l'utilisateur : c'est la <b>substitution AAA</b> (AAA override).</p>
+
+<h5>Ce que l'exercice couvre</h5>
+<table>
+<thead><tr><th>Menace</th><th>Mesure</th><th>Limite</th></tr></thead>
+<tbody>
+<tr><td>Branchement non autorisé sur une prise murale</td><td>802.1X : le port reste fermé sans identifiants valides</td><td>Équipements sans client 802.1X (pompes, moniteurs) : MAB (MAC Authentication Bypass) et un VLAN dédié</td></tr>
+<tr><td>Fuite ou partage de la clé Wi-Fi</td><td>WPA2-Enterprise : un compte par personne, révocation ciblée</td><td>Sans validation du certificat du serveur : risque de faux point d'accès (evil twin)</td></tr>
+<tr><td>Terminaux personnels (BYOD) sur le réseau de soins</td><td>Autorisation par profil : VLAN et ACL selon le compte</td><td>Attributs RADIUS nécessaires, impossible dans Packet Tracer</td></tr>
+<tr><td>Absence de traçabilité</td><td>Accounting RADIUS</td><td>Dépend de la centralisation et de la conservation des journaux (SIEM)</td></tr>
+</tbody>
+</table>
+
+<h4>Ce que tu vas faire</h4>
+<ul>
+<li>Configurer un serveur RADIUS et y déclarer le commutateur et le WLC comme clients.</li>
+<li>Mettre 802.1X sur les ports filaires et constater qu'un poste sans compte reste isolé.</li>
+<li>Créer un Wi-Fi WPA2-Enterprise sur un WLC et y connecter un portable et un téléphone.</li>
+<li>Distinguer authentification et autorisation, et concevoir une matrice d'autorisation réaliste.</li>
+</ul>
+
+<div class="etape-lab">
+<h4>Préparation : construire la topologie</h4>
+<p>Le serveur AAA, le WLC et le commutateur partagent le réseau 10.20.20.0/24. R1 est la passerelle et le serveur DHCP.</p>
+<figure class="photo"><img src="../images/lab1-topo-aaa.jpg" alt="Topologie de l'exercice 2 : R1, SW1, le serveur SRV-AAA, le WLC, le point d'accès LAP1, PC1, PC2, un portable et un smartphone en Wi-Fi"><figcaption>Figure 3 du support de cours « TP de sécurité réseau » : topologie de l'exercice 2. Fa0/1 et Fa0/2 sont les ports 802.1X.</figcaption></figure>
+<table>
+<thead><tr><th>Équipement</th><th>Modèle</th><th>Adresse</th><th>Rôle</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Routeur 2911</td><td>10.20.20.1/24</td><td>Passerelle et DHCP</td></tr>
+<tr><td>SW1</td><td>2960-24TT</td><td>10.20.20.2/24 (VLAN 1)</td><td>Authentificateur 802.1X, client RADIUS</td></tr>
+<tr><td>SRV-AAA</td><td>Server-PT</td><td>10.20.20.10/24</td><td>Serveur RADIUS (service AAA)</td></tr>
+<tr><td>WLC</td><td>WLC-PT (ou WLC-2504)</td><td>10.20.20.5/24</td><td>Contrôleur Wi-Fi, client RADIUS</td></tr>
+<tr><td>LAP1</td><td>LAP-PT</td><td>DHCP</td><td>Point d'accès léger, alimenté par son adaptateur (onglet Physical) ou par PoE</td></tr>
+<tr><td>PC1, PC2</td><td>PC-PT</td><td>DHCP</td><td>Postes filaires : PC1 a un compte, PC2 non</td></tr>
+<tr><td>Laptop, Smartphone</td><td>Laptop-PT, Smartphone-PT</td><td>DHCP</td><td>Clients sans fil. Sur le Laptop, remplace le module cuivre par un module Wi-Fi (par exemple WPC300N)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h4>Préparation : R1 en serveur DHCP</h4>
+<pre class="code" data-titre="R1"><code>enable
+configure terminal
+hostname R1
+interface gigabitEthernet 0/0
+ ip address 10.20.20.1 255.255.255.0
+ no shutdown
+ exit
+ip dhcp excluded-address 10.20.20.1 10.20.20.20
+ip dhcp pool AAA-LAN
+ network 10.20.20.0 255.255.255.0
+ default-router 10.20.20.1
+ end</code></pre>
+<p>Les adresses .1 à .20 sont réservées aux équipements fixes (SW1, WLC, SRV-AAA). Le pool sert les PC, le point d'accès et les clients Wi-Fi.</p>
+<p>Les comptes que tu vas créer sur le serveur :</p>
+<table>
+<thead><tr><th>Compte RADIUS</th><th>Mot de passe (laboratoire)</th><th>Usage</th></tr></thead>
+<tbody>
+<tr><td>pc1</td><td>Pc1Pass26</td><td>Authentification filaire de PC1 (802.1X)</td></tr>
+<tr><td>medecin1</td><td>Med1Pass26</td><td>Portable Wi-Fi du personnel médical</td></tr>
+<tr><td>techbio1</td><td>Bio1Pass26</td><td>Téléphone Wi-Fi du technicien biomédical</td></tr>
+</tbody>
+</table>
+<p class="attention">Ces mots de passe ne servent qu'au laboratoire. En production : mots de passe longs et uniques, ou mieux des certificats (EAP-TLS), et un secret RADIUS de plus de 20 caractères.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 1 : configurer le serveur SRV-AAA</h4>
+<p>Objectif : déclarer les clients RADIUS (SW1, WLC) et les comptes.</p>
+<ol>
+<li>Onglet Config, FastEthernet0 : adresse 10.20.20.10, masque 255.255.255.0, passerelle 10.20.20.1.</li>
+<li>Onglet Services, AAA : Service <b>On</b>.</li>
+<li>Network Configuration, ajoute deux clients :
+<ul>
+<li>SW1 : adresse 10.20.20.2, secret <code>HopSecret26</code>, type Radius ;</li>
+<li>WLC : adresse 10.20.20.5, même secret, type Radius.</li>
+</ul></li>
+<li>User Setup : ajoute pc1, medecin1 et techbio1 avec les mots de passe du tableau.</li>
+<li>Si ta version propose aussi le service « Radius EAP », crée-y les mêmes comptes : il sert au 802.1X filaire (EAP-MD5).</li>
+</ol>
+<p><b>Pourquoi un secret partagé ?</b> Il authentifie le client RADIUS auprès du serveur (le commutateur n'est pas un relais anonyme) et protège le mot de passe pendant le transport. Le même secret doit figurer des deux côtés.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 2 : déclarer le serveur RADIUS sur SW1</h4>
+<p>Objectif : faire de SW1 un client RADIUS capable de relayer 802.1X.</p>
+<pre class="code" data-titre="SW1 : adresse de gestion, AAA et RADIUS"><code>enable
+configure terminal
+hostname SW1
+interface vlan 1
+ ip address 10.20.20.2 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 10.20.20.1
+aaa new-model
+radius-server host 10.20.20.10 key HopSecret26
+aaa authentication dot1x default group radius
+dot1x system-auth-control</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>interface vlan 1</code>, <code>ip address 10.20.20.2 ...</code></td><td>Interface de gestion : son adresse est l'identité de SW1 auprès du serveur RADIUS</td></tr>
+<tr><td><code>ip default-gateway 10.20.20.1</code></td><td>Passerelle du commutateur</td></tr>
+<tr><td><code>aaa new-model</code></td><td>Active le modèle AAA : indispensable avant toute commande aaa</td></tr>
+<tr><td><code>radius-server host 10.20.20.10 key HopSecret26</code></td><td>Déclare le serveur RADIUS et le secret partagé</td></tr>
+<tr><td><code>aaa authentication dot1x default group radius</code></td><td>Utilise RADIUS pour l'authentification 802.1X</td></tr>
+<tr><td><code>dot1x system-auth-control</code></td><td>Active 802.1X globalement : sans elle, aucun port n'est contrôlé</td></tr>
+</tbody>
+</table>
+<p>Syntaxe moderne sur matériel réel : <code>radius server SRV-AAA</code>, puis <code>address ipv4 10.20.20.10 auth-port 1812 acct-port 1813</code>, puis <code>key HopSecret26</code>. Pour appliquer un VLAN renvoyé par RADIUS, on ajoute <code>aaa authorization network default group radius</code>.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 3 : activer 802.1X sur les ports des postes</h4>
+<p>Objectif : obliger chaque poste filaire à s'authentifier.</p>
+<pre class="code" data-titre="SW1 : Fa0/1 et Fa0/2 en 802.1X"><code>interface range fastEthernet 0/1 - 2
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+ end
+show dot1x all</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>authentication port-control auto</code></td><td>Port non autorisé tant que l'authentification n'a pas réussi (IOS plus ancien : <code>dot1x port-control auto</code>)</td></tr>
+<tr><td><code>dot1x pae authenticator</code></td><td>Le port joue le rôle d'authentificateur</td></tr>
+<tr><td><code>show dot1x all</code></td><td>L'état 802.1X de chaque port (sur matériel réel : <code>show authentication sessions</code>)</td></tr>
+</tbody>
+</table>
+<ol>
+<li>Sur PC1 : onglet Config, FastEthernet0, section 802.1X : active l'option, méthode MD5, utilisateur <code>pc1</code>, mot de passe <code>Pc1Pass26</code>.</li>
+<li>Sur PC2 : ne configure rien.</li>
+<li>Observe la couleur du lien Fa0/1, puis teste <code>ping 10.20.20.1</code> depuis PC1 et PC2.</li>
+</ol>
+<p class="attendu">Tu dois voir : le lien de PC1 passe d'orange à vert et son ping réussit. PC2 reste isolé.</p>
+<p class="attention">Si le port reste orange : vérifie le secret des deux côtés et l'adresse de SW1 dans la liste des clients RADIUS. Essaie ensuite <code>radius-server host 10.20.20.10 auth-port 1645 acct-port 1646 key HopSecret26</code> (le serveur de Packet Tracer peut écouter sur les anciens ports). Si ça ne marche toujours pas, passe à l'étape 4 : le Wi-Fi d'entreprise est la partie la plus fiable de l'exercice.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 4 : le serveur RADIUS sur le WLC et le WLAN d'entreprise</h4>
+<p>Objectif : un Wi-Fi WPA2-Enterprise authentifié par RADIUS. Les libellés varient un peu selon la version de Packet Tracer : suis la logique.</p>
+<ol>
+<li>Onglet Config du WLC, Management : adresse 10.20.20.5, masque 255.255.255.0, passerelle 10.20.20.1. Ouvre l'interface web : onglet GUI du WLC, ou navigateur d'un PC vers l'adresse du WLC. Les identifiants sont ceux de l'énoncé Packet Tracer ou de l'onglet Config (beaucoup d'activités officielles utilisent <code>admin</code> et <code>Cisco123</code>).</li>
+<li>Security, RADIUS, Authentication, New : serveur 10.20.20.10, secret <code>HopSecret26</code>, port 1812 (ou 1645), état Enabled, Apply.</li>
+<li>WLANs, Create New : type WLAN, profil et SSID <code>HOP-STAFF</code>, identifiant 1, Apply. Coche Status : Enabled.</li>
+<li>Onglet Security, Layer 2 : WPA+WPA2, stratégie WPA2 avec chiffrement AES, Auth Key Mgmt : 802.1X.</li>
+<li>Onglet AAA Servers : Authentication Servers, Server 1 : 10.20.20.10. Apply.</li>
+<li>Alimente LAP1 et relie-la à SW1 (Fa0/12). Elle s'enregistre sur le WLC : Wireless, Access Points doit la lister. WLC et LAP doivent être dans le même réseau pour se découvrir.</li>
+</ol>
+<p><b>Rôle du WLC.</b> Le point d'accès ne décide pas : il relaie les trames vers le WLC (tunnel CAPWAP), et c'est le WLC qui parle au serveur RADIUS. C'est pour cela que le WLC est déclaré client RADIUS à l'étape 1, et pas le point d'accès.</p>
+<p class="attendu">Tu dois voir : LAP1 listée dans Wireless, Access Points.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 5 : connecter les terminaux mobiles</h4>
+<ol>
+<li>Laptop (module Wi-Fi installé) : Desktop, PC Wireless, onglet Profiles, New. SSID <code>HOP-STAFF</code>, sécurité WPA2-Enterprise, utilisateur <code>medecin1</code>, mot de passe <code>Med1Pass26</code>, puis connexion.</li>
+<li>Smartphone : onglet Config, Wireless0 : SSID <code>HOP-STAFF</code>, authentification WPA2 (entreprise), utilisateur <code>techbio1</code>, mot de passe <code>Bio1Pass26</code>.</li>
+<li>Contrôle l'adresse reçue, puis <code>ping 10.20.20.1</code> et <code>ping 10.20.20.10</code>.</li>
+<li>Test négatif : saisis un mauvais mot de passe sur le portable.</li>
+</ol>
+<p class="attendu">Tu dois voir : une adresse en 10.20.20.0/24 et des pings qui réussissent. Avec un mauvais mot de passe, la connexion échoue.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 6 : l'autorisation et ses limites (second WLAN, facultatif)</h4>
+<p>Crée un second WLAN <code>HOP-BIOMED</code>, configuré comme HOP-STAFF (étape 4, points 3 à 5). Connecte medecin1 sur HOP-BIOMED, puis techbio1 sur HOP-STAFF.</p>
+<p class="attendu">Tu dois voir : les deux connexions réussissent.</p>
+<p>Packet Tracer ne sait pas renvoyer d'attributs RADIUS : tout compte valide accède à tous les WLAN. L'autorisation sélective se décrit donc par une <b>matrice cible</b> :</p>
+<table>
+<thead><tr><th>Profil</th><th>Authentification</th><th>Attribut RADIUS renvoyé</th><th>VLAN</th><th>ACL ou politique</th></tr></thead>
+<tbody>
+<tr><td>Personnel médical (medecin1)</td><td>PEAP ou EAP-TLS</td><td>Tunnel-Private-Group-ID = 30</td><td>30 SOINS</td><td>DPI et PACS, pas de télémaintenance</td></tr>
+<tr><td>Ingénierie biomédicale (techbio1)</td><td>PEAP ou EAP-TLS</td><td>Tunnel-Private-Group-ID = 40</td><td>40 BIOMED</td><td>Consoles d'imagerie, télémaintenance via bastion</td></tr>
+<tr><td>Invités et patients</td><td>Portail captif ou PSK dédiée</td><td>Aucun (WLAN séparé)</td><td>90 INVITE</td><td>Internet seulement, aucun accès aux zones de soins</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 7 : AAA pour administrer les équipements (bonus)</h4>
+<p>Objectif : remplacer les comptes locaux par des comptes centralisés, avec un secours local.</p>
+<pre class="code" data-titre="SW1 : connexion d'administration par RADIUS"><code>configure terminal
+username secours privilege 15 secret Secours26
+aaa authentication login default group radius local
+line vty 0 4
+ login authentication default
+ exit
+aaa accounting exec default start-stop group radius</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>username secours privilege 15 secret Secours26</code></td><td>Compte local de secours, si RADIUS est injoignable</td></tr>
+<tr><td><code>aaa authentication login default group radius local</code></td><td>RADIUS d'abord, la base locale seulement si le serveur ne répond pas</td></tr>
+<tr><td><code>line vty 0 4</code>, <code>login authentication default</code></td><td>Applique la méthode aux accès distants</td></tr>
+<tr><td><code>aaa accounting exec default start-stop group radius</code></td><td>Journalise début et fin de chaque session d'administration (matériel réel)</td></tr>
+</tbody>
+</table>
+<p class="attention">Ne t'enferme pas dehors : teste dans une seconde session avant de fermer la première. Le secours local ne sert que si le serveur est <b>injoignable</b> (pas de réponse), pas s'il rejette le mot de passe. Un serveur RADIUS en panne ne doit pas empêcher d'administrer le réseau.</p>
+</div>
+
+<h4>Questions de l'exercice 2</h4>
+<p>Réponds d'abord seule, puis ouvre la correction. Les corrections sont rédigées à partir du support du TP.</p>
+
+<h5>Q2.1 Supplicant, authentificateur et serveur pour (a) PC1 et (b) le portable Wi-Fi ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<table>
+<thead><tr><th></th><th>Supplicant</th><th>Authentificateur</th><th>Serveur</th></tr></thead>
+<tbody>
+<tr><td>(a) PC1</td><td>PC1</td><td>SW1 (port Fa0/1)</td><td>SRV-AAA (RADIUS)</td></tr>
+<tr><td>(b) Portable</td><td>Le portable</td><td>Le WLC (LAP1 ne fait que relayer par CAPWAP)</td><td>SRV-AAA (RADIUS)</td></tr>
+</tbody>
+</table>
+</details>
+
+<h5>Q2.2 Que se passe-t-il pour PC2, qui n'a pas de compte ? Dans quel état est son port ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>PC2 ne s'authentifie pas : son port Fa0/2 reste <b>non autorisé</b> (lien orange). Seules les trames EAPOL passent.</p>
+<p>PC2 n'obtient pas d'adresse DHCP et son ping échoue : il est isolé du réseau.</p>
+</details>
+
+<h5>Q2.3 Trois différences entre RADIUS et TACACS+. Lequel pour administrer les commutateurs ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Transport : RADIUS en UDP (1812, 1813), TACACS+ en TCP 49.</li>
+<li>Chiffrement : RADIUS ne chiffre que le mot de passe, TACACS+ tout le paquet.</li>
+<li>RADIUS combine authentification et autorisation, TACACS+ les sépare (droits commande par commande).</li>
+</ul>
+<p>Pour l'administration des commutateurs : <b>TACACS+</b>, pour ses droits fins par commande et son chiffrement complet.</p>
+</details>
+
+<h5>Q2.4 Pourquoi EAP-MD5 est-il à proscrire en production ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Pas de tunnel chiffré : le challenge et la réponse passent en clair, un attaquant qui les capture peut tenter de retrouver le mot de passe hors ligne.</li>
+<li>Pas d'authentification du serveur : le client ne sait pas s'il parle au vrai RADIUS.</li>
+<li>MD5 est un algorithme ancien et faible.</li>
+</ul>
+<p>En production : PEAP, ou mieux EAP-TLS (certificats des deux côtés).</p>
+</details>
+
+<h5>Q2.5 Que gagne-t-on avec WPA2-Enterprise par rapport à WPA2-Personal pour un hôpital ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Un compte par personne au lieu d'une clé commune qui circule.</li>
+<li>Une révocation ciblée : on coupe un seul compte (départ, vol de téléphone) sans changer la clé de tout le monde.</li>
+<li>La traçabilité : on sait qui s'est connecté et quand (accounting).</li>
+<li>L'autorisation par profil : VLAN et ACL selon le compte.</li>
+</ul>
+</details>
+
+<h5>Q2.6 Quels attributs RADIUS affectent un utilisateur à un VLAN ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Dans la réponse Access-Accept :</p>
+<ul>
+<li><code>Tunnel-Type = VLAN</code></li>
+<li><code>Tunnel-Medium-Type = 802</code></li>
+<li><code>Tunnel-Private-Group-ID</code> = le numéro du VLAN</li>
+</ul>
+</details>
+
+<h5>Q2.7 Packet Tracer a laissé medecin1 rejoindre HOP-BIOMED. Défaut de configuration ? Comment l'éviter ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Non : c'est une limite de Packet Tracer, qui ne renvoie pas d'attributs RADIUS. Tout compte valide entre sur tous les WLAN : l'authentification marche, l'autorisation n'existe pas.</p>
+<p>Sur un vrai réseau : le serveur RADIUS renvoie le VLAN (ou l'ACL) selon le profil, et le WLC applique la substitution AAA (AAA override), comme dans la matrice cible.</p>
+</details>
+
+<h5>Q2.8 Une pompe à perfusion Wi-Fi ou un moniteur ne gère pas 802.1X. Quelle solution ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p><b>MAB</b> (MAC Authentication Bypass) : l'adresse MAC de l'équipement sert d'identifiant auprès du serveur RADIUS.</p>
+<p>Comme une MAC se copie, on place ces équipements dans un <b>VLAN dédié</b> avec des ACL qui ne permettent que les flux nécessaires.</p>
+</details>
+
+<h5>Q2.9 Pourquoi garder un compte local de secours ? Quand est-il utilisé ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Pour pouvoir administrer le commutateur même si le serveur RADIUS est en panne : c'est un enjeu de disponibilité.</p>
+<p>Il n'est utilisé que si le serveur est <b>injoignable</b> (aucune réponse). Si RADIUS répond et rejette le mot de passe, le compte local n'est pas essayé.</p>
+</details>
+
+<h4>À retenir</h4>
+<ul>
+<li>AAA déplace la décision d'accès vers une identité centralisée : un seul serveur décide, plusieurs équipements (commutateurs, WLC, VPN) appliquent.</li>
+<li>802.1X ferme chaque prise tant que l'équipement n'a pas prouvé son identité. WPA2-Enterprise fait de même pour le Wi-Fi.</li>
+<li>Le WLC et le commutateur sont des clients RADIUS : le serveur ne parle qu'à eux, jamais directement aux terminaux.</li>
+<li>La valeur vient de l'autorisation : ce qu'on a le droit de faire après s'être authentifié.</li>
+<li>Prévoir un mode dégradé : secours local, serveurs RADIUS redondants, politique pour les équipements sans client 802.1X.</li>
+<li>Limites de Packet Tracer : EAP-MD5 seulement, pas de substitution VLAN. Sur un vrai réseau : PEAP ou EAP-TLS et AAA override.</li>
+</ul>
+</article>
+
+<div class="fin-partie" data-section="lab1-aaa"></div>
+</section>
+
+<section class="partie" id="s-lab1-dhcp">
+<h2>Exercice 3 : DHCP snooping</h2>
+
+<article class="notion" id="n-lab-dhcp-snooping">
+<p class="chapeau">Un visiteur branche son petit routeur personnel sur une prise de chambre : son DHCP intégré distribue des adresses aux postes voisins, qui perdent l'accès au réseau de soins. Troisième exercice du TP : faire reconnaître au commutateur le vrai serveur DHCP.</p>
+
+<h4>Le point faible de DHCP</h4>
+<p>Un client obtient son adresse en <b>quatre échanges</b> :</p>
+<ol>
+<li><b>Discover</b> (diffusion) : « y a-t-il un serveur ? »</li>
+<li><b>Offer</b> : le serveur propose une adresse.</li>
+<li><b>Request</b> : le client la demande.</li>
+<li><b>Acknowledge</b> : le serveur confirme.</li>
+</ol>
+<p>Le client accepte la <b>première offre</b> reçue, sans aucun moyen de vérifier qu'elle vient d'un serveur légitime. N'importe quel équipement du réseau peut donc jouer le serveur DHCP.</p>
+
+<h4>Ce que fait le DHCP snooping</h4>
+<p>Le <b>DHCP snooping</b> fait du commutateur un pare-feu entre les clients DHCP et les serveurs. Une fois activé sur un VLAN, tous les ports sont <b>non fiables</b> (untrusted) par défaut :</p>
+<ul>
+<li>sur un port non fiable, les messages de serveur (<b>Offer, Ack, Nak</b>) sont abandonnés : un serveur pirate est neutralisé ;</li>
+<li>seuls les <b>ports de confiance</b> (trust) reçoivent des messages de serveur : on les réserve aux liaisons vers le serveur ou le relais DHCP légitime et vers les autres commutateurs ;</li>
+<li>le nombre de paquets DHCP par seconde est <b>limité</b> sur les ports non fiables (limit rate) : au-delà, le port est coupé ;</li>
+<li>le commutateur vérifie que l'adresse MAC source de la trame est celle du client écrite dans le message (chaddr) ;</li>
+<li>il construit une <b>table de liaison</b> (MAC, IP, VLAN, port, durée du bail) qui servira à DAI et à IP Source Guard.</li>
+</ul>
+<figure class="photo"><img src="../images/lab1-dhcp-snooping.jpg" alt="DHCP snooping : le serveur légitime sur un port de confiance, le serveur pirate sur un port non fiable dont les offres sont jetées"><figcaption>Figure 4 du support de cours « TP de sécurité réseau » : le DHCP snooping filtre les messages selon le port.</figcaption></figure>
+
+<h5>Les attaques couvertes</h5>
+<table>
+<thead><tr><th>Attaque</th><th>Principe</th><th>Effet pour l'hôpital</th><th>Parade</th></tr></thead>
+<tbody>
+<tr><td>Serveur DHCP pirate (rogue)</td><td>Répond avant le serveur légitime et distribue une fausse passerelle ou un faux DNS</td><td>Interception (man-in-the-middle), redirection vers de faux sites, coupure</td><td>Ports de confiance</td></tr>
+<tr><td>Épuisement du pool (starvation)</td><td>Des milliers de Discover avec des MAC aléatoires : plus aucune adresse libre</td><td>Postes et équipements biomédicaux sans adresse</td><td>Limite de débit, vérification de la MAC source</td></tr>
+<tr><td>Faux messages Release ou Decline</td><td>Un tiers libère l'adresse d'un autre client</td><td>Un équipement perd son adresse</td><td>Table de liaison (vérification du port)</td></tr>
+<tr><td>Préparation d'une attaque ARP</td><td>Passerelle pirate distribuée par DHCP</td><td>Voir l'exercice 4</td><td>Ports de confiance, puis DAI</td></tr>
+</tbody>
+</table>
+<p>À l'hôpital, le cas le plus fréquent n'est pas un pirate mais un <b>routeur ou un point d'accès personnel</b> branché par un patient ou un visiteur, avec son DHCP intégré activé.</p>
+
+<h4>Ce que tu vas faire</h4>
+<ul>
+<li>Reproduire une attaque par serveur DHCP pirate et voir ses conséquences (passerelle et DNS falsifiés).</li>
+<li>Activer le DHCP snooping sur un VLAN, déclarer le port de confiance, vérifier que le pirate est neutralisé.</li>
+<li>Lire la table de liaison et comprendre son rôle pour DAI.</li>
+<li>Limiter le nombre de requêtes DHCP par port et justifier la valeur.</li>
+</ul>
+
+<div class="etape-lab">
+<h4>Préparation : construire la topologie</h4>
+<p>R1 est le serveur DHCP légitime. SRV-ROGUE joue le serveur pirate, branché sur un port d'accès.</p>
+<figure class="photo"><img src="../images/lab1-topo-dhcp.jpg" alt="Topologie de l'exercice 3 : R1 sur Fa0/24, PC1 et PC2 sur Fa0/1 et Fa0/2, le serveur pirate SRV-ROGUE sur Fa0/10"><figcaption>Figure 5 du support de cours « TP de sécurité réseau » : topologie de l'exercice 3.</figcaption></figure>
+<table>
+<thead><tr><th>Équipement</th><th>Modèle</th><th>Adresse</th><th>Port</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Routeur 2911</td><td>10.10.10.1/24</td><td>G0/0 vers SW1 Fa0/24</td></tr>
+<tr><td>SW1</td><td>2960-24TT</td><td>VLAN 10 HOP-DATA</td><td>Fa0/1, Fa0/2, Fa0/10, Fa0/24</td></tr>
+<tr><td>PC1, PC2</td><td>PC-PT</td><td>DHCP</td><td>Fa0/1, Fa0/2</td></tr>
+<tr><td>SRV-ROGUE</td><td>Server-PT</td><td>10.10.10.66/24 statique, passerelle 10.10.10.66</td><td>Fa0/10</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h4>Préparation : R1, le serveur DHCP légitime</h4>
+<pre class="code" data-titre="R1"><code>enable
+configure terminal
+hostname R1
+interface gigabitEthernet 0/0
+ ip address 10.10.10.1 255.255.255.0
+ no shutdown
+ exit
+ip dhcp excluded-address 10.10.10.1 10.10.10.10
+ip dhcp excluded-address 10.10.10.100 10.10.10.254
+ip dhcp pool HOP-LAN
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1
+ end</code></pre>
+<p>La deuxième exclusion limite le pool légitime à <b>.11 à .99</b>. Le pirate distribuera à partir de .100 : rien qu'en lisant l'adresse d'un PC, tu sauras qui l'a servi.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Préparation : SW1, le VLAN 10 et les ports</h4>
+<pre class="code" data-titre="SW1 : VLAN 10 sur les quatre ports"><code>enable
+configure terminal
+hostname SW1
+vlan 10
+ name HOP-DATA
+ exit
+interface range fastEthernet 0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+ exit
+interface fastEthernet 0/10
+ switchport mode access
+ switchport access vlan 10
+ exit
+interface fastEthernet 0/24
+ switchport mode access
+ switchport access vlan 10
+ end</code></pre>
+<p>Fa0/1 et Fa0/2 : les clients. Fa0/10 : le serveur pirate. Fa0/24 : R1.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Préparation : le serveur pirate SRV-ROGUE</h4>
+<ol>
+<li>Onglet Config, FastEthernet0 : adresse 10.10.10.66, masque 255.255.255.0.</li>
+<li>Onglet Services, DHCP : service <b>On</b>.</li>
+<li>Pool serverPool : passerelle 10.10.10.66, DNS 10.10.10.66, adresse de début 10.10.10.100, masque 255.255.255.0, nombre maximal d'utilisateurs 50, puis <b>Save</b>.</li>
+</ol>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 1 : situation de référence</h4>
+<p>Sur PC1 : Desktop, Command Prompt.</p>
+<pre class="code" data-titre="PC1"><code>ipconfig /renew
+ipconfig /all
+ping 10.10.10.1</code></pre>
+<p class="attendu">Tu dois noter : une adresse de la forme 10.10.10.11, passerelle 10.10.10.1, serveur DHCP 10.10.10.1. Le ping réussit.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 2 : l'attaque par serveur DHCP pirate</h4>
+<p>Pour une démonstration reproductible, coupe le serveur légitime de R1, puis relance la demande sur PC2.</p>
+<pre class="code" data-titre="R1 : couper le DHCP légitime"><code>configure terminal
+no service dhcp
+end</code></pre>
+<pre class="code" data-titre="PC2 : redemander une adresse"><code>ipconfig /release
+ipconfig /renew
+ipconfig /all</code></pre>
+<p class="attendu">Tu dois voir sur PC2 : une adresse 10.10.10.100 ou plus, passerelle et DNS 10.10.10.66, serveur DHCP 10.10.10.66.</p>
+<p><b>Conséquence.</b> Tout ce que PC2 envoie hors du réseau local passe par 10.10.10.66, c'est-à-dire par l'attaquant : écoute et modification possibles.</p>
+<p>Si les deux serveurs sont actifs, le client prend la première offre reçue : le résultat varie, répète la demande.</p>
+<p>Après la démonstration, réactive le DHCP de R1 :</p>
+<pre class="code" data-titre="R1 : réactiver le DHCP"><code>configure terminal
+service dhcp
+end</code></pre>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 3 : activer le DHCP snooping et déclarer le port de confiance</h4>
+<p>Objectif : neutraliser tout serveur DHCP situé sur un port d'accès.</p>
+<pre class="code" data-titre="SW1 : DHCP snooping sur le VLAN 10"><code>configure terminal
+ip dhcp snooping
+ip dhcp snooping vlan 10
+no ip dhcp snooping information option
+interface fastEthernet 0/24
+ ip dhcp snooping trust
+ end</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>ip dhcp snooping</code></td><td>Active la fonction globalement (sans effet tant qu'aucun VLAN n'est déclaré)</td></tr>
+<tr><td><code>ip dhcp snooping vlan 10</code></td><td>Inspecte le VLAN 10 : tous ses ports deviennent non fiables</td></tr>
+<tr><td><code>no ip dhcp snooping information option</code></td><td>Désactive l'option 82 : évite que le serveur DHCP du routeur rejette les requêtes (voir Q3.3)</td></tr>
+<tr><td><code>ip dhcp snooping trust</code> (sur Fa0/24)</td><td>Autorise le port de R1 à recevoir des messages de serveur DHCP</td></tr>
+</tbody>
+</table>
+<p class="attention">Piège classique : si tu oublies de déclarer Fa0/24 de confiance, plus aucun client n'obtient d'adresse, toutes les offres sont abandonnées. C'est aussi un risque en production quand on active la fonction sans préparation.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 4 : tester la protection et lire la table de liaison</h4>
+<ol>
+<li>Test 1, R1 actif et pirate actif : sur PC2, <code>ipconfig /release</code> puis <code>ipconfig /renew</code>. Répète plusieurs fois.</li>
+<li>Test 2, R1 coupé (<code>no service dhcp</code>) et pirate actif : <code>ipconfig /renew</code> sur PC2. Réactive ensuite <code>service dhcp</code> sur R1.</li>
+</ol>
+<p class="attendu">Tu dois voir : au test 1, une adresse entre .11 et .99 et le serveur DHCP 10.10.10.1, à chaque fois. Au test 2, aucune adresse (0.0.0.0 ou 169.254.x.x) : les offres du pirate sont abandonnées.</p>
+<pre class="code" data-titre="SW1 : vérifications"><code>show ip dhcp snooping
+show ip dhcp snooping binding
+show ip dhcp snooping statistics</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle montre</th></tr></thead>
+<tbody>
+<tr><td><code>show ip dhcp snooping</code></td><td>État de la fonction, VLAN protégés, ports de confiance, limite de débit de chaque interface</td></tr>
+<tr><td><code>show ip dhcp snooping binding</code></td><td>La table de liaison : un bail par client (MAC, IP, durée, VLAN, port)</td></tr>
+<tr><td><code>show ip dhcp snooping statistics</code></td><td>Compteurs de paquets abandonnés (matériel réel, disponibilité variable dans Packet Tracer)</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir (adresses indicatives) :</p>
+<pre class="code" data-titre="Résultat attendu"><code>MacAddress          IpAddress     Lease(sec)  Type           VLAN  Interface
+------------------  ------------  ----------  -------------  ----  ----------------
+00:50:0F:12:34:56   10.10.10.11   86393       dhcp-snooping  10    FastEthernet0/1
+00:60:2F:AB:CD:EF   10.10.10.12   86380       dhcp-snooping  10    FastEthernet0/2
+Total number of bindings: 2</code></pre>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 5 : limiter le nombre de requêtes DHCP par port</h4>
+<p>Objectif : protéger le pool contre l'épuisement et le commutateur contre la surcharge.</p>
+<pre class="code" data-titre="SW1 : 5 paquets DHCP par seconde au plus"><code>configure terminal
+interface range fastEthernet 0/1 - 2
+ ip dhcp snooping limit rate 5
+ exit
+interface fastEthernet 0/10
+ ip dhcp snooping limit rate 5
+ exit
+errdisable recovery cause dhcp-rate-limit
+errdisable recovery interval 60
+end
+show ip dhcp snooping</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>ip dhcp snooping limit rate 5</code></td><td>Au plus 5 paquets DHCP par seconde ; au-delà, le port passe en err-disabled</td></tr>
+<tr><td>La même sur Fa0/10</td><td>Le pirate ne peut pas non plus saturer le commutateur</td></tr>
+<tr><td><code>errdisable recovery cause dhcp-rate-limit</code></td><td>Remise en service automatique après un dépassement</td></tr>
+<tr><td><code>errdisable recovery interval 60</code></td><td>Délai de réactivation, en secondes</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir : dans <code>show ip dhcp snooping</code>, la colonne Rate limit (pps) affiche 5 sur les ports configurés et unlimited ailleurs.</p>
+<p><b>Pourquoi 5 ?</b> Un client normal envoie un ou deux paquets par obtention d'adresse : 5 à 15 paquets par seconde laissent une large marge, même pour un port qui porte un petit commutateur ou un point d'accès. Une attaque par saturation en envoie des centaines par seconde.</p>
+<p class="attention">Packet Tracer accepte la commande, mais on ne peut pas dépasser le seuil à la main. Ce point se vérifie sur machine virtuelle : avec Kali, <code>yersinia</code> (attaque DHCP, envoi massif de DISCOVER) ou <code>dhcpstarv -i eth0</code>. Sur un vrai commutateur, le port passe en err-disabled et le journal signale un dépassement de débit DHCP snooping.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 6 : hôtes à adresse fixe et persistance (pour aller plus loin)</h4>
+<p>Objectif : préparer l'exercice 4.</p>
+<pre class="code" data-titre="SW1 : entrée statique et sauvegarde de la table"><code>configure terminal
+ip source binding 0001.0001.0001 vlan 10 10.10.10.5 interface fastEthernet 0/3
+ip dhcp snooping database flash:dhcp-snooping.db
+end</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>ip source binding ...</code></td><td>Entrée statique dans la table de liaison pour un hôte sans DHCP (un serveur, par exemple)</td></tr>
+<tr><td><code>ip dhcp snooping database flash:...</code></td><td>Conserve la table après un redémarrage (matériel réel)</td></tr>
+</tbody>
+</table>
+<p>Les serveurs et dispositifs biomédicaux à adresse fixe <b>n'apparaissent pas</b> dans la table de liaison : l'exercice 4 montre comment les protéger sans les bloquer.</p>
+</div>
+
+<h4>Questions de l'exercice 3</h4>
+<p>Réponds d'abord seule, puis ouvre la correction. Les corrections sont rédigées à partir du support du TP.</p>
+
+<h5>Q3.1 Quels messages DHCP sont abandonnés sur un port non fiable ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Les messages de <b>serveur</b> : Offer, Ack et Nak.</p>
+<p>Les messages de client (Discover, Request) passent, contrôlés par la limite de débit et la vérification de la MAC source.</p>
+</details>
+
+<h5>Q3.2 L'état par défaut des ports d'un VLAN protégé ? La conséquence pour le port de R1 ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Tous les ports sont <b>non fiables</b> par défaut.</p>
+<p>Le port de R1 (Fa0/24) doit donc être déclaré <code>ip dhcp snooping trust</code>. Sinon les offres du serveur légitime sont abandonnées aussi et plus aucun client n'obtient d'adresse.</p>
+</details>
+
+<h5>Q3.3 Pourquoi écrire no ip dhcp snooping information option dans ce montage ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Avec le snooping, le commutateur ajoute par défaut l'<b>option 82</b> (informations sur le port du client) aux requêtes DHCP, avec une adresse de relais vide.</p>
+<p>Le serveur DHCP du routeur reçoit cette option sans venir d'un vrai relais : il rejette la requête. On désactive donc l'option, sinon les clients n'obtiennent plus d'adresse.</p>
+</details>
+
+<h5>Q3.4 Que contient la table de liaison et à quoi sert-elle ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Une ligne par bail accordé : adresse MAC, adresse IP, durée du bail, VLAN, port.</p>
+<p>Elle sert de <b>base de vérité</b> : elle vérifie les messages Release et Decline (le bon port), et elle alimente <b>DAI</b> (exercice 4) et <b>IP Source Guard</b>.</p>
+</details>
+
+<h5>Q3.5 Pourquoi limiter le débit DHCP des ports d'accès ? Quelle valeur ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Pour bloquer l'<b>épuisement du pool</b> (des centaines de Discover par seconde avec des MAC aléatoires) et protéger le processeur du commutateur.</p>
+<p>Valeur : 5 à 15 paquets par seconde. Un client normal en envoie un ou deux par obtention d'adresse : la marge reste large, même pour un petit commutateur ou un point d'accès sur le port.</p>
+</details>
+
+<h5>Q3.6 Quels ports déclarer de confiance dans un hôpital à plusieurs commutateurs ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Le port vers le serveur DHCP ou le relais DHCP légitime (routeur, cœur de réseau).</li>
+<li>Les liaisons entre commutateurs (trunks montants vers la distribution et le cœur).</li>
+</ul>
+<p>Jamais les ports d'accès des postes, des chambres ou des couloirs.</p>
+</details>
+
+<h5>Q3.7 Un serveur à adresse fixe est sur Fa0/3. Le DHCP snooping le gêne-t-il ? Et avec DAI ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Le DHCP snooping ne le gêne pas : il ne fait pas de DHCP, ses trafics passent normalement.</p>
+<p>Mais il n'est <b>pas dans la table de liaison</b>. Avec DAI, ses messages ARP seront jugés invalides et abandonnés : le serveur deviendra injoignable. Il faudra une entrée statique (<code>ip source binding</code>) ou une liste d'accès ARP.</p>
+</details>
+
+<h5>Q3.8 Le DHCP snooping protège-t-il contre une usurpation IP ou ARP faite avec une adresse fixe ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Non. Le DHCP snooping ne filtre que les messages DHCP. Un attaquant qui se donne une adresse fixe, ou qui envoie de fausses réponses ARP, n'utilise pas DHCP.</p>
+<p>La parade utilise la table de liaison construite par le snooping : <b>DAI</b> pour ARP (exercice 4), IP Source Guard pour les adresses IP.</p>
+</details>
+
+<h4>À retenir</h4>
+<ul>
+<li>Le DHCP snooping est le socle de la sécurité de couche 2 : le commutateur distingue le serveur légitime des intrus.</li>
+<li>Activer par VLAN, et déclarer de confiance <b>uniquement</b> les ports vers le serveur DHCP et les autres commutateurs.</li>
+<li>Ajouter une limite de débit sur les ports d'accès et la remise en service automatique des ports coupés.</li>
+<li>La table de liaison est la base de vérité de DAI et d'IP Source Guard : la garder en mémoire persistante et ajouter des entrées statiques pour les hôtes à adresse fixe.</li>
+<li>Préparation indispensable : savoir où sont les serveurs DHCP et les liaisons entre commutateurs.</li>
+</ul>
+</article>
+
+<div class="fin-partie" data-section="lab1-dhcp"></div>
+</section>
+
+<section class="partie" id="s-lab1-dai">
+<h2>Exercice 4 : usurpation ARP et DAI</h2>
+
+<article class="notion" id="n-lab-dai">
+<p class="chapeau">Un poste de l'étage annonce sur le réseau : « la passerelle, c'est moi ». Dès lors, tout le trafic de la victime passe par lui, y compris les messages HL7 et DICOM en clair. Quatrième exercice du TP : reproduire cette attaque, puis la bloquer avec DAI.</p>
+
+<h4>ARP et sa faiblesse</h4>
+<p><b>ARP</b> associe une adresse IP à une adresse MAC sur le réseau local :</p>
+<ol>
+<li>une machine qui veut joindre 10.10.10.1 diffuse « qui a 10.10.10.1 ? » ;</li>
+<li>le propriétaire répond avec son adresse MAC ;</li>
+<li>la réponse est gardée dans le <b>cache ARP</b> quelques minutes.</li>
+</ol>
+<p>Trois défauts rendent l'attaque possible :</p>
+<ul>
+<li><b>aucune authentification</b> des réponses ;</li>
+<li>les réponses <b>non sollicitées</b> (ARP gratuit) sont acceptées ;</li>
+<li>la dernière réponse reçue <b>écrase</b> le cache.</li>
+</ul>
+
+<h4>L'attaque : usurpation ARP (ARP spoofing, ARP poisoning)</h4>
+<p>L'attaquant envoie deux réponses ARP falsifiées :</p>
+<ul>
+<li>à la <b>victime</b> : « l'adresse IP de la passerelle correspond à ma MAC » ;</li>
+<li>à la <b>passerelle</b> : « l'adresse IP de la victime correspond à ma MAC ».</li>
+</ul>
+<p>Les deux caches sont empoisonnés : le trafic des deux sens passe par l'attaquant, qui peut le lire, le modifier ou le jeter. C'est une attaque de l'<b>homme du milieu</b> (MITM).</p>
+<figure class="photo"><img src="../images/lab1-arp-mitm.jpg" alt="Usurpation ARP : sans protection le trafic de la victime passe par l'attaquant, avec DAI la fausse réponse est jetée par le commutateur"><figcaption>Figure 6 du support de cours « TP de sécurité réseau » : usurpation ARP sans protection, puis avec DAI.</figcaption></figure>
+<table>
+<thead><tr><th>Conséquence</th><th>Exemple à l'hôpital</th></tr></thead>
+<tbody>
+<tr><td>Écoute</td><td>Lecture de messages HL7 ou DICOM en clair, d'identifiants d'un DPI accessible en HTTP</td></tr>
+<tr><td>Modification</td><td>Un résultat de laboratoire ou une prescription altérés avant d'arriver au système</td></tr>
+<tr><td>Détournement de session</td><td>Vol du cookie de session d'un praticien</td></tr>
+<tr><td>Déni de service</td><td>Si l'attaquant ne retransmet pas : le poste ou le serveur n'est plus joignable</td></tr>
+</tbody>
+</table>
+
+<h4>La parade : Dynamic ARP Inspection (DAI)</h4>
+<p><b>DAI</b> intercepte tous les messages ARP (requêtes et réponses) reçus sur les <b>ports non fiables</b> d'un VLAN et vérifie, avant de les relayer, que l'association IP/MAC annoncée est valide.</p>
+<ul>
+<li>La référence : la <b>table de liaison du DHCP snooping</b> (exercice 3), ou une <b>liste d'accès ARP</b> écrite à la main pour les hôtes à adresse fixe.</li>
+<li>Un message invalide est abandonné et journalisé.</li>
+<li>Les <b>ports de confiance</b> (vers le routeur, les autres commutateurs) ne sont pas inspectés.</li>
+</ul>
+<table>
+<thead><tr><th>Fonction</th><th>Commande</th><th>Rôle</th></tr></thead>
+<tbody>
+<tr><td>Activation par VLAN</td><td><code>ip arp inspection vlan 10</code></td><td>Inspecte les ARP du VLAN</td></tr>
+<tr><td>Port de confiance</td><td><code>ip arp inspection trust</code></td><td>Exempte un port du contrôle (routeur, trunk)</td></tr>
+<tr><td>Validations en plus</td><td><code>ip arp inspection validate src-mac dst-mac ip</code></td><td>src-mac : MAC source de la trame = MAC de l'expéditeur ARP. dst-mac : idem pour la destination des réponses. ip : rejette 0.0.0.0, 255.255.255.255 et le multicast</td></tr>
+<tr><td>Limite de débit</td><td><code>ip arp inspection limit rate 15</code></td><td>Paquets ARP par seconde au plus sur un port non fiable (15 par défaut) ; au-delà, err-disabled</td></tr>
+<tr><td>Liste d'accès ARP</td><td><code>arp access-list NOM</code>, puis <code>ip arp inspection filter NOM vlan 10</code></td><td>Autorise des couples IP/MAC fixes (serveurs, biomédical)</td></tr>
+<tr><td>Journal</td><td><code>ip arp inspection log-buffer entries 64</code></td><td>Mémorise les paquets rejetés</td></tr>
+</tbody>
+</table>
+
+<h5>Ce que DAI couvre, et ce qu'il ne couvre pas</h5>
+<table>
+<thead><tr><th>Menace</th><th>Couverte ?</th><th>Remarque</th></tr></thead>
+<tbody>
+<tr><td>Usurpation ARP depuis un port d'accès (MITM)</td><td>Oui</td><td>Si la table de liaison est correcte</td></tr>
+<tr><td>ARP gratuit falsifié</td><td>Oui</td><td>Même contrôle</td></tr>
+<tr><td>Inondation ARP (déni de service)</td><td>Oui</td><td>Par la limite de débit</td></tr>
+<tr><td>Attaque depuis un port de confiance ou un autre VLAN</td><td>Non</td><td>Ports de confiance réservés à l'infrastructure, segmentation</td></tr>
+<tr><td>Écoute du trafic en clair par d'autres moyens</td><td>Non</td><td>Chiffrement (TLS, IPsec) et défense en profondeur</td></tr>
+</tbody>
+</table>
+
+<h4>Ce que tu vas faire</h4>
+<ul>
+<li>Expliquer l'usurpation ARP et reproduire ses effets dans Packet Tracer, en sachant ce que le simulateur ne fait pas.</li>
+<li>Activer DAI sur un VLAN, choisir les ports de confiance, ajouter les validations.</li>
+<li>Diagnostiquer le blocage d'un hôte à adresse fixe et le résoudre avec une liste d'accès ARP.</li>
+<li>Relier la démonstration à un vrai laboratoire (arpspoof, Wireshark).</li>
+</ul>
+
+<div class="etape-lab">
+<h4>Préparation : reprendre la topologie de l'exercice 3</h4>
+<p>Garde R1 sur Fa0/24 et le VLAN 10. Remplace le serveur pirate par un serveur DPI à adresse fixe, sur Fa0/3.</p>
+<figure class="photo"><img src="../images/lab1-topo-dai.jpg" alt="Topologie de l'exercice 4 : R1 sur Fa0/24, la victime PC1 sur Fa0/1, l'attaquant PC2 sur Fa0/2, le serveur SRV-DPI sur Fa0/3"><figcaption>Figure 7 du support de cours « TP de sécurité réseau » : topologie de l'exercice 4.</figcaption></figure>
+<table>
+<thead><tr><th>Équipement</th><th>Modèle</th><th>Adresse</th><th>Port</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Routeur 2911</td><td>10.10.10.1/24 (DHCP .11 à .99)</td><td>Fa0/24 (de confiance)</td></tr>
+<tr><td>PC1</td><td>PC-PT</td><td>DHCP, 10.10.10.11 (victime)</td><td>Fa0/1</td></tr>
+<tr><td>PC2</td><td>PC-PT</td><td>DHCP, 10.10.10.12 (attaquant)</td><td>Fa0/2</td></tr>
+<tr><td>SRV-DPI</td><td>Server-PT</td><td>10.10.10.5/24 statique</td><td>Fa0/3</td></tr>
+</tbody>
+</table>
+<p>R1 : la même configuration qu'à l'exercice 3. SRV-DPI : adresse 10.10.10.5, masque 255.255.255.0, passerelle 10.10.10.1.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Préparation : SW1, VLAN 10 et DHCP snooping</h4>
+<p>Si tu pars d'un fichier vierge, applique cette configuration de départ :</p>
+<pre class="code" data-titre="SW1 : configuration de départ"><code>enable
+configure terminal
+hostname SW1
+vlan 10
+ name HOP-DATA
+ exit
+interface range fastEthernet 0/1 - 3
+ switchport mode access
+ switchport access vlan 10
+ exit
+interface fastEthernet 0/24
+ switchport mode access
+ switchport access vlan 10
+ exit
+ip dhcp snooping
+ip dhcp snooping vlan 10
+no ip dhcp snooping information option
+interface fastEthernet 0/24
+ ip dhcp snooping trust
+ end</code></pre>
+<p>Puis fais obtenir une adresse à PC1 et PC2 (<code>ipconfig /renew</code>) et relève dans un tableau les adresses MAC et IP de PC1, PC2, SRV-DPI et de G0/0 sur R1 (<code>show interfaces gigabitEthernet 0/0</code>).</p>
+<table>
+<thead><tr><th>Équipement</th><th>Adresse IP</th><th>Adresse MAC (à relever)</th></tr></thead>
+<tbody>
+<tr><td>R1 G0/0</td><td>10.10.10.1</td><td></td></tr>
+<tr><td>PC1</td><td>10.10.10.11</td><td></td></tr>
+<tr><td>PC2</td><td>10.10.10.12</td><td></td></tr>
+<tr><td>SRV-DPI</td><td>10.10.10.5</td><td></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 1 : l'état normal des caches ARP</h4>
+<pre class="code" data-titre="PC1 : invite de commandes"><code>arp -d
+ping 10.10.10.1
+arp -a</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>arp -d</code></td><td>Vide le cache ARP du PC</td></tr>
+<tr><td><code>ping 10.10.10.1</code></td><td>Provoque une requête ARP, puis du trafic ICMP</td></tr>
+<tr><td><code>arp -a</code></td><td>Affiche le cache</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir : 10.10.10.1 associé à l'adresse MAC de R1, celle relevée avec <code>show interfaces</code>.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 2 : émuler l'usurpation ARP, sans protection</h4>
+<p>Packet Tracer n'a aucun outil d'empoisonnement ARP. On reproduit l'effet en donnant à PC2 (l'attaquant) l'adresse IP de la passerelle : il répond alors aux requêtes ARP pour 10.10.10.1.</p>
+<ol>
+<li>Sur PC2, désactive DHCP et configure en statique : adresse 10.10.10.1, masque 255.255.255.0, passerelle vide.</li>
+<li>Sur PC1 : <code>arp -d</code>, <code>ping 10.10.10.1</code>, puis <code>arp -a</code>. Compare l'adresse MAC obtenue à celles de R1 et de PC2.</li>
+<li>Passe en mode Simulation (filtres ARP et ICMP) : regarde les deux réponses ARP qui reviennent vers PC1, celle de R1 et celle de PC2.</li>
+</ol>
+<p class="attendu">Si le cache de PC1 contient la MAC de PC2 pour 10.10.10.1, l'empoisonnement est reproduit : le trafic de PC1 vers sa passerelle part chez l'attaquant.</p>
+<p class="attention">Le résultat peut varier d'un essai à l'autre : répète l'expérience. La vraie attaque (arpspoof) est à l'étape 6.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 3 : activer DAI</h4>
+<p>Remets d'abord PC2 en DHCP (<code>ipconfig /renew</code>) après avoir retiré l'adresse statique. Puis, sur SW1 :</p>
+<pre class="code" data-titre="SW1 : DAI sur le VLAN 10"><code>configure terminal
+ip arp inspection vlan 10
+interface fastEthernet 0/24
+ ip arp inspection trust
+ exit
+ip arp inspection validate src-mac dst-mac ip
+interface range fastEthernet 0/1 - 3
+ ip arp inspection limit rate 15
+ exit
+errdisable recovery cause arp-inspection
+errdisable recovery interval 60
+end</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>ip arp inspection vlan 10</code></td><td>Active l'inspection ARP sur le VLAN 10</td></tr>
+<tr><td><code>ip arp inspection trust</code> (sur Fa0/24)</td><td>R1 a une adresse fixe, il n'est pas dans la table de liaison : sans cette ligne, ses réponses ARP sont abandonnées</td></tr>
+<tr><td><code>ip arp inspection validate src-mac dst-mac ip</code></td><td>Les trois contrôles en plus, en une seule commande (un nouvel appel remplace le précédent)</td></tr>
+<tr><td><code>ip arp inspection limit rate 15</code></td><td>15 paquets ARP par seconde au plus (le défaut) : contre l'inondation</td></tr>
+<tr><td><code>errdisable recovery cause arp-inspection</code></td><td>Remise en service automatique d'un port coupé pour excès d'ARP</td></tr>
+</tbody>
+</table>
+<pre class="code" data-titre="SW1 : vérifications"><code>show ip arp inspection vlan 10
+show ip arp inspection interfaces
+show ip dhcp snooping binding</code></pre>
+<p class="attendu">Tu dois voir : DAI Enabled et Active sur le VLAN 10. Fa0/24 Trusted, les autres Untrusted. PC1 et PC2 présents dans la table de liaison : c'est elle qui sert de référence à DAI.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 4 : rejouer l'attaque et lire les journaux</h4>
+<ol>
+<li>Refais l'étape 2 : PC2 reconfiguré avec l'adresse 10.10.10.1.</li>
+<li>Sur PC1 : <code>arp -d</code>, <code>ping 10.10.10.1</code>, <code>arp -a</code>.</li>
+<li>Sur SW1, consulte les compteurs et le journal :</li>
+</ol>
+<pre class="code" data-titre="SW1 : ce que DAI a rejeté"><code>show ip arp inspection statistics vlan 10
+show ip arp inspection log</code></pre>
+<p class="attendu">Tu dois voir : le cache de PC1 ne contient que la MAC de R1. Sur SW1 (valeurs indicatives) :</p>
+<pre class="code" data-titre="Résultat attendu"><code>%SW_DAI-4-DHCP_SNOOPING_DENY: 1 Invalid ARPs (Req) on Fa0/2, vlan 10.([0060.2F12.3456/10.10.10.1/0000.0000.0000/10.10.10.11/12:30:15 UTC Mon Mar 1 1993])
+
+Vlan  Forwarded  Dropped  DHCP Drops  ACL Drops
+----  ---------  -------  ----------  ---------
+10    25         6        6           0</code></pre>
+<p><b>Lire le journal.</b> L'expéditeur annoncé est 10.10.10.1 avec la MAC de PC2. La table de liaison associe 10.10.10.1 à une autre adresse (celle de R1) ou à rien : l'association est invalide, donc rejetée.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 5 : le piège de l'hôte à adresse fixe</h4>
+<p>Sur PC1, lance <code>ping 10.10.10.5</code> (SRV-DPI).</p>
+<p class="attendu">Tu dois voir : le ping échoue. SRV-DPI a une adresse fixe, il n'est pas dans la table de liaison, ses messages ARP sont abandonnés. Le contrôle de sécurité vient de rendre le serveur injoignable.</p>
+<p>La solution : une liste d'accès ARP qui autorise son couple IP/MAC.</p>
+<pre class="code" data-titre="SW1 : autoriser SRV-DPI"><code>configure terminal
+arp access-list SRV-FIXES
+ permit ip host 10.10.10.5 mac host xxxx.xxxx.xxxx
+ exit
+ip arp inspection filter SRV-FIXES vlan 10
+end
+show arp access-list</code></pre>
+<p class="attention">Remplace <code>xxxx.xxxx.xxxx</code> par la vraie adresse MAC de SRV-DPI, relevée dans ton tableau.</p>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>arp access-list SRV-FIXES</code></td><td>Crée une liste d'accès ARP</td></tr>
+<tr><td><code>permit ip host 10.10.10.5 mac host ...</code></td><td>Autorise le couple IP/MAC de SRV-DPI</td></tr>
+<tr><td><code>ip arp inspection filter SRV-FIXES vlan 10</code></td><td>Applique la liste au VLAN : elle est consultée avant la table de liaison</td></tr>
+<tr><td><code>show arp access-list</code></td><td>Affiche la liste et ses entrées</td></tr>
+</tbody>
+</table>
+<p>Vide le cache de PC1 (<code>arp -d</code>), puis <code>ping 10.10.10.5</code>.</p>
+<p class="attendu">Tu dois voir : le ping réussit.</p>
+<p>Autres solutions : une entrée statique <code>ip source binding</code> (exercice 3), ou une réservation DHCP si l'équipement le permet.</p>
+<p>À l'hôpital, les consoles d'imagerie, serveurs PACS et dispositifs biomédicaux à adresse fixe sont nombreux. Avant d'activer DAI, dresse leur <b>inventaire</b> (adresse IP, adresse MAC, port) : une activation sans préparation coupe des équipements de soins.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 6 : la vraie attaque avec une VM Kali (hors Packet Tracer)</h4>
+<p>Sur le laboratoire isolé du TP2, avec un vrai outil. Pratique uniquement sur ce laboratoire, selon la charte d'usage.</p>
+<pre class="code" data-titre="Kali : trois terminaux"><code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward
+arpspoof -i eth0 -t 10.10.10.11 10.10.10.1
+arpspoof -i eth0 -t 10.10.10.1 10.10.10.11
+wireshark -i eth0 -k</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward</code></td><td>Active la retransmission IP : l'attaquant relaie, la victime ne voit pas de coupure</td></tr>
+<tr><td><code>arpspoof -i eth0 -t 10.10.10.11 10.10.10.1</code></td><td>Annonce à la victime que la passerelle, c'est l'attaquant</td></tr>
+<tr><td><code>arpspoof -i eth0 -t 10.10.10.1 10.10.10.11</code></td><td>Annonce à la passerelle que la victime, c'est l'attaquant (second terminal)</td></tr>
+<tr><td><code>wireshark -i eth0 -k</code></td><td>Capture : filtre <code>http</code> ou <code>hl7</code> pour voir les échanges en clair de la victime</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir : sur la victime, <code>arp -a</code> affiche la MAC de l'attaquant pour la passerelle. Puis, avec DAI activé sur un commutateur réel (ou un IOSv sous GNS3), l'attaque échoue et le journal contient des messages <code>%SW_DAI</code>.</p>
+<p><b>Sans DAI, détecter.</b> arpwatch signale les changements d'association IP/MAC. Wireshark marque les adresses IP en double (Expert Info). Une sonde Suricata peut alerter sur des ARP gratuits répétés. La détection complète la prévention, elle ne la remplace pas.</p>
+</div>
+
+<h4>Questions de l'exercice 4</h4>
+<p>Réponds d'abord seule, puis ouvre la correction. Les corrections sont rédigées à partir du support du TP.</p>
+
+<h5>Q4.1 Décris les deux messages ARP falsifiés d'une attaque MITM.</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>À la victime (10.10.10.11) : « 10.10.10.1, la passerelle, est à la MAC de l'attaquant ».</li>
+<li>À la passerelle (10.10.10.1) : « 10.10.10.11, la victime, est à la MAC de l'attaquant ».</li>
+</ul>
+<p>Les deux caches sont empoisonnés : les deux sens du trafic passent par l'attaquant.</p>
+</details>
+
+<h5>Q4.2 Pourquoi ARP est-il vulnérable à ce type d'attaque ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Aucune authentification : n'importe qui peut répondre.</li>
+<li>Les réponses non sollicitées (ARP gratuit) sont acceptées.</li>
+<li>La dernière réponse reçue écrase le cache.</li>
+</ul>
+</details>
+
+<h5>Q4.3 Pourquoi DAI dépend-il du DHCP snooping ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Pour décider si une association IP/MAC est valide, DAI a besoin d'une référence fiable. C'est la <b>table de liaison</b> construite par le DHCP snooping (qui a reçu quelle adresse, sur quel port).</p>
+<p>Sans DHCP snooping, la table est vide : seules les listes d'accès ARP écrites à la main servent de référence.</p>
+</details>
+
+<h5>Q4.4 Pourquoi Fa0/24 doit-il être de confiance ? Que se passerait-il sinon ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>R1 a une adresse fixe : il n'est pas dans la table de liaison.</p>
+<p>Si Fa0/24 n'est pas de confiance, les réponses ARP de R1 sont jugées invalides et abandonnées. Plus aucun poste ne trouve la MAC de sa passerelle : tout le VLAN perd l'accès au reste du réseau.</p>
+</details>
+
+<h5>Q4.5 Pourquoi le ping vers SRV-DPI échoue-t-il après DAI ? Deux solutions.</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>SRV-DPI a une adresse fixe : il n'est pas dans la table de liaison. Ses messages ARP sont abandonnés et PC1 ne trouve pas sa MAC.</p>
+<p>Solutions :</p>
+<ul>
+<li>une liste d'accès ARP (<code>arp access-list</code> + <code>ip arp inspection filter</code>) qui autorise son couple IP/MAC ;</li>
+<li>une entrée statique dans la table de liaison (<code>ip source binding</code>) ;</li>
+<li>une réservation DHCP, si l'équipement le permet.</li>
+</ul>
+</details>
+
+<h5>Q4.6 À quoi servent src-mac, dst-mac et ip dans validate ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li><b>src-mac</b> : la MAC source de la trame Ethernet doit être la MAC de l'expéditeur écrite dans le message ARP.</li>
+<li><b>dst-mac</b> : même contrôle pour la destination, dans les réponses.</li>
+<li><b>ip</b> : rejette les adresses invalides (0.0.0.0, 255.255.255.255, multicast).</li>
+</ul>
+</details>
+
+<h5>Q4.7 Quelles limites de DAI ? Quelles mesures en plus ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Limites :</p>
+<ul>
+<li>rien n'est contrôlé sur les ports de confiance ni entre VLAN ;</li>
+<li>DAI dépend d'une table de liaison juste et d'un inventaire des hôtes à adresse fixe ;</li>
+<li>il n'empêche pas l'écoute du trafic en clair par d'autres moyens.</li>
+</ul>
+<p>Mesures complémentaires :</p>
+<ul>
+<li>chiffrer les flux de santé (TLS, IPsec) ;</li>
+<li>segmenter en VLAN ;</li>
+<li>port security et 802.1X sur les prises ;</li>
+<li>détection (arpwatch, Suricata) et supervision des journaux (SIEM).</li>
+</ul>
+</details>
+
+<h5>Q4.8 Comment intercepter malgré tout du HL7 ou du DICOM en clair sur un réseau protégé par DAI ?</h5>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Depuis un point non inspecté : un port de confiance, une liaison entre commutateurs, un autre VLAN.</li>
+<li>Par d'autres moyens que ARP : un hub ou un équipement branché en coupure, un port miroir mal protégé, un poste ou un serveur compromis.</li>
+<li>En usurpant une association autorisée, par exemple la MAC d'un hôte à adresse fixe de la liste d'accès ARP quand il est débranché.</li>
+</ul>
+<p>Tant que les flux sont en clair, ils restent lisibles : la vraie parade est de les <b>chiffrer</b>.</p>
+</details>
+
+<h4>À retenir</h4>
+<ul>
+<li>Un protocole de confiance implicite comme ARP suffit à défaire la sécurité d'un réseau local, sans franchir le moindre pare-feu.</li>
+<li>DAI vérifie chaque association IP/MAC par rapport à une source fiable : la table de liaison du DHCP snooping ou une liste d'accès ARP.</li>
+<li>Ordre de déploiement : DHCP snooping, puis DAI sur le même VLAN, avec des ports de confiance limités à l'infrastructure.</li>
+<li>Prévoir les exceptions (serveurs, biomédical) avant l'activation, sinon on crée soi-même une panne.</li>
+<li>Défense en profondeur : DAI n'empêche pas l'écoute depuis un point non inspecté. Chiffrer les flux de santé et segmenter.</li>
+</ul>
+</article>
+
+<div class="fin-partie" data-section="lab1-dai"></div>
+</section>
+
+<section class="partie" id="s-lab1-synthese">
+<h2>Synthèse et livrables</h2>
+
+<article class="notion" id="n-lab-synthese">
+<p class="chapeau">Quatre mécanismes, une seule idée : sur le réseau local d'un hôpital, rien ne doit être accepté sur parole. Il reste à compléter le tableau de synthèse, à retenir l'ordre de déploiement et à rendre le travail.</p>
+
+<h4>Qui contrôle quoi</h4>
+<div class="schema" id="sc-lab1-couches"></div>
+
+<div class="etape-lab">
+<h4>Étape 1 : compléter le tableau de synthèse</h4>
+<p>Remplis le tableau du support à partir de ce que tu as fait : pour chaque mécanisme, la menace traitée, les commandes clés et la limite. Puis compare avec la correction.</p>
+<table>
+<thead><tr><th>Mécanisme</th><th>Menace traitée</th><th>Commandes clés</th><th>Limite</th></tr></thead>
+<tbody>
+<tr><td>Port security</td><td></td><td></td><td></td></tr>
+<tr><td>AAA, 802.1X, WPA2-Enterprise</td><td></td><td></td><td></td></tr>
+<tr><td>DHCP snooping</td><td></td><td></td><td></td></tr>
+<tr><td>Dynamic ARP Inspection</td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+<details class="corrige"><summary>Voir la correction</summary>
+<table>
+<thead><tr><th>Mécanisme</th><th>Menace traitée</th><th>Commandes clés</th><th>Limite</th></tr></thead>
+<tbody>
+<tr><td>Port security</td><td>Équipement non autorisé sur une prise, saturation de la table CAM (MAC flooding)</td><td><code>switchport mode access</code>, <code>switchport port-security maximum 2</code>, <code>mac-address sticky</code>, <code>violation shutdown | restrict | protect</code></td><td>Contourné par l'usurpation de MAC ; shutdown peut servir de déni de service</td></tr>
+<tr><td>AAA, 802.1X, WPA2-Enterprise</td><td>Branchement ou connexion Wi-Fi sans identité, clé Wi-Fi partagée qui fuit, absence de traçabilité</td><td><code>aaa new-model</code>, <code>radius-server host ... key ...</code>, <code>aaa authentication dot1x default group radius</code>, <code>dot1x system-auth-control</code>, <code>authentication port-control auto</code>, WLAN WPA2 + 802.1X sur le WLC</td><td>Équipements sans client 802.1X (MAB, VLAN dédié) ; Packet Tracer : EAP-MD5 seulement, pas d'autorisation par VLAN</td></tr>
+<tr><td>DHCP snooping</td><td>Serveur DHCP pirate, épuisement du pool</td><td><code>ip dhcp snooping</code>, <code>ip dhcp snooping vlan 10</code>, <code>ip dhcp snooping trust</code>, <code>ip dhcp snooping limit rate 5</code></td><td>Ne protège pas d'une usurpation avec adresse fixe ; port de confiance oublié = plus d'adresses</td></tr>
+<tr><td>Dynamic ARP Inspection</td><td>Usurpation ARP (MITM), ARP gratuit falsifié, inondation ARP</td><td><code>ip arp inspection vlan 10</code>, <code>ip arp inspection trust</code>, <code>validate src-mac dst-mac ip</code>, <code>arp access-list</code> + <code>ip arp inspection filter</code></td><td>Rien n'est inspecté sur les ports de confiance ; hôtes à adresse fixe bloqués sans liste d'accès ; n'empêche pas l'écoute du clair</td></tr>
+</tbody>
+</table>
+</details>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 2 : retenir l'ordre de déploiement</h4>
+<p>L'ordre conseillé dans un hôpital, le fil rouge du TP :</p>
+<ol>
+<li><b>Inventorier</b> les équipements : adresses fixes, adresses MAC, ports.</li>
+<li><b>Port security</b> en mode restrict sur les postes critiques.</li>
+<li><b>DHCP snooping</b> avec ses ports de confiance.</li>
+<li><b>DAI</b> sur les mêmes VLAN.</li>
+<li><b>802.1X ou MAB</b>, d'abord en mode observation.</li>
+<li><b>Supervision</b> centralisée des journaux (SIEM) et tests de restauration.</li>
+</ol>
+<div class="schema" id="sc-lab1-deploiement"></div>
+<p>Pourquoi cet ordre : DAI s'appuie sur la table du DHCP snooping, et DHCP snooping comme DAI bloquent les hôtes à adresse fixe s'ils ne sont pas inventoriés avant. 802.1X vient en mode observation pour ne couper aucun équipement de soins par surprise.</p>
+</div>
+
+<div class="etape-lab">
+<h4>Étape 3 : préparer les livrables</h4>
+<ul>
+<li>Un fichier <b>.pkt</b> par exercice, ou un fichier unique avec les quatre configurations finales.</li>
+<li>Les sorties des commandes <b>show</b> demandées, collées dans le support ou en captures d'écran annotées.</li>
+<li>Les réponses aux questions de chaque exercice et le tableau de synthèse complété.</li>
+<li>Pour chaque exercice, ta synthèse personnelle en trois lignes : ce que tu as observé et ce que tu retiens.</li>
+</ul>
+<p class="attendu">Avant de rendre : nom, prénom, groupe et date sur la première page du support.</p>
+</div>
+</article>
+
+<div class="fin-partie" data-section="lab1-synthese"></div>
+</section>
+
+</main>
+<script src="../../../commun/vendor/katex/katex.min.js"></script>
+<script src="../../../commun/vendor/katex/auto-render.min.js"></script>
+<script src="../../../commun/js/lib.js"></script>
+<script src="../../../commun/js/section.js"></script>
+<script src="../../../commun/js/schema.js"></script>
+<script src="../schemas.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr" data-module="informatique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>Synthèse du TP et livrables · Informatique médicale</title>
+<link rel="stylesheet" href="../../../commun/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../commun/css/cours.css">
+<link rel="stylesheet" href="../../../commun/css/barre.css">
+<script src="../../../registre.js"></script>
+<script src="../../../commun/js/plateforme.js"></script>
+<script src="../module.js"></script>
+</head>
+<body>
+<main>
+<p class="etiquette" data-etiquette></p>
+<h1>Synthèse du TP et livrables</h1>
+<p class="chapeau">Quatre mécanismes, une seule idée : sur le réseau local d'un hôpital, rien ne doit être accepté sur parole. Il reste à compléter le tableau de synthèse, à retenir l'ordre de déploiement et à rendre le travail.</p>
+
+<h2>Qui contrôle quoi</h2>
+<div class="schema" id="sc-lab1-couches"></div>
+
+<div class="etape-lab">
+<h2>Étape 1 : compléter le tableau de synthèse</h2>
+<p>Remplis le tableau du support à partir de ce que tu as fait : pour chaque mécanisme, la menace traitée, les commandes clés et la limite. Puis compare avec la correction.</p>
+<table>
+<thead><tr><th>Mécanisme</th><th>Menace traitée</th><th>Commandes clés</th><th>Limite</th></tr></thead>
+<tbody>
+<tr><td>Port security</td><td></td><td></td><td></td></tr>
+<tr><td>AAA, 802.1X, WPA2-Enterprise</td><td></td><td></td><td></td></tr>
+<tr><td>DHCP snooping</td><td></td><td></td><td></td></tr>
+<tr><td>Dynamic ARP Inspection</td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+<details class="corrige"><summary>Voir la correction</summary>
+<table>
+<thead><tr><th>Mécanisme</th><th>Menace traitée</th><th>Commandes clés</th><th>Limite</th></tr></thead>
+<tbody>
+<tr><td>Port security</td><td>Équipement non autorisé sur une prise, saturation de la table CAM (MAC flooding)</td><td><code>switchport mode access</code>, <code>switchport port-security maximum 2</code>, <code>mac-address sticky</code>, <code>violation shutdown | restrict | protect</code></td><td>Contourné par l'usurpation de MAC ; shutdown peut servir de déni de service</td></tr>
+<tr><td>AAA, 802.1X, WPA2-Enterprise</td><td>Branchement ou connexion Wi-Fi sans identité, clé Wi-Fi partagée qui fuit, absence de traçabilité</td><td><code>aaa new-model</code>, <code>radius-server host ... key ...</code>, <code>aaa authentication dot1x default group radius</code>, <code>dot1x system-auth-control</code>, <code>authentication port-control auto</code>, WLAN WPA2 + 802.1X sur le WLC</td><td>Équipements sans client 802.1X (MAB, VLAN dédié) ; Packet Tracer : EAP-MD5 seulement, pas d'autorisation par VLAN</td></tr>
+<tr><td>DHCP snooping</td><td>Serveur DHCP pirate, épuisement du pool</td><td><code>ip dhcp snooping</code>, <code>ip dhcp snooping vlan 10</code>, <code>ip dhcp snooping trust</code>, <code>ip dhcp snooping limit rate 5</code></td><td>Ne protège pas d'une usurpation avec adresse fixe ; port de confiance oublié = plus d'adresses</td></tr>
+<tr><td>Dynamic ARP Inspection</td><td>Usurpation ARP (MITM), ARP gratuit falsifié, inondation ARP</td><td><code>ip arp inspection vlan 10</code>, <code>ip arp inspection trust</code>, <code>validate src-mac dst-mac ip</code>, <code>arp access-list</code> + <code>ip arp inspection filter</code></td><td>Rien n'est inspecté sur les ports de confiance ; hôtes à adresse fixe bloqués sans liste d'accès ; n'empêche pas l'écoute du clair</td></tr>
+</tbody>
+</table>
+</details>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 2 : retenir l'ordre de déploiement</h2>
+<p>L'ordre conseillé dans un hôpital, le fil rouge du TP :</p>
+<ol>
+<li><b>Inventorier</b> les équipements : adresses fixes, adresses MAC, ports.</li>
+<li><b>Port security</b> en mode restrict sur les postes critiques.</li>
+<li><b>DHCP snooping</b> avec ses ports de confiance.</li>
+<li><b>DAI</b> sur les mêmes VLAN.</li>
+<li><b>802.1X ou MAB</b>, d'abord en mode observation.</li>
+<li><b>Supervision</b> centralisée des journaux (SIEM) et tests de restauration.</li>
+</ol>
+<div class="schema" id="sc-lab1-deploiement"></div>
+<p>Pourquoi cet ordre : DAI s'appuie sur la table du DHCP snooping, et DHCP snooping comme DAI bloquent les hôtes à adresse fixe s'ils ne sont pas inventoriés avant. 802.1X vient en mode observation pour ne couper aucun équipement de soins par surprise.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 3 : préparer les livrables</h2>
+<ul>
+<li>Un fichier <b>.pkt</b> par exercice, ou un fichier unique avec les quatre configurations finales.</li>
+<li>Les sorties des commandes <b>show</b> demandées, collées dans le support ou en captures d'écran annotées.</li>
+<li>Les réponses aux questions de chaque exercice et le tableau de synthèse complété.</li>
+<li>Pour chaque exercice, ta synthèse personnelle en trois lignes : ce que tu as observé et ce que tu retiens.</li>
+</ul>
+<p class="attendu">Avant de rendre : nom, prénom, groupe et date sur la première page du support.</p>
+</div>
+
+</main>
+<script src="../../../commun/vendor/katex/katex.min.js"></script>
+<script src="../../../commun/vendor/katex/auto-render.min.js"></script>
+<script src="../../../commun/js/lib.js"></script>
+<script src="../../../commun/js/nav.js"></script>
+<script src="../../../commun/js/schema.js"></script>
+<script src="../schemas.js"></script>
+</body>
+</html>

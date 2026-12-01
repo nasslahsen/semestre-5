@@ -2,7 +2,8 @@
  * Module Informatique médicale : ordre des pages. Couleurs, sous-modules et statut : registre.js.
  * Sources : « Systèmes d'informations de santé » séances 1-2 (S1S2) et 3 (S3, circuits patient), M. Sfaira ;
  *           TD « Centre d'oncologie du CHU Atlas » (dossier étudiant, données fictives) ;
- *           « Sécurité des réseaux informatiques hospitaliers : introduction à la cybersécurité » (S1).
+ *           « Sécurité des réseaux informatiques hospitaliers : introduction à la cybersécurité » (S1) ;
+ *           « TP de sécurité réseau : durcissement de la couche 2 et contrôle d'accès » (support étudiant, Packet Tracer).
  * chapitres[].sousModule : sous-module du registre auquel le chapitre appartient.
  * niveaux : pages du jeu, dans l'ordre (cours : true quand cours/<id>.html existe ;
  *           revision, boss : niveaux de fin de chapitre ; pret : niveau jouable).
@@ -27,7 +28,8 @@ PLATEFORME.parcours("informatique", {
     recus: [
       { sousModule: "sis", titre: "« Systèmes d'informations de santé », séances 1-2 et 3 (M. Sfaira)", couvre: "6 chapitres" },
       { sousModule: "securite", titre: "« Sécurité des réseaux informatiques hospitaliers : introduction à la cybersécurité », séance 1", couvre: "cours à part entière, 4 chapitres" },
-      { sousModule: "sis", titre: "TD « Centre d'oncologie du CHU Atlas » : dossier étudiant et modèle de fiche de synthèse", couvre: "TD 1" }
+      { sousModule: "sis", titre: "TD « Centre d'oncologie du CHU Atlas » : dossier étudiant et modèle de fiche de synthèse", couvre: "TD 1" },
+      { sousModule: "securite", titre: "« TP de sécurité réseau : durcissement de la couche 2 et contrôle d'accès » (support étudiant, Cisco Packet Tracer)", couvre: "Lab 1" }
     ]
   },
   chapitres: [
@@ -41,7 +43,9 @@ PLATEFORME.parcours("informatique", {
     { id: 8, titre: "Les principes de la sécurité", sous: "Défense en profondeur, triangle CID, règle AAA", ligne: "Défense en profondeur, CID, AAA", sousModule: "securite" },
     { id: 9, titre: "Le cadre réglementaire", sous: "Loi 05-20, DGSSI, DNSSI, loi 09-08, normes et règlements internationaux", ligne: "Loi 05-20, loi 09-08, normes", sousModule: "securite" },
     { id: 10, titre: "Le vocabulaire du risque", sous: "Menace, vulnérabilité, attaque, surface d'attaque, kill chain, risque, incident, SPOF", ligne: "Menace, vulnérabilité, risque, SPOF", sousModule: "securite" },
-    { id: 11, td: true, numero: "TD 1", titre: "Centre d'oncologie du CHU Atlas", sous: "AMDEC du circuit de chimiothérapie, choix entre deux offres, plan d'audit et mode dégradé", ligne: "AMDEC, choix d'offre, audit, mode dégradé", sousModule: "sis" }
+    { id: 11, td: true, numero: "TD 1", titre: "Centre d'oncologie du CHU Atlas", sous: "AMDEC du circuit de chimiothérapie, choix entre deux offres, plan d'audit et mode dégradé", ligne: "AMDEC, choix d'offre, audit, mode dégradé", sousModule: "sis" },
+    // Labs : un espace à part (lab: true), des étapes à cocher et les commandes à copier
+    { id: 12, lab: true, numero: "Lab 1", titre: "Sécuriser la couche 2 sur Packet Tracer", sous: "Port security, AAA et 802.1X avec WLC, DHCP snooping, usurpation ARP et DAI", ligne: "Port security, 802.1X, DHCP snooping, DAI", sousModule: "securite" }
   ],
   niveaux: [
     { id: "informatique-medicale", chapitre: 1, titre: "Informatique médicale, matériel et logiciel", cours: true, pret: true },
@@ -162,7 +166,12 @@ PLATEFORME.parcours("informatique", {
     { id: "td1-amdec", chapitre: 11, titre: "Le cas et l'analyse de risques", notions: ["td1-amdec"] },
     { id: "td1-offres", chapitre: 11, titre: "Choisir entre les deux offres", notions: ["td1-offres"] },
     { id: "td1-audit", chapitre: 11, titre: "Plan d'audit et mode dégradé", notions: ["td1-audit"] },
-    { id: "td1-corrige", chapitre: 11, titre: "Consignes et corrigé, atelier par atelier", notions: ["td1-corrige"] }
+    { id: "td1-corrige", chapitre: 11, titre: "Consignes et corrigé, atelier par atelier", notions: ["td1-corrige"] },
+    { id: "lab1-port-security", chapitre: 12, titre: "Exercice 1 : port security", notions: ["lab-port-security"] },
+    { id: "lab1-aaa", chapitre: 12, titre: "Exercice 2 : AAA, 802.1X et WLC", notions: ["lab-aaa-8021x"] },
+    { id: "lab1-dhcp", chapitre: 12, titre: "Exercice 3 : DHCP snooping", notions: ["lab-dhcp-snooping"] },
+    { id: "lab1-dai", chapitre: 12, titre: "Exercice 4 : usurpation ARP et DAI", notions: ["lab-dai"] },
+    { id: "lab1-synthese", chapitre: 12, titre: "Synthèse et livrables", notions: ["lab-synthese"] }
   ],
   cours: [
     { chapitre: 1, id: "informatique-medicale", titre: "Informatique médicale et dualité DM / logiciel" },
@@ -213,6 +222,11 @@ PLATEFORME.parcours("informatique", {
     { chapitre: 11, id: "td1-amdec", titre: "Le cas et l'analyse de risques" },
     { chapitre: 11, id: "td1-offres", titre: "Choisir entre les deux offres" },
     { chapitre: 11, id: "td1-audit", titre: "Plan d'audit et mode dégradé" },
-    { chapitre: 11, id: "td1-corrige", titre: "Consignes et corrigé" }
+    { chapitre: 11, id: "td1-corrige", titre: "Consignes et corrigé" },
+    { chapitre: 12, id: "lab-port-security", titre: "Port security : limiter les adresses MAC d'un port" },
+    { chapitre: 12, id: "lab-aaa-8021x", titre: "AAA : RADIUS, 802.1X et Wi-Fi d'entreprise avec un WLC" },
+    { chapitre: 12, id: "lab-dhcp-snooping", titre: "DHCP snooping : ports de confiance et limite de débit" },
+    { chapitre: 12, id: "lab-dai", titre: "Usurpation ARP et Dynamic ARP Inspection" },
+    { chapitre: 12, id: "lab-synthese", titre: "Synthèse du TP et livrables" }
   ]
 });

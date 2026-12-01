@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="fr" data-module="informatique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>DHCP snooping : ports de confiance et limite de débit · Informatique médicale</title>
+<link rel="stylesheet" href="../../../commun/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../commun/css/cours.css">
+<link rel="stylesheet" href="../../../commun/css/barre.css">
+<script src="../../../registre.js"></script>
+<script src="../../../commun/js/plateforme.js"></script>
+<script src="../module.js"></script>
+</head>
+<body>
+<main>
+<p class="etiquette" data-etiquette></p>
+<h1>DHCP snooping : ports de confiance et limite de débit</h1>
+<p class="chapeau">Un visiteur branche son petit routeur personnel sur une prise de chambre : son DHCP intégré distribue des adresses aux postes voisins, qui perdent l'accès au réseau de soins. Troisième exercice du TP : faire reconnaître au commutateur le vrai serveur DHCP.</p>
+
+<h2>Le point faible de DHCP</h2>
+<p>Un client obtient son adresse en <b>quatre échanges</b> :</p>
+<ol>
+<li><b>Discover</b> (diffusion) : « y a-t-il un serveur ? »</li>
+<li><b>Offer</b> : le serveur propose une adresse.</li>
+<li><b>Request</b> : le client la demande.</li>
+<li><b>Acknowledge</b> : le serveur confirme.</li>
+</ol>
+<p>Le client accepte la <b>première offre</b> reçue, sans aucun moyen de vérifier qu'elle vient d'un serveur légitime. N'importe quel équipement du réseau peut donc jouer le serveur DHCP.</p>
+
+<h2>Ce que fait le DHCP snooping</h2>
+<p>Le <b>DHCP snooping</b> fait du commutateur un pare-feu entre les clients DHCP et les serveurs. Une fois activé sur un VLAN, tous les ports sont <b>non fiables</b> (untrusted) par défaut :</p>
+<ul>
+<li>sur un port non fiable, les messages de serveur (<b>Offer, Ack, Nak</b>) sont abandonnés : un serveur pirate est neutralisé ;</li>
+<li>seuls les <b>ports de confiance</b> (trust) reçoivent des messages de serveur : on les réserve aux liaisons vers le serveur ou le relais DHCP légitime et vers les autres commutateurs ;</li>
+<li>le nombre de paquets DHCP par seconde est <b>limité</b> sur les ports non fiables (limit rate) : au-delà, le port est coupé ;</li>
+<li>le commutateur vérifie que l'adresse MAC source de la trame est celle du client écrite dans le message (chaddr) ;</li>
+<li>il construit une <b>table de liaison</b> (MAC, IP, VLAN, port, durée du bail) qui servira à DAI et à IP Source Guard.</li>
+</ul>
+<figure class="photo"><img src="../images/lab1-dhcp-snooping.jpg" alt="DHCP snooping : le serveur légitime sur un port de confiance, le serveur pirate sur un port non fiable dont les offres sont jetées"><figcaption>Figure 4 du support de cours « TP de sécurité réseau » : le DHCP snooping filtre les messages selon le port.</figcaption></figure>
+
+<h3>Les attaques couvertes</h3>
+<table>
+<thead><tr><th>Attaque</th><th>Principe</th><th>Effet pour l'hôpital</th><th>Parade</th></tr></thead>
+<tbody>
+<tr><td>Serveur DHCP pirate (rogue)</td><td>Répond avant le serveur légitime et distribue une fausse passerelle ou un faux DNS</td><td>Interception (man-in-the-middle), redirection vers de faux sites, coupure</td><td>Ports de confiance</td></tr>
+<tr><td>Épuisement du pool (starvation)</td><td>Des milliers de Discover avec des MAC aléatoires : plus aucune adresse libre</td><td>Postes et équipements biomédicaux sans adresse</td><td>Limite de débit, vérification de la MAC source</td></tr>
+<tr><td>Faux messages Release ou Decline</td><td>Un tiers libère l'adresse d'un autre client</td><td>Un équipement perd son adresse</td><td>Table de liaison (vérification du port)</td></tr>
+<tr><td>Préparation d'une attaque ARP</td><td>Passerelle pirate distribuée par DHCP</td><td>Voir l'exercice 4</td><td>Ports de confiance, puis DAI</td></tr>
+</tbody>
+</table>
+<p>À l'hôpital, le cas le plus fréquent n'est pas un pirate mais un <b>routeur ou un point d'accès personnel</b> branché par un patient ou un visiteur, avec son DHCP intégré activé.</p>
+
+<h2>Ce que tu vas faire</h2>
+<ul>
+<li>Reproduire une attaque par serveur DHCP pirate et voir ses conséquences (passerelle et DNS falsifiés).</li>
+<li>Activer le DHCP snooping sur un VLAN, déclarer le port de confiance, vérifier que le pirate est neutralisé.</li>
+<li>Lire la table de liaison et comprendre son rôle pour DAI.</li>
+<li>Limiter le nombre de requêtes DHCP par port et justifier la valeur.</li>
+</ul>
+
+<div class="etape-lab">
+<h2>Préparation : construire la topologie</h2>
+<p>R1 est le serveur DHCP légitime. SRV-ROGUE joue le serveur pirate, branché sur un port d'accès.</p>
+<figure class="photo"><img src="../images/lab1-topo-dhcp.jpg" alt="Topologie de l'exercice 3 : R1 sur Fa0/24, PC1 et PC2 sur Fa0/1 et Fa0/2, le serveur pirate SRV-ROGUE sur Fa0/10"><figcaption>Figure 5 du support de cours « TP de sécurité réseau » : topologie de l'exercice 3.</figcaption></figure>
+<table>
+<thead><tr><th>Équipement</th><th>Modèle</th><th>Adresse</th><th>Port</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Routeur 2911</td><td>10.10.10.1/24</td><td>G0/0 vers SW1 Fa0/24</td></tr>
+<tr><td>SW1</td><td>2960-24TT</td><td>VLAN 10 HOP-DATA</td><td>Fa0/1, Fa0/2, Fa0/10, Fa0/24</td></tr>
+<tr><td>PC1, PC2</td><td>PC-PT</td><td>DHCP</td><td>Fa0/1, Fa0/2</td></tr>
+<tr><td>SRV-ROGUE</td><td>Server-PT</td><td>10.10.10.66/24 statique, passerelle 10.10.10.66</td><td>Fa0/10</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h2>Préparation : R1, le serveur DHCP légitime</h2>
+<pre class="code" data-titre="R1"><code>enable
+configure terminal
+hostname R1
+interface gigabitEthernet 0/0
+ ip address 10.10.10.1 255.255.255.0
+ no shutdown
+ exit
+ip dhcp excluded-address 10.10.10.1 10.10.10.10
+ip dhcp excluded-address 10.10.10.100 10.10.10.254
+ip dhcp pool HOP-LAN
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1
+ end</code></pre>
+<p>La deuxième exclusion limite le pool légitime à <b>.11 à .99</b>. Le pirate distribuera à partir de .100 : rien qu'en lisant l'adresse d'un PC, tu sauras qui l'a servi.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Préparation : SW1, le VLAN 10 et les ports</h2>
+<pre class="code" data-titre="SW1 : VLAN 10 sur les quatre ports"><code>enable
+configure terminal
+hostname SW1
+vlan 10
+ name HOP-DATA
+ exit
+interface range fastEthernet 0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+ exit
+interface fastEthernet 0/10
+ switchport mode access
+ switchport access vlan 10
+ exit
+interface fastEthernet 0/24
+ switchport mode access
+ switchport access vlan 10
+ end</code></pre>
+<p>Fa0/1 et Fa0/2 : les clients. Fa0/10 : le serveur pirate. Fa0/24 : R1.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Préparation : le serveur pirate SRV-ROGUE</h2>
+<ol>
+<li>Onglet Config, FastEthernet0 : adresse 10.10.10.66, masque 255.255.255.0.</li>
+<li>Onglet Services, DHCP : service <b>On</b>.</li>
+<li>Pool serverPool : passerelle 10.10.10.66, DNS 10.10.10.66, adresse de début 10.10.10.100, masque 255.255.255.0, nombre maximal d'utilisateurs 50, puis <b>Save</b>.</li>
+</ol>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 1 : situation de référence</h2>
+<p>Sur PC1 : Desktop, Command Prompt.</p>
+<pre class="code" data-titre="PC1"><code>ipconfig /renew
+ipconfig /all
+ping 10.10.10.1</code></pre>
+<p class="attendu">Tu dois noter : une adresse de la forme 10.10.10.11, passerelle 10.10.10.1, serveur DHCP 10.10.10.1. Le ping réussit.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 2 : l'attaque par serveur DHCP pirate</h2>
+<p>Pour une démonstration reproductible, coupe le serveur légitime de R1, puis relance la demande sur PC2.</p>
+<pre class="code" data-titre="R1 : couper le DHCP légitime"><code>configure terminal
+no service dhcp
+end</code></pre>
+<pre class="code" data-titre="PC2 : redemander une adresse"><code>ipconfig /release
+ipconfig /renew
+ipconfig /all</code></pre>
+<p class="attendu">Tu dois voir sur PC2 : une adresse 10.10.10.100 ou plus, passerelle et DNS 10.10.10.66, serveur DHCP 10.10.10.66.</p>
+<p><b>Conséquence.</b> Tout ce que PC2 envoie hors du réseau local passe par 10.10.10.66, c'est-à-dire par l'attaquant : écoute et modification possibles.</p>
+<p>Si les deux serveurs sont actifs, le client prend la première offre reçue : le résultat varie, répète la demande.</p>
+<p>Après la démonstration, réactive le DHCP de R1 :</p>
+<pre class="code" data-titre="R1 : réactiver le DHCP"><code>configure terminal
+service dhcp
+end</code></pre>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 3 : activer le DHCP snooping et déclarer le port de confiance</h2>
+<p>Objectif : neutraliser tout serveur DHCP situé sur un port d'accès.</p>
+<pre class="code" data-titre="SW1 : DHCP snooping sur le VLAN 10"><code>configure terminal
+ip dhcp snooping
+ip dhcp snooping vlan 10
+no ip dhcp snooping information option
+interface fastEthernet 0/24
+ ip dhcp snooping trust
+ end</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>ip dhcp snooping</code></td><td>Active la fonction globalement (sans effet tant qu'aucun VLAN n'est déclaré)</td></tr>
+<tr><td><code>ip dhcp snooping vlan 10</code></td><td>Inspecte le VLAN 10 : tous ses ports deviennent non fiables</td></tr>
+<tr><td><code>no ip dhcp snooping information option</code></td><td>Désactive l'option 82 : évite que le serveur DHCP du routeur rejette les requêtes (voir Q3.3)</td></tr>
+<tr><td><code>ip dhcp snooping trust</code> (sur Fa0/24)</td><td>Autorise le port de R1 à recevoir des messages de serveur DHCP</td></tr>
+</tbody>
+</table>
+<p class="attention">Piège classique : si tu oublies de déclarer Fa0/24 de confiance, plus aucun client n'obtient d'adresse, toutes les offres sont abandonnées. C'est aussi un risque en production quand on active la fonction sans préparation.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 4 : tester la protection et lire la table de liaison</h2>
+<ol>
+<li>Test 1, R1 actif et pirate actif : sur PC2, <code>ipconfig /release</code> puis <code>ipconfig /renew</code>. Répète plusieurs fois.</li>
+<li>Test 2, R1 coupé (<code>no service dhcp</code>) et pirate actif : <code>ipconfig /renew</code> sur PC2. Réactive ensuite <code>service dhcp</code> sur R1.</li>
+</ol>
+<p class="attendu">Tu dois voir : au test 1, une adresse entre .11 et .99 et le serveur DHCP 10.10.10.1, à chaque fois. Au test 2, aucune adresse (0.0.0.0 ou 169.254.x.x) : les offres du pirate sont abandonnées.</p>
+<pre class="code" data-titre="SW1 : vérifications"><code>show ip dhcp snooping
+show ip dhcp snooping binding
+show ip dhcp snooping statistics</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle montre</th></tr></thead>
+<tbody>
+<tr><td><code>show ip dhcp snooping</code></td><td>État de la fonction, VLAN protégés, ports de confiance, limite de débit de chaque interface</td></tr>
+<tr><td><code>show ip dhcp snooping binding</code></td><td>La table de liaison : un bail par client (MAC, IP, durée, VLAN, port)</td></tr>
+<tr><td><code>show ip dhcp snooping statistics</code></td><td>Compteurs de paquets abandonnés (matériel réel, disponibilité variable dans Packet Tracer)</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir (adresses indicatives) :</p>
+<pre class="code" data-titre="Résultat attendu"><code>MacAddress          IpAddress     Lease(sec)  Type           VLAN  Interface
+------------------  ------------  ----------  -------------  ----  ----------------
+00:50:0F:12:34:56   10.10.10.11   86393       dhcp-snooping  10    FastEthernet0/1
+00:60:2F:AB:CD:EF   10.10.10.12   86380       dhcp-snooping  10    FastEthernet0/2
+Total number of bindings: 2</code></pre>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 5 : limiter le nombre de requêtes DHCP par port</h2>
+<p>Objectif : protéger le pool contre l'épuisement et le commutateur contre la surcharge.</p>
+<pre class="code" data-titre="SW1 : 5 paquets DHCP par seconde au plus"><code>configure terminal
+interface range fastEthernet 0/1 - 2
+ ip dhcp snooping limit rate 5
+ exit
+interface fastEthernet 0/10
+ ip dhcp snooping limit rate 5
+ exit
+errdisable recovery cause dhcp-rate-limit
+errdisable recovery interval 60
+end
+show ip dhcp snooping</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>ip dhcp snooping limit rate 5</code></td><td>Au plus 5 paquets DHCP par seconde ; au-delà, le port passe en err-disabled</td></tr>
+<tr><td>La même sur Fa0/10</td><td>Le pirate ne peut pas non plus saturer le commutateur</td></tr>
+<tr><td><code>errdisable recovery cause dhcp-rate-limit</code></td><td>Remise en service automatique après un dépassement</td></tr>
+<tr><td><code>errdisable recovery interval 60</code></td><td>Délai de réactivation, en secondes</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir : dans <code>show ip dhcp snooping</code>, la colonne Rate limit (pps) affiche 5 sur les ports configurés et unlimited ailleurs.</p>
+<p><b>Pourquoi 5 ?</b> Un client normal envoie un ou deux paquets par obtention d'adresse : 5 à 15 paquets par seconde laissent une large marge, même pour un port qui porte un petit commutateur ou un point d'accès. Une attaque par saturation en envoie des centaines par seconde.</p>
+<p class="attention">Packet Tracer accepte la commande, mais on ne peut pas dépasser le seuil à la main. Ce point se vérifie sur machine virtuelle : avec Kali, <code>yersinia</code> (attaque DHCP, envoi massif de DISCOVER) ou <code>dhcpstarv -i eth0</code>. Sur un vrai commutateur, le port passe en err-disabled et le journal signale un dépassement de débit DHCP snooping.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 6 : hôtes à adresse fixe et persistance (pour aller plus loin)</h2>
+<p>Objectif : préparer l'exercice 4.</p>
+<pre class="code" data-titre="SW1 : entrée statique et sauvegarde de la table"><code>configure terminal
+ip source binding 0001.0001.0001 vlan 10 10.10.10.5 interface fastEthernet 0/3
+ip dhcp snooping database flash:dhcp-snooping.db
+end</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>ip source binding ...</code></td><td>Entrée statique dans la table de liaison pour un hôte sans DHCP (un serveur, par exemple)</td></tr>
+<tr><td><code>ip dhcp snooping database flash:...</code></td><td>Conserve la table après un redémarrage (matériel réel)</td></tr>
+</tbody>
+</table>
+<p>Les serveurs et dispositifs biomédicaux à adresse fixe <b>n'apparaissent pas</b> dans la table de liaison : l'exercice 4 montre comment les protéger sans les bloquer.</p>
+</div>
+
+<h2>Questions de l'exercice 3</h2>
+<p>Réponds d'abord seule, puis ouvre la correction. Les corrections sont rédigées à partir du support du TP.</p>
+
+<h3>Q3.1 Quels messages DHCP sont abandonnés sur un port non fiable ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Les messages de <b>serveur</b> : Offer, Ack et Nak.</p>
+<p>Les messages de client (Discover, Request) passent, contrôlés par la limite de débit et la vérification de la MAC source.</p>
+</details>
+
+<h3>Q3.2 L'état par défaut des ports d'un VLAN protégé ? La conséquence pour le port de R1 ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Tous les ports sont <b>non fiables</b> par défaut.</p>
+<p>Le port de R1 (Fa0/24) doit donc être déclaré <code>ip dhcp snooping trust</code>. Sinon les offres du serveur légitime sont abandonnées aussi et plus aucun client n'obtient d'adresse.</p>
+</details>
+
+<h3>Q3.3 Pourquoi écrire no ip dhcp snooping information option dans ce montage ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Avec le snooping, le commutateur ajoute par défaut l'<b>option 82</b> (informations sur le port du client) aux requêtes DHCP, avec une adresse de relais vide.</p>
+<p>Le serveur DHCP du routeur reçoit cette option sans venir d'un vrai relais : il rejette la requête. On désactive donc l'option, sinon les clients n'obtiennent plus d'adresse.</p>
+</details>
+
+<h3>Q3.4 Que contient la table de liaison et à quoi sert-elle ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Une ligne par bail accordé : adresse MAC, adresse IP, durée du bail, VLAN, port.</p>
+<p>Elle sert de <b>base de vérité</b> : elle vérifie les messages Release et Decline (le bon port), et elle alimente <b>DAI</b> (exercice 4) et <b>IP Source Guard</b>.</p>
+</details>
+
+<h3>Q3.5 Pourquoi limiter le débit DHCP des ports d'accès ? Quelle valeur ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Pour bloquer l'<b>épuisement du pool</b> (des centaines de Discover par seconde avec des MAC aléatoires) et protéger le processeur du commutateur.</p>
+<p>Valeur : 5 à 15 paquets par seconde. Un client normal en envoie un ou deux par obtention d'adresse : la marge reste large, même pour un petit commutateur ou un point d'accès sur le port.</p>
+</details>
+
+<h3>Q3.6 Quels ports déclarer de confiance dans un hôpital à plusieurs commutateurs ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Le port vers le serveur DHCP ou le relais DHCP légitime (routeur, cœur de réseau).</li>
+<li>Les liaisons entre commutateurs (trunks montants vers la distribution et le cœur).</li>
+</ul>
+<p>Jamais les ports d'accès des postes, des chambres ou des couloirs.</p>
+</details>
+
+<h3>Q3.7 Un serveur à adresse fixe est sur Fa0/3. Le DHCP snooping le gêne-t-il ? Et avec DAI ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Le DHCP snooping ne le gêne pas : il ne fait pas de DHCP, ses trafics passent normalement.</p>
+<p>Mais il n'est <b>pas dans la table de liaison</b>. Avec DAI, ses messages ARP seront jugés invalides et abandonnés : le serveur deviendra injoignable. Il faudra une entrée statique (<code>ip source binding</code>) ou une liste d'accès ARP.</p>
+</details>
+
+<h3>Q3.8 Le DHCP snooping protège-t-il contre une usurpation IP ou ARP faite avec une adresse fixe ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Non. Le DHCP snooping ne filtre que les messages DHCP. Un attaquant qui se donne une adresse fixe, ou qui envoie de fausses réponses ARP, n'utilise pas DHCP.</p>
+<p>La parade utilise la table de liaison construite par le snooping : <b>DAI</b> pour ARP (exercice 4), IP Source Guard pour les adresses IP.</p>
+</details>
+
+<h2>À retenir</h2>
+<ul>
+<li>Le DHCP snooping est le socle de la sécurité de couche 2 : le commutateur distingue le serveur légitime des intrus.</li>
+<li>Activer par VLAN, et déclarer de confiance <b>uniquement</b> les ports vers le serveur DHCP et les autres commutateurs.</li>
+<li>Ajouter une limite de débit sur les ports d'accès et la remise en service automatique des ports coupés.</li>
+<li>La table de liaison est la base de vérité de DAI et d'IP Source Guard : la garder en mémoire persistante et ajouter des entrées statiques pour les hôtes à adresse fixe.</li>
+<li>Préparation indispensable : savoir où sont les serveurs DHCP et les liaisons entre commutateurs.</li>
+</ul>
+
+</main>
+<script src="../../../commun/vendor/katex/katex.min.js"></script>
+<script src="../../../commun/vendor/katex/auto-render.min.js"></script>
+<script src="../../../commun/js/lib.js"></script>
+<script src="../../../commun/js/nav.js"></script>
+</body>
+</html>
