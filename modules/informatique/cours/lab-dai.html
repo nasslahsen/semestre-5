@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="fr" data-module="informatique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>Usurpation ARP et Dynamic ARP Inspection · Informatique médicale</title>
+<link rel="stylesheet" href="../../../commun/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../commun/css/cours.css">
+<link rel="stylesheet" href="../../../commun/css/barre.css">
+<script src="../../../registre.js"></script>
+<script src="../../../commun/js/plateforme.js"></script>
+<script src="../module.js"></script>
+</head>
+<body>
+<main>
+<p class="etiquette" data-etiquette></p>
+<h1>Usurpation ARP et Dynamic ARP Inspection</h1>
+<p class="chapeau">Mécanisme de l'usurpation ARP, sa reproduction dans Packet Tracer, puis sa parade : Dynamic ARP Inspection, ses ports de confiance et la liste d'accès ARP pour les hôtes à adresse fixe.</p>
+
+<h2>ARP et sa faiblesse</h2>
+<p><b>ARP</b> associe une adresse IP à une adresse MAC sur le réseau local :</p>
+<ol>
+<li>une machine qui veut joindre 10.10.10.1 diffuse « qui a 10.10.10.1 ? » ;</li>
+<li>le propriétaire répond avec son adresse MAC ;</li>
+<li>la réponse est gardée dans le <b>cache ARP</b> quelques minutes.</li>
+</ol>
+<p>Trois défauts rendent l'attaque possible :</p>
+<ul>
+<li><b>aucune authentification</b> des réponses ;</li>
+<li>les réponses <b>non sollicitées</b> (ARP gratuit) sont acceptées ;</li>
+<li>la dernière réponse reçue <b>écrase</b> le cache.</li>
+</ul>
+
+<h2>L'attaque : usurpation ARP (ARP spoofing, ARP poisoning)</h2>
+<p>L'attaquant envoie deux réponses ARP falsifiées :</p>
+<ul>
+<li>à la <b>victime</b> : « l'adresse IP de la passerelle correspond à ma MAC » ;</li>
+<li>à la <b>passerelle</b> : « l'adresse IP de la victime correspond à ma MAC ».</li>
+</ul>
+<p>Les deux caches sont empoisonnés : le trafic des deux sens passe par l'attaquant, qui peut le lire, le modifier ou le jeter. C'est une attaque de l'<b>homme du milieu</b> (MITM).</p>
+<figure class="photo"><img src="../images/lab1-arp-mitm.jpg" alt="Usurpation ARP : sans protection le trafic de la victime passe par l'attaquant, avec DAI la fausse réponse est jetée par le commutateur"><figcaption>Figure 6 du support de cours « TP de sécurité réseau » : usurpation ARP sans protection, puis avec DAI.</figcaption></figure>
+<table>
+<thead><tr><th>Conséquence</th><th>Exemple à l'hôpital</th></tr></thead>
+<tbody>
+<tr><td>Écoute</td><td>Lecture de messages HL7 ou DICOM en clair, d'identifiants d'un DPI accessible en HTTP</td></tr>
+<tr><td>Modification</td><td>Un résultat de laboratoire ou une prescription altérés avant d'arriver au système</td></tr>
+<tr><td>Détournement de session</td><td>Vol du cookie de session d'un praticien</td></tr>
+<tr><td>Déni de service</td><td>Si l'attaquant ne retransmet pas : le poste ou le serveur n'est plus joignable</td></tr>
+</tbody>
+</table>
+
+<h2>La parade : Dynamic ARP Inspection (DAI)</h2>
+<p><b>DAI</b> intercepte tous les messages ARP (requêtes et réponses) reçus sur les <b>ports non fiables</b> d'un VLAN et vérifie, avant de les relayer, que l'association IP/MAC annoncée est valide.</p>
+<ul>
+<li>La référence : la <b>table de liaison du DHCP snooping</b> (exercice 3), ou une <b>liste d'accès ARP</b> écrite à la main pour les hôtes à adresse fixe.</li>
+<li>Un message invalide est abandonné et journalisé.</li>
+<li>Les <b>ports de confiance</b> (vers le routeur, les autres commutateurs) ne sont pas inspectés.</li>
+</ul>
+<table>
+<thead><tr><th>Fonction</th><th>Commande</th><th>Rôle</th></tr></thead>
+<tbody>
+<tr><td>Activation par VLAN</td><td><code>ip arp inspection vlan 10</code></td><td>Inspecte les ARP du VLAN</td></tr>
+<tr><td>Port de confiance</td><td><code>ip arp inspection trust</code></td><td>Exempte un port du contrôle (routeur, trunk)</td></tr>
+<tr><td>Validations en plus</td><td><code>ip arp inspection validate src-mac dst-mac ip</code></td><td>src-mac : MAC source de la trame = MAC de l'expéditeur ARP. dst-mac : idem pour la destination des réponses. ip : rejette 0.0.0.0, 255.255.255.255 et le multicast</td></tr>
+<tr><td>Limite de débit</td><td><code>ip arp inspection limit rate 15</code></td><td>Paquets ARP par seconde au plus sur un port non fiable (15 par défaut) ; au-delà, err-disabled</td></tr>
+<tr><td>Liste d'accès ARP</td><td><code>arp access-list NOM</code>, puis <code>ip arp inspection filter NOM vlan 10</code></td><td>Autorise des couples IP/MAC fixes (serveurs, biomédical)</td></tr>
+<tr><td>Journal</td><td><code>ip arp inspection log-buffer entries 64</code></td><td>Mémorise les paquets rejetés</td></tr>
+</tbody>
+</table>
+
+<h3>Ce que DAI couvre, et ce qu'il ne couvre pas</h3>
+<table>
+<thead><tr><th>Menace</th><th>Couverte ?</th><th>Remarque</th></tr></thead>
+<tbody>
+<tr><td>Usurpation ARP depuis un port d'accès (MITM)</td><td>Oui</td><td>Si la table de liaison est correcte</td></tr>
+<tr><td>ARP gratuit falsifié</td><td>Oui</td><td>Même contrôle</td></tr>
+<tr><td>Inondation ARP (déni de service)</td><td>Oui</td><td>Par la limite de débit</td></tr>
+<tr><td>Attaque depuis un port de confiance ou un autre VLAN</td><td>Non</td><td>Ports de confiance réservés à l'infrastructure, segmentation</td></tr>
+<tr><td>Écoute du trafic en clair par d'autres moyens</td><td>Non</td><td>Chiffrement (TLS, IPsec) et défense en profondeur</td></tr>
+</tbody>
+</table>
+
+<h2>Ce que tu vas faire</h2>
+<ul>
+<li>Expliquer l'usurpation ARP et reproduire ses effets dans Packet Tracer, en sachant ce que le simulateur ne fait pas.</li>
+<li>Activer DAI sur un VLAN, choisir les ports de confiance, ajouter les validations.</li>
+<li>Diagnostiquer le blocage d'un hôte à adresse fixe et le résoudre avec une liste d'accès ARP.</li>
+<li>Relier la démonstration à un vrai laboratoire (arpspoof, Wireshark).</li>
+</ul>
+
+<div class="etape-lab">
+<h2>Préparation : reprendre la topologie de l'exercice 3</h2>
+<p>Garde R1 sur Fa0/24 et le VLAN 10. Remplace le serveur pirate par un serveur DPI à adresse fixe, sur Fa0/3.</p>
+<figure class="photo"><img src="../images/lab1-topo-dai.jpg" alt="Topologie de l'exercice 4 : R1 sur Fa0/24, la victime PC1 sur Fa0/1, l'attaquant PC2 sur Fa0/2, le serveur SRV-DPI sur Fa0/3"><figcaption>Figure 7 du support de cours « TP de sécurité réseau » : topologie de l'exercice 4.</figcaption></figure>
+<table>
+<thead><tr><th>Équipement</th><th>Modèle</th><th>Adresse</th><th>Port</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Routeur 2911</td><td>10.10.10.1/24 (DHCP .11 à .99)</td><td>Fa0/24 (de confiance)</td></tr>
+<tr><td>PC1</td><td>PC-PT</td><td>DHCP, 10.10.10.11 (victime)</td><td>Fa0/1</td></tr>
+<tr><td>PC2</td><td>PC-PT</td><td>DHCP, 10.10.10.12 (attaquant)</td><td>Fa0/2</td></tr>
+<tr><td>SRV-DPI</td><td>Server-PT</td><td>10.10.10.5/24 statique</td><td>Fa0/3</td></tr>
+</tbody>
+</table>
+<p>R1 : la même configuration qu'à l'exercice 3. SRV-DPI : adresse 10.10.10.5, masque 255.255.255.0, passerelle 10.10.10.1.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Préparation : SW1, VLAN 10 et DHCP snooping</h2>
+<p>Si tu pars d'un fichier vierge, applique cette configuration de départ :</p>
+<pre class="code" data-titre="SW1 : configuration de départ"><code>enable
+configure terminal
+hostname SW1
+vlan 10
+ name HOP-DATA
+ exit
+interface range fastEthernet 0/1 - 3
+ switchport mode access
+ switchport access vlan 10
+ exit
+interface fastEthernet 0/24
+ switchport mode access
+ switchport access vlan 10
+ exit
+ip dhcp snooping
+ip dhcp snooping vlan 10
+no ip dhcp snooping information option
+interface fastEthernet 0/24
+ ip dhcp snooping trust
+ end</code></pre>
+<p>Puis fais obtenir une adresse à PC1 et PC2 (<code>ipconfig /renew</code>) et relève dans un tableau les adresses MAC et IP de PC1, PC2, SRV-DPI et de G0/0 sur R1 (<code>show interfaces gigabitEthernet 0/0</code>).</p>
+<table>
+<thead><tr><th>Équipement</th><th>Adresse IP</th><th>Adresse MAC (à relever)</th></tr></thead>
+<tbody>
+<tr><td>R1 G0/0</td><td>10.10.10.1</td><td></td></tr>
+<tr><td>PC1</td><td>10.10.10.11</td><td></td></tr>
+<tr><td>PC2</td><td>10.10.10.12</td><td></td></tr>
+<tr><td>SRV-DPI</td><td>10.10.10.5</td><td></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 1 : l'état normal des caches ARP</h2>
+<pre class="code" data-titre="PC1 : invite de commandes"><code>arp -d
+ping 10.10.10.1
+arp -a</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>arp -d</code></td><td>Vide le cache ARP du PC</td></tr>
+<tr><td><code>ping 10.10.10.1</code></td><td>Provoque une requête ARP, puis du trafic ICMP</td></tr>
+<tr><td><code>arp -a</code></td><td>Affiche le cache</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir : 10.10.10.1 associé à l'adresse MAC de R1, celle relevée avec <code>show interfaces</code>.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 2 : émuler l'usurpation ARP, sans protection</h2>
+<p>Packet Tracer n'a aucun outil d'empoisonnement ARP. On reproduit l'effet en donnant à PC2 (l'attaquant) l'adresse IP de la passerelle : il répond alors aux requêtes ARP pour 10.10.10.1.</p>
+<ol>
+<li>Sur PC2, désactive DHCP et configure en statique : adresse 10.10.10.1, masque 255.255.255.0, passerelle vide.</li>
+<li>Sur PC1 : <code>arp -d</code>, <code>ping 10.10.10.1</code>, puis <code>arp -a</code>. Compare l'adresse MAC obtenue à celles de R1 et de PC2.</li>
+<li>Passe en mode Simulation (filtres ARP et ICMP) : regarde les deux réponses ARP qui reviennent vers PC1, celle de R1 et celle de PC2.</li>
+</ol>
+<p class="attendu">Si le cache de PC1 contient la MAC de PC2 pour 10.10.10.1, l'empoisonnement est reproduit : le trafic de PC1 vers sa passerelle part chez l'attaquant.</p>
+<p class="attention">Le résultat peut varier d'un essai à l'autre : répète l'expérience. La vraie attaque (arpspoof) est à l'étape 6.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 3 : activer DAI</h2>
+<p>Remets d'abord PC2 en DHCP (<code>ipconfig /renew</code>) après avoir retiré l'adresse statique. Puis, sur SW1 :</p>
+<pre class="code" data-titre="SW1 : DAI sur le VLAN 10"><code>configure terminal
+ip arp inspection vlan 10
+interface fastEthernet 0/24
+ ip arp inspection trust
+ exit
+ip arp inspection validate src-mac dst-mac ip
+interface range fastEthernet 0/1 - 3
+ ip arp inspection limit rate 15
+ exit
+errdisable recovery cause arp-inspection
+errdisable recovery interval 60
+end</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>ip arp inspection vlan 10</code></td><td>Active l'inspection ARP sur le VLAN 10</td></tr>
+<tr><td><code>ip arp inspection trust</code> (sur Fa0/24)</td><td>R1 a une adresse fixe, il n'est pas dans la table de liaison : sans cette ligne, ses réponses ARP sont abandonnées</td></tr>
+<tr><td><code>ip arp inspection validate src-mac dst-mac ip</code></td><td>Les trois contrôles en plus, en une seule commande (un nouvel appel remplace le précédent)</td></tr>
+<tr><td><code>ip arp inspection limit rate 15</code></td><td>15 paquets ARP par seconde au plus (le défaut) : contre l'inondation</td></tr>
+<tr><td><code>errdisable recovery cause arp-inspection</code></td><td>Remise en service automatique d'un port coupé pour excès d'ARP</td></tr>
+</tbody>
+</table>
+<pre class="code" data-titre="SW1 : vérifications"><code>show ip arp inspection vlan 10
+show ip arp inspection interfaces
+show ip dhcp snooping binding</code></pre>
+<p class="attendu">Tu dois voir : DAI Enabled et Active sur le VLAN 10. Fa0/24 Trusted, les autres Untrusted. PC1 et PC2 présents dans la table de liaison : c'est elle qui sert de référence à DAI.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 4 : rejouer l'attaque et lire les journaux</h2>
+<ol>
+<li>Refais l'étape 2 : PC2 reconfiguré avec l'adresse 10.10.10.1.</li>
+<li>Sur PC1 : <code>arp -d</code>, <code>ping 10.10.10.1</code>, <code>arp -a</code>.</li>
+<li>Sur SW1, consulte les compteurs et le journal :</li>
+</ol>
+<pre class="code" data-titre="SW1 : ce que DAI a rejeté"><code>show ip arp inspection statistics vlan 10
+show ip arp inspection log</code></pre>
+<p class="attendu">Tu dois voir : le cache de PC1 ne contient que la MAC de R1. Sur SW1 (valeurs indicatives) :</p>
+<pre class="code" data-titre="Résultat attendu"><code>%SW_DAI-4-DHCP_SNOOPING_DENY: 1 Invalid ARPs (Req) on Fa0/2, vlan 10.([0060.2F12.3456/10.10.10.1/0000.0000.0000/10.10.10.11/12:30:15 UTC Mon Mar 1 1993])
+
+Vlan  Forwarded  Dropped  DHCP Drops  ACL Drops
+----  ---------  -------  ----------  ---------
+10    25         6        6           0</code></pre>
+<p><b>Lire le journal.</b> L'expéditeur annoncé est 10.10.10.1 avec la MAC de PC2. La table de liaison associe 10.10.10.1 à une autre adresse (celle de R1) ou à rien : l'association est invalide, donc rejetée.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 5 : le piège de l'hôte à adresse fixe</h2>
+<p>Sur PC1, lance <code>ping 10.10.10.5</code> (SRV-DPI).</p>
+<p class="attendu">Tu dois voir : le ping échoue. SRV-DPI a une adresse fixe, il n'est pas dans la table de liaison, ses messages ARP sont abandonnés. Le contrôle de sécurité vient de rendre le serveur injoignable.</p>
+<p>La solution : une liste d'accès ARP qui autorise son couple IP/MAC.</p>
+<pre class="code" data-titre="SW1 : autoriser SRV-DPI"><code>configure terminal
+arp access-list SRV-FIXES
+ permit ip host 10.10.10.5 mac host xxxx.xxxx.xxxx
+ exit
+ip arp inspection filter SRV-FIXES vlan 10
+end
+show arp access-list</code></pre>
+<p class="attention">Remplace <code>xxxx.xxxx.xxxx</code> par la vraie adresse MAC de SRV-DPI, relevée dans ton tableau.</p>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>arp access-list SRV-FIXES</code></td><td>Crée une liste d'accès ARP</td></tr>
+<tr><td><code>permit ip host 10.10.10.5 mac host ...</code></td><td>Autorise le couple IP/MAC de SRV-DPI</td></tr>
+<tr><td><code>ip arp inspection filter SRV-FIXES vlan 10</code></td><td>Applique la liste au VLAN : elle est consultée avant la table de liaison</td></tr>
+<tr><td><code>show arp access-list</code></td><td>Affiche la liste et ses entrées</td></tr>
+</tbody>
+</table>
+<p>Vide le cache de PC1 (<code>arp -d</code>), puis <code>ping 10.10.10.5</code>.</p>
+<p class="attendu">Tu dois voir : le ping réussit.</p>
+<p>Autres solutions : une entrée statique <code>ip source binding</code> (exercice 3), ou une réservation DHCP si l'équipement le permet.</p>
+<p>À l'hôpital, les consoles d'imagerie, serveurs PACS et dispositifs biomédicaux à adresse fixe sont nombreux. Avant d'activer DAI, dresse leur <b>inventaire</b> (adresse IP, adresse MAC, port) : une activation sans préparation coupe des équipements de soins.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 6 : la vraie attaque avec une VM Kali (hors Packet Tracer)</h2>
+<p>Sur le laboratoire isolé du TP2, avec un vrai outil. Pratique uniquement sur ce laboratoire, selon la charte d'usage.</p>
+<pre class="code" data-titre="Kali : trois terminaux"><code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward
+arpspoof -i eth0 -t 10.10.10.11 10.10.10.1
+arpspoof -i eth0 -t 10.10.10.1 10.10.10.11
+wireshark -i eth0 -k</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward</code></td><td>Active la retransmission IP : l'attaquant relaie, la victime ne voit pas de coupure</td></tr>
+<tr><td><code>arpspoof -i eth0 -t 10.10.10.11 10.10.10.1</code></td><td>Annonce à la victime que la passerelle, c'est l'attaquant</td></tr>
+<tr><td><code>arpspoof -i eth0 -t 10.10.10.1 10.10.10.11</code></td><td>Annonce à la passerelle que la victime, c'est l'attaquant (second terminal)</td></tr>
+<tr><td><code>wireshark -i eth0 -k</code></td><td>Capture : filtre <code>http</code> ou <code>hl7</code> pour voir les échanges en clair de la victime</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir : sur la victime, <code>arp -a</code> affiche la MAC de l'attaquant pour la passerelle. Puis, avec DAI activé sur un commutateur réel (ou un IOSv sous GNS3), l'attaque échoue et le journal contient des messages <code>%SW_DAI</code>.</p>
+<p><b>Sans DAI, détecter.</b> arpwatch signale les changements d'association IP/MAC. Wireshark marque les adresses IP en double (Expert Info). Une sonde Suricata peut alerter sur des ARP gratuits répétés. La détection complète la prévention, elle ne la remplace pas.</p>
+</div>
+
+<h2>Questions de l'exercice 4</h2>
+<p>Réponds d'abord seule, puis ouvre la correction. Les corrections sont rédigées à partir du support du TP.</p>
+
+<h3>Q4.1 Décris les deux messages ARP falsifiés d'une attaque MITM.</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>À la victime (10.10.10.11) : « 10.10.10.1, la passerelle, est à la MAC de l'attaquant ».</li>
+<li>À la passerelle (10.10.10.1) : « 10.10.10.11, la victime, est à la MAC de l'attaquant ».</li>
+</ul>
+<p>Les deux caches sont empoisonnés : les deux sens du trafic passent par l'attaquant.</p>
+</details>
+
+<h3>Q4.2 Pourquoi ARP est-il vulnérable à ce type d'attaque ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Aucune authentification : n'importe qui peut répondre.</li>
+<li>Les réponses non sollicitées (ARP gratuit) sont acceptées.</li>
+<li>La dernière réponse reçue écrase le cache.</li>
+</ul>
+</details>
+
+<h3>Q4.3 Pourquoi DAI dépend-il du DHCP snooping ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Pour décider si une association IP/MAC est valide, DAI a besoin d'une référence fiable. C'est la <b>table de liaison</b> construite par le DHCP snooping (qui a reçu quelle adresse, sur quel port).</p>
+<p>Sans DHCP snooping, la table est vide : seules les listes d'accès ARP écrites à la main servent de référence.</p>
+</details>
+
+<h3>Q4.4 Pourquoi Fa0/24 doit-il être de confiance ? Que se passerait-il sinon ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>R1 a une adresse fixe : il n'est pas dans la table de liaison.</p>
+<p>Si Fa0/24 n'est pas de confiance, les réponses ARP de R1 sont jugées invalides et abandonnées. Plus aucun poste ne trouve la MAC de sa passerelle : tout le VLAN perd l'accès au reste du réseau.</p>
+</details>
+
+<h3>Q4.5 Pourquoi le ping vers SRV-DPI échoue-t-il après DAI ? Deux solutions.</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>SRV-DPI a une adresse fixe : il n'est pas dans la table de liaison. Ses messages ARP sont abandonnés et PC1 ne trouve pas sa MAC.</p>
+<p>Solutions :</p>
+<ul>
+<li>une liste d'accès ARP (<code>arp access-list</code> + <code>ip arp inspection filter</code>) qui autorise son couple IP/MAC ;</li>
+<li>une entrée statique dans la table de liaison (<code>ip source binding</code>) ;</li>
+<li>une réservation DHCP, si l'équipement le permet.</li>
+</ul>
+</details>
+
+<h3>Q4.6 À quoi servent src-mac, dst-mac et ip dans validate ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li><b>src-mac</b> : la MAC source de la trame Ethernet doit être la MAC de l'expéditeur écrite dans le message ARP.</li>
+<li><b>dst-mac</b> : même contrôle pour la destination, dans les réponses.</li>
+<li><b>ip</b> : rejette les adresses invalides (0.0.0.0, 255.255.255.255, multicast).</li>
+</ul>
+</details>
+
+<h3>Q4.7 Quelles limites de DAI ? Quelles mesures en plus ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Limites :</p>
+<ul>
+<li>rien n'est contrôlé sur les ports de confiance ni entre VLAN ;</li>
+<li>DAI dépend d'une table de liaison juste et d'un inventaire des hôtes à adresse fixe ;</li>
+<li>il n'empêche pas l'écoute du trafic en clair par d'autres moyens.</li>
+</ul>
+<p>Mesures complémentaires :</p>
+<ul>
+<li>chiffrer les flux de santé (TLS, IPsec) ;</li>
+<li>segmenter en VLAN ;</li>
+<li>port security et 802.1X sur les prises ;</li>
+<li>détection (arpwatch, Suricata) et supervision des journaux (SIEM).</li>
+</ul>
+</details>
+
+<h3>Q4.8 Comment intercepter malgré tout du HL7 ou du DICOM en clair sur un réseau protégé par DAI ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Depuis un point non inspecté : un port de confiance, une liaison entre commutateurs, un autre VLAN.</li>
+<li>Par d'autres moyens que ARP : un hub ou un équipement branché en coupure, un port miroir mal protégé, un poste ou un serveur compromis.</li>
+<li>En usurpant une association autorisée, par exemple la MAC d'un hôte à adresse fixe de la liste d'accès ARP quand il est débranché.</li>
+</ul>
+<p>Tant que les flux sont en clair, ils restent lisibles : la vraie parade est de les <b>chiffrer</b>.</p>
+</details>
+
+<h2>À retenir</h2>
+<ul>
+<li>Un protocole de confiance implicite comme ARP suffit à défaire la sécurité d'un réseau local, sans franchir le moindre pare-feu.</li>
+<li>DAI vérifie chaque association IP/MAC par rapport à une source fiable : la table de liaison du DHCP snooping ou une liste d'accès ARP.</li>
+<li>Ordre de déploiement : DHCP snooping, puis DAI sur le même VLAN, avec des ports de confiance limités à l'infrastructure.</li>
+<li>Prévoir les exceptions (serveurs, biomédical) avant l'activation, sinon on crée soi-même une panne.</li>
+<li>Défense en profondeur : DAI n'empêche pas l'écoute depuis un point non inspecté. Chiffrer les flux de santé et segmenter.</li>
+</ul>
+
+</main>
+<script src="../../../commun/vendor/katex/katex.min.js"></script>
+<script src="../../../commun/vendor/katex/auto-render.min.js"></script>
+<script src="../../../commun/js/lib.js"></script>
+<script src="../../../commun/js/nav.js"></script>
+</body>
+</html>

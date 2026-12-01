@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="fr" data-module="informatique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>AAA : RADIUS, 802.1X et Wi-Fi d'entreprise avec un WLC · Informatique médicale</title>
+<link rel="stylesheet" href="../../../commun/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../commun/css/cours.css">
+<link rel="stylesheet" href="../../../commun/css/barre.css">
+<script src="../../../registre.js"></script>
+<script src="../../../commun/js/plateforme.js"></script>
+<script src="../module.js"></script>
+</head>
+<body>
+<main>
+<p class="etiquette" data-etiquette></p>
+<h1>AAA : RADIUS, 802.1X et Wi-Fi d'entreprise avec un WLC</h1>
+<p class="chapeau">Authentifier chaque poste filaire et chaque terminal Wi-Fi auprès d'un serveur RADIUS avant de l'admettre sur le réseau : modèle AAA, 802.1X, WPA2-Enterprise sur un WLC, et les limites de Packet Tracer.</p>
+
+<h2>Le modèle AAA</h2>
+<table>
+<thead><tr><th>Fonction</th><th>Question</th><th>Exemple hospitalier</th></tr></thead>
+<tbody>
+<tr><td>Authentication (authentification)</td><td>Qui es-tu ?</td><td>Un médecin présente son compte, une machine son identité</td></tr>
+<tr><td>Authorization (autorisation)</td><td>Qu'as-tu le droit de faire ?</td><td>Le médecin accède au VLAN des soins, le technicien biomédical au VLAN des consoles d'imagerie</td></tr>
+<tr><td>Accounting (traçabilité)</td><td>Qu'as-tu fait, et quand ?</td><td>Début et fin de session, durée, volumes : la preuve en cas d'incident</td></tr>
+</tbody>
+</table>
+
+<h2>RADIUS et TACACS+</h2>
+<table>
+<thead><tr><th>Critère</th><th>RADIUS</th><th>TACACS+</th></tr></thead>
+<tbody>
+<tr><td>Transport</td><td>UDP 1812 (authentification) et 1813 (comptabilité), anciens ports 1645 et 1646</td><td>TCP 49</td></tr>
+<tr><td>Chiffrement</td><td>Seul le mot de passe est chiffré</td><td>Tout le corps du paquet</td></tr>
+<tr><td>Authentification et autorisation</td><td>Combinées dans une même réponse</td><td>Séparées : droits fins, commande par commande</td></tr>
+<tr><td>Usage typique</td><td>Accès au réseau : 802.1X, Wi-Fi, VPN</td><td>Administration des équipements (SSH, console)</td></tr>
+</tbody>
+</table>
+
+<h2>802.1X : une authentification avant d'ouvrir le port</h2>
+<p>La norme <b>802.1X</b> impose une authentification avant d'ouvrir l'accès à un port ou à un réseau sans fil. Trois acteurs :</p>
+<ul>
+<li>le <b>demandeur</b> (supplicant) : PC, portable, téléphone ;</li>
+<li>l'<b>authentificateur</b> (authenticator) : le commutateur ou le contrôleur WLC ;</li>
+<li>le <b>serveur d'authentification</b> : RADIUS (Remote Authentication Dial-In User Service).</li>
+</ul>
+<p>Tant que l'authentification n'a pas réussi, le port reste <b>non autorisé</b> et ne laisse passer que les trames <b>EAPOL</b> (Extensible Authentication Protocol over LAN). Le commutateur ne décide pas : il relaie les échanges au serveur RADIUS.</p>
+<figure class="photo"><img src="../images/lab1-acteurs-8021x.jpg" alt="Les trois acteurs de 802.1X : le demandeur, l'authentificateur et le serveur RADIUS"><figcaption>Figure 2 du support de cours « TP de sécurité réseau » : les trois acteurs de 802.1X.</figcaption></figure>
+
+<h3>Les trois valeurs de port-control</h3>
+<table>
+<thead><tr><th>Valeur</th><th>Effet</th></tr></thead>
+<tbody>
+<tr><td>auto</td><td>802.1X actif : port non autorisé jusqu'à la réussite de l'authentification</td></tr>
+<tr><td>force-authorized</td><td>Port toujours autorisé, sans authentification (valeur par défaut)</td></tr>
+<tr><td>force-unauthorized</td><td>Port toujours refusé : aucun équipement ne peut s'authentifier</td></tr>
+</tbody>
+</table>
+
+<h3>Les méthodes EAP</h3>
+<table>
+<thead><tr><th>Méthode</th><th>Principe</th><th>Sécurité</th></tr></thead>
+<tbody>
+<tr><td>EAP-MD5</td><td>Le serveur envoie une valeur aléatoire (challenge). Le client la combine avec son mot de passe, applique MD5 et renvoie le résultat. Le serveur fait le même calcul et compare.</td><td>Seule méthode de Packet Tracer (pédagogique)</td></tr>
+<tr><td>PEAP (MSCHAPv2)</td><td>Un tunnel TLS chiffré grâce au certificat du serveur, puis identifiant et mot de passe à l'intérieur (souvent relié à Active Directory)</td><td>Bon, très répandu</td></tr>
+<tr><td>EAP-TLS</td><td>Authentification mutuelle par certificats : le serveur et le client présentent chacun le sien. Aucun mot de passe.</td><td>Le plus élevé : recommandé pour les postes gérés</td></tr>
+</tbody>
+</table>
+
+<h2>Le Wi-Fi d'entreprise et le contrôleur WLC</h2>
+<ul>
+<li><b>WPA2-Personal</b> : une clé partagée, la même pour tous. Elle circule, et on ne peut pas retirer l'accès à une seule personne.</li>
+<li><b>WPA2-Enterprise</b> : la clé partagée est remplacée par une authentification 802.1X individuelle contre un serveur RADIUS.</li>
+<li>Le <b>WLC</b> centralise la gestion des points d'accès (protocole <b>CAPWAP</b>, Control And Provisioning of Wireless Access Points), joue l'authentificateur pour chaque WLAN et applique la politique : VLAN, filtrage (ACL), qualité de service.</li>
+</ul>
+<p>L'<b>autorisation</b> est la décision prise après une authentification réussie. Sur un vrai réseau, le serveur RADIUS renvoie des attributs dans sa réponse Access-Accept :</p>
+<ul>
+<li><code>Tunnel-Type = VLAN</code> ;</li>
+<li><code>Tunnel-Medium-Type = 802</code> ;</li>
+<li><code>Tunnel-Private-Group-ID</code> = numéro de VLAN, ou des attributs d'ACL.</li>
+</ul>
+<p>Le WLC (ou le commutateur) applique alors cette politique à l'utilisateur : c'est la <b>substitution AAA</b> (AAA override).</p>
+
+<h3>Ce que l'exercice couvre</h3>
+<table>
+<thead><tr><th>Menace</th><th>Mesure</th><th>Limite</th></tr></thead>
+<tbody>
+<tr><td>Branchement non autorisé sur une prise murale</td><td>802.1X : le port reste fermé sans identifiants valides</td><td>Équipements sans client 802.1X (pompes, moniteurs) : MAB (MAC Authentication Bypass) et un VLAN dédié</td></tr>
+<tr><td>Fuite ou partage de la clé Wi-Fi</td><td>WPA2-Enterprise : un compte par personne, révocation ciblée</td><td>Sans validation du certificat du serveur : risque de faux point d'accès (evil twin)</td></tr>
+<tr><td>Terminaux personnels (BYOD) sur le réseau de soins</td><td>Autorisation par profil : VLAN et ACL selon le compte</td><td>Attributs RADIUS nécessaires, impossible dans Packet Tracer</td></tr>
+<tr><td>Absence de traçabilité</td><td>Accounting RADIUS</td><td>Dépend de la centralisation et de la conservation des journaux (SIEM)</td></tr>
+</tbody>
+</table>
+
+<h2>Ce que tu vas faire</h2>
+<ul>
+<li>Configurer un serveur RADIUS et y déclarer le commutateur et le WLC comme clients.</li>
+<li>Mettre 802.1X sur les ports filaires et constater qu'un poste sans compte reste isolé.</li>
+<li>Créer un Wi-Fi WPA2-Enterprise sur un WLC et y connecter un portable et un téléphone.</li>
+<li>Distinguer authentification et autorisation, et concevoir une matrice d'autorisation réaliste.</li>
+</ul>
+
+<div class="etape-lab">
+<h2>Préparation : construire la topologie</h2>
+<p>Le serveur AAA, le WLC et le commutateur partagent le réseau 10.20.20.0/24. R1 est la passerelle et le serveur DHCP.</p>
+<figure class="photo"><img src="../images/lab1-topo-aaa.jpg" alt="Topologie de l'exercice 2 : R1, SW1, le serveur SRV-AAA, le WLC, le point d'accès LAP1, PC1, PC2, un portable et un smartphone en Wi-Fi"><figcaption>Figure 3 du support de cours « TP de sécurité réseau » : topologie de l'exercice 2. Fa0/1 et Fa0/2 sont les ports 802.1X.</figcaption></figure>
+<table>
+<thead><tr><th>Équipement</th><th>Modèle</th><th>Adresse</th><th>Rôle</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Routeur 2911</td><td>10.20.20.1/24</td><td>Passerelle et DHCP</td></tr>
+<tr><td>SW1</td><td>2960-24TT</td><td>10.20.20.2/24 (VLAN 1)</td><td>Authentificateur 802.1X, client RADIUS</td></tr>
+<tr><td>SRV-AAA</td><td>Server-PT</td><td>10.20.20.10/24</td><td>Serveur RADIUS (service AAA)</td></tr>
+<tr><td>WLC</td><td>WLC-PT (ou WLC-2504)</td><td>10.20.20.5/24</td><td>Contrôleur Wi-Fi, client RADIUS</td></tr>
+<tr><td>LAP1</td><td>LAP-PT</td><td>DHCP</td><td>Point d'accès léger, alimenté par son adaptateur (onglet Physical) ou par PoE</td></tr>
+<tr><td>PC1, PC2</td><td>PC-PT</td><td>DHCP</td><td>Postes filaires : PC1 a un compte, PC2 non</td></tr>
+<tr><td>Laptop, Smartphone</td><td>Laptop-PT, Smartphone-PT</td><td>DHCP</td><td>Clients sans fil. Sur le Laptop, remplace le module cuivre par un module Wi-Fi (par exemple WPC300N)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h2>Préparation : R1 en serveur DHCP</h2>
+<pre class="code" data-titre="R1"><code>enable
+configure terminal
+hostname R1
+interface gigabitEthernet 0/0
+ ip address 10.20.20.1 255.255.255.0
+ no shutdown
+ exit
+ip dhcp excluded-address 10.20.20.1 10.20.20.20
+ip dhcp pool AAA-LAN
+ network 10.20.20.0 255.255.255.0
+ default-router 10.20.20.1
+ end</code></pre>
+<p>Les adresses .1 à .20 sont réservées aux équipements fixes (SW1, WLC, SRV-AAA). Le pool sert les PC, le point d'accès et les clients Wi-Fi.</p>
+<p>Les comptes que tu vas créer sur le serveur :</p>
+<table>
+<thead><tr><th>Compte RADIUS</th><th>Mot de passe (laboratoire)</th><th>Usage</th></tr></thead>
+<tbody>
+<tr><td>pc1</td><td>Pc1Pass26</td><td>Authentification filaire de PC1 (802.1X)</td></tr>
+<tr><td>medecin1</td><td>Med1Pass26</td><td>Portable Wi-Fi du personnel médical</td></tr>
+<tr><td>techbio1</td><td>Bio1Pass26</td><td>Téléphone Wi-Fi du technicien biomédical</td></tr>
+</tbody>
+</table>
+<p class="attention">Ces mots de passe ne servent qu'au laboratoire. En production : mots de passe longs et uniques, ou mieux des certificats (EAP-TLS), et un secret RADIUS de plus de 20 caractères.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 1 : configurer le serveur SRV-AAA</h2>
+<p>Objectif : déclarer les clients RADIUS (SW1, WLC) et les comptes.</p>
+<ol>
+<li>Onglet Config, FastEthernet0 : adresse 10.20.20.10, masque 255.255.255.0, passerelle 10.20.20.1.</li>
+<li>Onglet Services, AAA : Service <b>On</b>.</li>
+<li>Network Configuration, ajoute deux clients :
+<ul>
+<li>SW1 : adresse 10.20.20.2, secret <code>HopSecret26</code>, type Radius ;</li>
+<li>WLC : adresse 10.20.20.5, même secret, type Radius.</li>
+</ul></li>
+<li>User Setup : ajoute pc1, medecin1 et techbio1 avec les mots de passe du tableau.</li>
+<li>Si ta version propose aussi le service « Radius EAP », crée-y les mêmes comptes : il sert au 802.1X filaire (EAP-MD5).</li>
+</ol>
+<p><b>Pourquoi un secret partagé ?</b> Il authentifie le client RADIUS auprès du serveur (le commutateur n'est pas un relais anonyme) et protège le mot de passe pendant le transport. Le même secret doit figurer des deux côtés.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 2 : déclarer le serveur RADIUS sur SW1</h2>
+<p>Objectif : faire de SW1 un client RADIUS capable de relayer 802.1X.</p>
+<pre class="code" data-titre="SW1 : adresse de gestion, AAA et RADIUS"><code>enable
+configure terminal
+hostname SW1
+interface vlan 1
+ ip address 10.20.20.2 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 10.20.20.1
+aaa new-model
+radius-server host 10.20.20.10 key HopSecret26
+aaa authentication dot1x default group radius
+dot1x system-auth-control</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>interface vlan 1</code>, <code>ip address 10.20.20.2 ...</code></td><td>Interface de gestion : son adresse est l'identité de SW1 auprès du serveur RADIUS</td></tr>
+<tr><td><code>ip default-gateway 10.20.20.1</code></td><td>Passerelle du commutateur</td></tr>
+<tr><td><code>aaa new-model</code></td><td>Active le modèle AAA : indispensable avant toute commande aaa</td></tr>
+<tr><td><code>radius-server host 10.20.20.10 key HopSecret26</code></td><td>Déclare le serveur RADIUS et le secret partagé</td></tr>
+<tr><td><code>aaa authentication dot1x default group radius</code></td><td>Utilise RADIUS pour l'authentification 802.1X</td></tr>
+<tr><td><code>dot1x system-auth-control</code></td><td>Active 802.1X globalement : sans elle, aucun port n'est contrôlé</td></tr>
+</tbody>
+</table>
+<p>Syntaxe moderne sur matériel réel : <code>radius server SRV-AAA</code>, puis <code>address ipv4 10.20.20.10 auth-port 1812 acct-port 1813</code>, puis <code>key HopSecret26</code>. Pour appliquer un VLAN renvoyé par RADIUS, on ajoute <code>aaa authorization network default group radius</code>.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 3 : activer 802.1X sur les ports des postes</h2>
+<p>Objectif : obliger chaque poste filaire à s'authentifier.</p>
+<pre class="code" data-titre="SW1 : Fa0/1 et Fa0/2 en 802.1X"><code>interface range fastEthernet 0/1 - 2
+ switchport mode access
+ authentication port-control auto
+ dot1x pae authenticator
+ end
+show dot1x all</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>authentication port-control auto</code></td><td>Port non autorisé tant que l'authentification n'a pas réussi (IOS plus ancien : <code>dot1x port-control auto</code>)</td></tr>
+<tr><td><code>dot1x pae authenticator</code></td><td>Le port joue le rôle d'authentificateur</td></tr>
+<tr><td><code>show dot1x all</code></td><td>L'état 802.1X de chaque port (sur matériel réel : <code>show authentication sessions</code>)</td></tr>
+</tbody>
+</table>
+<ol>
+<li>Sur PC1 : onglet Config, FastEthernet0, section 802.1X : active l'option, méthode MD5, utilisateur <code>pc1</code>, mot de passe <code>Pc1Pass26</code>.</li>
+<li>Sur PC2 : ne configure rien.</li>
+<li>Observe la couleur du lien Fa0/1, puis teste <code>ping 10.20.20.1</code> depuis PC1 et PC2.</li>
+</ol>
+<p class="attendu">Tu dois voir : le lien de PC1 passe d'orange à vert et son ping réussit. PC2 reste isolé.</p>
+<p class="attention">Si le port reste orange : vérifie le secret des deux côtés et l'adresse de SW1 dans la liste des clients RADIUS. Essaie ensuite <code>radius-server host 10.20.20.10 auth-port 1645 acct-port 1646 key HopSecret26</code> (le serveur de Packet Tracer peut écouter sur les anciens ports). Si ça ne marche toujours pas, passe à l'étape 4 : le Wi-Fi d'entreprise est la partie la plus fiable de l'exercice.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 4 : le serveur RADIUS sur le WLC et le WLAN d'entreprise</h2>
+<p>Objectif : un Wi-Fi WPA2-Enterprise authentifié par RADIUS. Les libellés varient un peu selon la version de Packet Tracer : suis la logique.</p>
+<ol>
+<li>Onglet Config du WLC, Management : adresse 10.20.20.5, masque 255.255.255.0, passerelle 10.20.20.1. Ouvre l'interface web : onglet GUI du WLC, ou navigateur d'un PC vers l'adresse du WLC. Les identifiants sont ceux de l'énoncé Packet Tracer ou de l'onglet Config (beaucoup d'activités officielles utilisent <code>admin</code> et <code>Cisco123</code>).</li>
+<li>Security, RADIUS, Authentication, New : serveur 10.20.20.10, secret <code>HopSecret26</code>, port 1812 (ou 1645), état Enabled, Apply.</li>
+<li>WLANs, Create New : type WLAN, profil et SSID <code>HOP-STAFF</code>, identifiant 1, Apply. Coche Status : Enabled.</li>
+<li>Onglet Security, Layer 2 : WPA+WPA2, stratégie WPA2 avec chiffrement AES, Auth Key Mgmt : 802.1X.</li>
+<li>Onglet AAA Servers : Authentication Servers, Server 1 : 10.20.20.10. Apply.</li>
+<li>Alimente LAP1 et relie-la à SW1 (Fa0/12). Elle s'enregistre sur le WLC : Wireless, Access Points doit la lister. WLC et LAP doivent être dans le même réseau pour se découvrir.</li>
+</ol>
+<p><b>Rôle du WLC.</b> Le point d'accès ne décide pas : il relaie les trames vers le WLC (tunnel CAPWAP), et c'est le WLC qui parle au serveur RADIUS. C'est pour cela que le WLC est déclaré client RADIUS à l'étape 1, et pas le point d'accès.</p>
+<p class="attendu">Tu dois voir : LAP1 listée dans Wireless, Access Points.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 5 : connecter les terminaux mobiles</h2>
+<ol>
+<li>Laptop (module Wi-Fi installé) : Desktop, PC Wireless, onglet Profiles, New. SSID <code>HOP-STAFF</code>, sécurité WPA2-Enterprise, utilisateur <code>medecin1</code>, mot de passe <code>Med1Pass26</code>, puis connexion.</li>
+<li>Smartphone : onglet Config, Wireless0 : SSID <code>HOP-STAFF</code>, authentification WPA2 (entreprise), utilisateur <code>techbio1</code>, mot de passe <code>Bio1Pass26</code>.</li>
+<li>Contrôle l'adresse reçue, puis <code>ping 10.20.20.1</code> et <code>ping 10.20.20.10</code>.</li>
+<li>Test négatif : saisis un mauvais mot de passe sur le portable.</li>
+</ol>
+<p class="attendu">Tu dois voir : une adresse en 10.20.20.0/24 et des pings qui réussissent. Avec un mauvais mot de passe, la connexion échoue.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 6 : l'autorisation et ses limites (second WLAN, facultatif)</h2>
+<p>Crée un second WLAN <code>HOP-BIOMED</code>, configuré comme HOP-STAFF (étape 4, points 3 à 5). Connecte medecin1 sur HOP-BIOMED, puis techbio1 sur HOP-STAFF.</p>
+<p class="attendu">Tu dois voir : les deux connexions réussissent.</p>
+<p>Packet Tracer ne sait pas renvoyer d'attributs RADIUS : tout compte valide accède à tous les WLAN. L'autorisation sélective se décrit donc par une <b>matrice cible</b> :</p>
+<table>
+<thead><tr><th>Profil</th><th>Authentification</th><th>Attribut RADIUS renvoyé</th><th>VLAN</th><th>ACL ou politique</th></tr></thead>
+<tbody>
+<tr><td>Personnel médical (medecin1)</td><td>PEAP ou EAP-TLS</td><td>Tunnel-Private-Group-ID = 30</td><td>30 SOINS</td><td>DPI et PACS, pas de télémaintenance</td></tr>
+<tr><td>Ingénierie biomédicale (techbio1)</td><td>PEAP ou EAP-TLS</td><td>Tunnel-Private-Group-ID = 40</td><td>40 BIOMED</td><td>Consoles d'imagerie, télémaintenance via bastion</td></tr>
+<tr><td>Invités et patients</td><td>Portail captif ou PSK dédiée</td><td>Aucun (WLAN séparé)</td><td>90 INVITE</td><td>Internet seulement, aucun accès aux zones de soins</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 7 : AAA pour administrer les équipements (bonus)</h2>
+<p>Objectif : remplacer les comptes locaux par des comptes centralisés, avec un secours local.</p>
+<pre class="code" data-titre="SW1 : connexion d'administration par RADIUS"><code>configure terminal
+username secours privilege 15 secret Secours26
+aaa authentication login default group radius local
+line vty 0 4
+ login authentication default
+ exit
+aaa accounting exec default start-stop group radius</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>username secours privilege 15 secret Secours26</code></td><td>Compte local de secours, si RADIUS est injoignable</td></tr>
+<tr><td><code>aaa authentication login default group radius local</code></td><td>RADIUS d'abord, la base locale seulement si le serveur ne répond pas</td></tr>
+<tr><td><code>line vty 0 4</code>, <code>login authentication default</code></td><td>Applique la méthode aux accès distants</td></tr>
+<tr><td><code>aaa accounting exec default start-stop group radius</code></td><td>Journalise début et fin de chaque session d'administration (matériel réel)</td></tr>
+</tbody>
+</table>
+<p class="attention">Ne t'enferme pas dehors : teste dans une seconde session avant de fermer la première. Le secours local ne sert que si le serveur est <b>injoignable</b> (pas de réponse), pas s'il rejette le mot de passe. Un serveur RADIUS en panne ne doit pas empêcher d'administrer le réseau.</p>
+</div>
+
+<h2>Questions de l'exercice 2</h2>
+<p>Réponds d'abord seule, puis ouvre la correction. Les corrections sont rédigées à partir du support du TP.</p>
+
+<h3>Q2.1 Supplicant, authentificateur et serveur pour (a) PC1 et (b) le portable Wi-Fi ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<table>
+<thead><tr><th></th><th>Supplicant</th><th>Authentificateur</th><th>Serveur</th></tr></thead>
+<tbody>
+<tr><td>(a) PC1</td><td>PC1</td><td>SW1 (port Fa0/1)</td><td>SRV-AAA (RADIUS)</td></tr>
+<tr><td>(b) Portable</td><td>Le portable</td><td>Le WLC (LAP1 ne fait que relayer par CAPWAP)</td><td>SRV-AAA (RADIUS)</td></tr>
+</tbody>
+</table>
+</details>
+
+<h3>Q2.2 Que se passe-t-il pour PC2, qui n'a pas de compte ? Dans quel état est son port ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>PC2 ne s'authentifie pas : son port Fa0/2 reste <b>non autorisé</b> (lien orange). Seules les trames EAPOL passent.</p>
+<p>PC2 n'obtient pas d'adresse DHCP et son ping échoue : il est isolé du réseau.</p>
+</details>
+
+<h3>Q2.3 Trois différences entre RADIUS et TACACS+. Lequel pour administrer les commutateurs ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Transport : RADIUS en UDP (1812, 1813), TACACS+ en TCP 49.</li>
+<li>Chiffrement : RADIUS ne chiffre que le mot de passe, TACACS+ tout le paquet.</li>
+<li>RADIUS combine authentification et autorisation, TACACS+ les sépare (droits commande par commande).</li>
+</ul>
+<p>Pour l'administration des commutateurs : <b>TACACS+</b>, pour ses droits fins par commande et son chiffrement complet.</p>
+</details>
+
+<h3>Q2.4 Pourquoi EAP-MD5 est-il à proscrire en production ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Pas de tunnel chiffré : le challenge et la réponse passent en clair, un attaquant qui les capture peut tenter de retrouver le mot de passe hors ligne.</li>
+<li>Pas d'authentification du serveur : le client ne sait pas s'il parle au vrai RADIUS.</li>
+<li>MD5 est un algorithme ancien et faible.</li>
+</ul>
+<p>En production : PEAP, ou mieux EAP-TLS (certificats des deux côtés).</p>
+</details>
+
+<h3>Q2.5 Que gagne-t-on avec WPA2-Enterprise par rapport à WPA2-Personal pour un hôpital ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Un compte par personne au lieu d'une clé commune qui circule.</li>
+<li>Une révocation ciblée : on coupe un seul compte (départ, vol de téléphone) sans changer la clé de tout le monde.</li>
+<li>La traçabilité : on sait qui s'est connecté et quand (accounting).</li>
+<li>L'autorisation par profil : VLAN et ACL selon le compte.</li>
+</ul>
+</details>
+
+<h3>Q2.6 Quels attributs RADIUS affectent un utilisateur à un VLAN ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Dans la réponse Access-Accept :</p>
+<ul>
+<li><code>Tunnel-Type = VLAN</code></li>
+<li><code>Tunnel-Medium-Type = 802</code></li>
+<li><code>Tunnel-Private-Group-ID</code> = le numéro du VLAN</li>
+</ul>
+</details>
+
+<h3>Q2.7 Packet Tracer a laissé medecin1 rejoindre HOP-BIOMED. Défaut de configuration ? Comment l'éviter ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Non : c'est une limite de Packet Tracer, qui ne renvoie pas d'attributs RADIUS. Tout compte valide entre sur tous les WLAN : l'authentification marche, l'autorisation n'existe pas.</p>
+<p>Sur un vrai réseau : le serveur RADIUS renvoie le VLAN (ou l'ACL) selon le profil, et le WLC applique la substitution AAA (AAA override), comme dans la matrice cible.</p>
+</details>
+
+<h3>Q2.8 Une pompe à perfusion Wi-Fi ou un moniteur ne gère pas 802.1X. Quelle solution ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p><b>MAB</b> (MAC Authentication Bypass) : l'adresse MAC de l'équipement sert d'identifiant auprès du serveur RADIUS.</p>
+<p>Comme une MAC se copie, on place ces équipements dans un <b>VLAN dédié</b> avec des ACL qui ne permettent que les flux nécessaires.</p>
+</details>
+
+<h3>Q2.9 Pourquoi garder un compte local de secours ? Quand est-il utilisé ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Pour pouvoir administrer le commutateur même si le serveur RADIUS est en panne : c'est un enjeu de disponibilité.</p>
+<p>Il n'est utilisé que si le serveur est <b>injoignable</b> (aucune réponse). Si RADIUS répond et rejette le mot de passe, le compte local n'est pas essayé.</p>
+</details>
+
+<h2>À retenir</h2>
+<ul>
+<li>AAA déplace la décision d'accès vers une identité centralisée : un seul serveur décide, plusieurs équipements (commutateurs, WLC, VPN) appliquent.</li>
+<li>802.1X ferme chaque prise tant que l'équipement n'a pas prouvé son identité. WPA2-Enterprise fait de même pour le Wi-Fi.</li>
+<li>Le WLC et le commutateur sont des clients RADIUS : le serveur ne parle qu'à eux, jamais directement aux terminaux.</li>
+<li>La valeur vient de l'autorisation : ce qu'on a le droit de faire après s'être authentifié.</li>
+<li>Prévoir un mode dégradé : secours local, serveurs RADIUS redondants, politique pour les équipements sans client 802.1X.</li>
+<li>Limites de Packet Tracer : EAP-MD5 seulement, pas de substitution VLAN. Sur un vrai réseau : PEAP ou EAP-TLS et AAA override.</li>
+</ul>
+
+</main>
+<script src="../../../commun/vendor/katex/katex.min.js"></script>
+<script src="../../../commun/vendor/katex/auto-render.min.js"></script>
+<script src="../../../commun/js/lib.js"></script>
+<script src="../../../commun/js/nav.js"></script>
+</body>
+</html>

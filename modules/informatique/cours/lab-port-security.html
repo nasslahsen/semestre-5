@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="fr" data-module="informatique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>Port security : limiter les adresses MAC d'un port · Informatique médicale</title>
+<link rel="stylesheet" href="../../../commun/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../commun/css/cours.css">
+<link rel="stylesheet" href="../../../commun/css/barre.css">
+<script src="../../../registre.js"></script>
+<script src="../../../commun/js/plateforme.js"></script>
+<script src="../module.js"></script>
+</head>
+<body>
+<main>
+<p class="etiquette" data-etiquette></p>
+<h1>Port security : limiter les adresses MAC d'un port</h1>
+<p class="chapeau">Port security limite le nombre et la liste des adresses MAC autorisées sur un port d'accès, et choisit la réaction en cas d'intrus : principe, configuration sur Packet Tracer, comparaison des trois modes de violation.</p>
+
+<h2>Le TP en un coup d'œil</h2>
+<p>La <b>couche 2</b> (le réseau local, les commutateurs) est le maillon faible. Les quatre exercices construisent une <b>défense en profondeur</b> sur ce réseau local, sur Cisco Packet Tracer :</p>
+<table>
+<thead><tr><th>Exercice</th><th>Ce qu'on contrôle</th><th>Mécanisme</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Qui se branche sur une prise</td><td>Port security</td></tr>
+<tr><td>2</td><td>Qui a le droit d'entrer, filaire et Wi-Fi</td><td>AAA, RADIUS, 802.1X, WLC</td></tr>
+<tr><td>3</td><td>Qui distribue les adresses IP</td><td>DHCP snooping</td></tr>
+<tr><td>4</td><td>Qui répond aux questions ARP</td><td>Dynamic ARP Inspection (DAI)</td></tr>
+</tbody>
+</table>
+<p>Ces mesures répondent aux exigences de protection des systèmes d'information sensibles (loi 05-20, DNSSI) et des données de santé (loi 09-08), vues au chapitre « Le cadre réglementaire ».</p>
+
+<h2>Le problème : un commutateur fait confiance à tout le monde</h2>
+<ul>
+<li>Un commutateur <b>apprend tout seul</b> les adresses MAC des équipements branchés et les inscrit dans sa <b>table CAM</b> (adresse MAC → port).</li>
+<li>Il ne vérifie <b>ni l'identité ni le droit</b> de l'équipement : tout appareil branché obtient l'accès.</li>
+<li>À l'hôpital : un portable, un mini-commutateur ou un point d'accès sauvage branché sur une prise de couloir passe sans aucun contrôle.</li>
+</ul>
+
+<h2>Le principe de port security</h2>
+<p>Sur un port d'accès, <b>port security</b> limite le <b>nombre</b> d'adresses MAC sources autorisées et, au choix, la <b>liste exacte</b> de ces adresses. Dès qu'une trame arrive avec une adresse non autorisée, ou que le maximum est dépassé, le commutateur déclenche l'<b>action de violation</b> configurée.</p>
+<p>La fonction ne s'active que sur un port en <b>mode access</b>, jamais sur un port dynamique ou un trunk négocié.</p>
+
+<h3>Trois façons d'obtenir une adresse sécurisée</h3>
+<table>
+<thead><tr><th>Type</th><th>Origine</th><th>Persistance</th><th>Commande</th></tr></thead>
+<tbody>
+<tr><td>Statique</td><td>Saisie à la main par l'administrateur</td><td>Inscrite dans la configuration</td><td><code>switchport port-security mac-address ADRESSE</code></td></tr>
+<tr><td>Dynamique</td><td>Apprise automatiquement jusqu'au maximum</td><td>Perdue au redémarrage (table CAM seulement)</td><td><code>switchport port-security</code> (par défaut)</td></tr>
+<tr><td>Sticky (collante)</td><td>Apprise automatiquement, puis ajoutée à la configuration</td><td>Conservée si la configuration est sauvegardée</td><td><code>switchport port-security mac-address sticky</code></td></tr>
+</tbody>
+</table>
+
+<h3>Les trois modes de violation</h3>
+<table>
+<thead><tr><th>Mode</th><th>Trames de l'intrus</th><th>Journal (syslog, SNMP)</th><th>Compteur</th><th>État du port</th><th>Appareils légitimes</th></tr></thead>
+<tbody>
+<tr><td>protect</td><td>Abandonnées</td><td>Non</td><td>Non</td><td>Actif</td><td>Aucun effet</td></tr>
+<tr><td>restrict</td><td>Abandonnées</td><td>Oui</td><td>Oui</td><td>Actif</td><td>Aucun effet</td></tr>
+<tr><td>shutdown (défaut)</td><td>Port coupé</td><td>Oui</td><td>Oui</td><td>err-disabled</td><td>Tous perdent la connexion</td></tr>
+</tbody>
+</table>
+<p>Un quatrième mode, « shutdown vlan », ne coupe que le VLAN fautif sur certaines plates-formes. Il n'existe ni sur le 2960 ni dans Packet Tracer.</p>
+<p>Deux situations déclenchent une violation :</p>
+<ul>
+<li>le nombre d'adresses sécurisées <b>dépasse le maximum</b> configuré ;</li>
+<li>une adresse sécurisée sur un port est <b>vue sur un autre port</b> du même VLAN.</li>
+</ul>
+
+<h3>Ce que port security arrête, et ce qu'il n'arrête pas</h3>
+<table>
+<thead><tr><th>Menace</th><th>Principe</th><th>Couverte ?</th><th>Limite</th></tr></thead>
+<tbody>
+<tr><td>Équipement non autorisé</td><td>PC personnel, mini-commutateur ou point d'accès sauvage sur une prise murale</td><td>Oui : maximum et adresses autorisées</td><td>Liste à tenir à jour (sticky aide)</td></tr>
+<tr><td>Saturation de la table CAM (MAC flooding)</td><td>Des milliers de fausses MAC (outil macof) : le commutateur diffuse tout comme un hub, on peut écouter</td><td>Oui : le maximum par port bloque l'attaque</td><td>Aucune au niveau du port</td></tr>
+<tr><td>Épuisement DHCP (starvation)</td><td>Chaque requête avec une fausse MAC prend une adresse du pool</td><td>En partie : le maximum borne le nombre de MAC</td><td>La vraie parade : DHCP snooping (exercice 3)</td></tr>
+<tr><td>Usurpation de MAC (MAC spoofing)</td><td>L'attaquant copie l'adresse d'un appareil autorisé</td><td>Non, si l'appareil légitime est débranché</td><td>802.1X (exercice 2), DAI (exercice 4)</td></tr>
+</tbody>
+</table>
+
+<h3>Quel réglage pour quelle prise</h3>
+<table>
+<thead><tr><th>Prise</th><th>Réglage</th></tr></thead>
+<tbody>
+<tr><td>Poste de soins fixe</td><td>maximum 1</td></tr>
+<tr><td>Poste avec téléphone IP</td><td>maximum 2</td></tr>
+<tr><td>Couloir, salle d'attente</td><td>mode shutdown</td></tr>
+<tr><td>Poste critique (bloc, réanimation)</td><td>mode restrict : un branchement parasite ne coupe pas le poste légitime</td></tr>
+</tbody>
+</table>
+
+<h2>Ce que tu vas faire</h2>
+<ul>
+<li>Limiter à <b>deux</b> le nombre d'équipements sur Fa0/1 et mémoriser leurs adresses (sticky).</li>
+<li>Comparer les trois modes de violation et leurs effets visibles.</li>
+<li>Diagnostiquer et rétablir un port <b>err-disabled</b>.</li>
+<li>Choisir le mode et le maximum adaptés à un type de prise hospitalière.</li>
+</ul>
+
+<div class="etape-lab">
+<h2>Préparation : construire la topologie</h2>
+<p>Dans Packet Tracer, place les équipements et relie-les comme sur la figure. Les PC obtiennent leur adresse par DHCP auprès de R1.</p>
+<figure class="photo"><img src="../images/lab1-topo-port-security.jpg" alt="Topologie de l'exercice 1 : R1 relié à SW1 par Fa0/24, un hub sur Fa0/1 avec PC1, PC2 et l'intrus PC3, PC4 sur Fa0/2, PC5 sur Fa0/3, l'intrus PC6"><figcaption>Figure 1 du support de cours « TP de sécurité réseau » : topologie de l'exercice 1. Pointillés rouges : intrus à brancher pendant les tests.</figcaption></figure>
+<table>
+<thead><tr><th>Équipement</th><th>Modèle Packet Tracer</th><th>Rôle</th><th>Liaison</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Routeur 2911</td><td>Passerelle et serveur DHCP</td><td>G0/0 vers SW1 Fa0/24</td></tr>
+<tr><td>SW1</td><td>Commutateur 2960-24TT</td><td>Port security</td><td>Fa0/1 vers Hub0, Fa0/2 vers PC4, Fa0/3 vers PC5</td></tr>
+<tr><td>Hub0</td><td>Hub-PT</td><td>Deux PC sur un même port</td><td>PC1, PC2 (et PC3 plus tard)</td></tr>
+<tr><td>PC1 à PC6</td><td>PC-PT</td><td>Autorisés (1, 2, 4, 5), intrus (3, 6)</td><td>Câble droit, DHCP activé</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois avoir : tous les câbles posés, sauf PC3 et PC6 que tu gardes de côté.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Préparation : configurer R1 en serveur DHCP</h2>
+<p>Clique sur R1, onglet CLI, et tape (ou colle) :</p>
+<pre class="code" data-titre="R1 : passerelle et serveur DHCP"><code>enable
+configure terminal
+hostname R1
+interface gigabitEthernet 0/0
+ ip address 10.10.10.1 255.255.255.0
+ no shutdown
+ exit
+ip dhcp excluded-address 10.10.10.1 10.10.10.10
+ip dhcp pool HOP-LAN
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1
+ end
+copy running-config startup-config</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>enable</code>, <code>configure terminal</code></td><td>Mode privilégié, puis configuration globale</td></tr>
+<tr><td><code>ip address 10.10.10.1 255.255.255.0</code></td><td>Adresse de la passerelle sur l'interface vers le commutateur</td></tr>
+<tr><td><code>no shutdown</code></td><td>Active l'interface (un routeur les garde éteintes par défaut)</td></tr>
+<tr><td><code>ip dhcp excluded-address 10.10.10.1 10.10.10.10</code></td><td>Réserve .1 à .10 aux équipements fixes</td></tr>
+<tr><td><code>ip dhcp pool HOP-LAN</code></td><td>Crée le pool DHCP et entre dans son mode</td></tr>
+<tr><td><code>network</code>, <code>default-router</code></td><td>Réseau distribué et passerelle donnée aux clients</td></tr>
+<tr><td><code>copy running-config startup-config</code></td><td>Sauvegarde la configuration</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h2>Préparation : nommer SW1 et lancer DHCP sur les PC</h2>
+<pre class="code" data-titre="SW1"><code>enable
+configure terminal
+hostname SW1
+end</code></pre>
+<p>Sur chaque PC : Desktop, IP Configuration, coche <b>DHCP</b>. Pour lire l'adresse MAC d'un PC : Desktop, Command Prompt, <code>ipconfig /all</code> (ligne Physical Address).</p>
+<p class="attendu">Tu dois voir : chaque PC reçoit une adresse 10.10.10.11 ou plus, passerelle 10.10.10.1.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 1 : observer le réseau sans protection</h2>
+<p>Objectif : constater que n'importe quel équipement obtient l'accès et que la table CAM se remplit seule.</p>
+<ol>
+<li>Sur PC1, PC2, PC4 et PC5 : <code>ping 10.10.10.1</code>.</li>
+<li>Branche PC3 sur le hub, active DHCP : il obtient lui aussi une adresse et communique.</li>
+<li>Sur SW1, lis la table CAM :</li>
+</ol>
+<pre class="code" data-titre="SW1 : table CAM"><code>show mac address-table
+show mac address-table count</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle montre</th></tr></thead>
+<tbody>
+<tr><td><code>show mac address-table</code></td><td>Adresse MAC, VLAN, type (DYNAMIC) et port. Repère les adresses du port Fa0/1.</td></tr>
+<tr><td><code>show mac address-table count</code></td><td>Le nombre d'adresses apprises : utile pour repérer une saturation.</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir : plusieurs adresses DYNAMIC sur Fa0/1. Aucun contrôle n'a lieu : c'est l'état par défaut d'un commutateur.</p>
+<p class="attention">Débranche PC3 avant de continuer.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 2 : activer port security sur Fa0/1</h2>
+<p>Objectif : autoriser exactement deux équipements sur le port partagé (maximum 2, sticky, shutdown).</p>
+<pre class="code" data-titre="SW1 : Fa0/1, maximum 2, sticky, shutdown"><code>configure terminal
+interface fastEthernet 0/1
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ end</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>switchport mode access</code></td><td>Impose le mode access : port security est refusée sur un port dynamique</td></tr>
+<tr><td><code>switchport port-security</code></td><td>Active la fonction (par défaut : maximum 1, violation shutdown)</td></tr>
+<tr><td><code>... maximum 2</code></td><td>Autorise deux adresses MAC (1 à 132 selon la plate-forme)</td></tr>
+<tr><td><code>... mac-address sticky</code></td><td>Apprend les adresses et les inscrit dans la configuration</td></tr>
+<tr><td><code>... violation shutdown</code></td><td>Coupe le port en cas d'intrusion (le défaut, écrit pour être explicite)</td></tr>
+</tbody>
+</table>
+<p>Ensuite, fais un <code>ping 10.10.10.1</code> depuis PC1 et PC2 : c'est le <b>trafic</b> qui déclenche l'apprentissage sticky. Si le port était déjà actif, les adresses déjà connues sont converties.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 3 : vérifier la configuration</h2>
+<pre class="code" data-titre="SW1 : vérifications"><code>show port-security
+show port-security interface fastEthernet 0/1
+show port-security address
+show running-config interface fastEthernet 0/1</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle montre</th></tr></thead>
+<tbody>
+<tr><td><code>show port-security</code></td><td>Récapitulatif : maximum, adresses courantes, violations et action de chaque port sécurisé</td></tr>
+<tr><td><code>show port-security interface fastEthernet 0/1</code></td><td>Détail : état (Secure-up), mode, maximum, adresses sticky, dernière adresse source, compteur de violations</td></tr>
+<tr><td><code>show port-security address</code></td><td>Les adresses sécurisées (type SecureSticky) et leur port</td></tr>
+<tr><td><code>show running-config interface fastEthernet 0/1</code></td><td>Les deux lignes <code>mac-address sticky 0001.xxxx.xxxx</code> ajoutées automatiquement</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir (adresses indicatives) :</p>
+<pre class="code" data-titre="Résultat attendu"><code>Port Security              : Enabled
+Port Status                : Secure-up
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
+Maximum MAC Addresses      : 2
+Total MAC Addresses        : 2
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 2
+Last Source Address:Vlan   : 0001.C9A2.1B3C:1
+Security Violation Count   : 0</code></pre>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 4 : provoquer une violation en mode shutdown</h2>
+<p>Objectif : observer l'effet d'un troisième équipement. Relie PC3 (l'intrus) au hub, puis lance <code>ping 10.10.10.1</code> ou <code>ipconfig /renew</code> depuis PC3.</p>
+<pre class="code" data-titre="SW1 : diagnostic"><code>show interfaces fastEthernet 0/1 status
+show port-security interface fastEthernet 0/1
+show interfaces status err-disabled</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce que tu dois lire</th></tr></thead>
+<tbody>
+<tr><td><code>show interfaces fastEthernet 0/1 status</code></td><td>err-disabled : le port est coupé</td></tr>
+<tr><td><code>show port-security interface fastEthernet 0/1</code></td><td>Port Status : Secure-shutdown, compteur à 1, dernière adresse = celle de PC3</td></tr>
+<tr><td><code>show interfaces status err-disabled</code></td><td>Tous les ports coupés par une fonction de sécurité, avec la cause (psecure-violation)</td></tr>
+</tbody>
+</table>
+<p class="attendu">Tu dois voir dans le journal (adresse indicative) :</p>
+<pre class="code" data-titre="Messages du journal"><code>%PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 0060.2F12.3456 on port FastEthernet0/1.
+%PM-4-ERR_DISABLE: psecure-violation error detected on Fa0/1, putting Fa0/1 in err-disable state</code></pre>
+<p class="attention">Effet collatéral : PC1 et PC2, légitimes, ont aussi perdu leur connexion. Le mode shutdown peut donc servir de <b>déni de service</b> : il suffit qu'un intrus se branche pour couper les postes autorisés du port.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 5 : rétablir le port</h2>
+<p>Retire d'abord PC3, sinon la violation se reproduit tout de suite. Puis remets le port en service, à la main :</p>
+<pre class="code" data-titre="SW1 : remise en service manuelle"><code>configure terminal
+interface fastEthernet 0/1
+ shutdown
+ no shutdown
+ exit</code></pre>
+<p>Puis, pour que le commutateur le fasse seul la prochaine fois :</p>
+<pre class="code" data-titre="SW1 : remise en service automatique"><code>errdisable recovery cause psecure-violation
+errdisable recovery interval 30
+end
+show errdisable recovery</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>shutdown</code> puis <code>no shutdown</code></td><td>Coupe puis réactive le port : il sort de l'état err-disabled</td></tr>
+<tr><td><code>errdisable recovery cause psecure-violation</code></td><td>Remise en service automatique pour cette cause</td></tr>
+<tr><td><code>errdisable recovery interval 30</code></td><td>Délai avant réactivation, en secondes (300 par défaut)</td></tr>
+<tr><td><code>show errdisable recovery</code></td><td>Les causes surveillées et le délai</td></tr>
+</tbody>
+</table>
+<p class="attention">Les commandes <code>errdisable recovery</code> sont données pour le matériel réel : selon la version de Packet Tracer, elles peuvent être refusées. La méthode manuelle marche toujours.</p>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 6 : comparer restrict et protect</h2>
+<p>Objectif : voir les deux modes qui ne coupent pas le port. Fa0/2 (PC4) en restrict avec sticky, Fa0/3 (PC5) en protect avec l'adresse statique de PC5.</p>
+<pre class="code" data-titre="SW1 : Fa0/2 en restrict, Fa0/3 en protect"><code>configure terminal
+interface fastEthernet 0/2
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+ exit
+interface fastEthernet 0/3
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address 0001.C7A2.3B10
+ switchport port-security violation protect
+ end</code></pre>
+<p class="attention">Remplace <code>0001.C7A2.3B10</code> par la vraie adresse MAC de PC5, relevée avec <code>ipconfig /all</code>.</p>
+<p>Le test :</p>
+<ol>
+<li>Débranche PC4 et branche PC6 à sa place sur Fa0/2.</li>
+<li>Donne à PC6 une adresse statique : 10.10.10.60/24, passerelle 10.10.10.1 (pour qu'il envoie du trafic).</li>
+<li>Lance <code>ping 10.10.10.1</code> depuis PC6, puis lis le compteur : <code>show port-security interface fastEthernet 0/2</code>.</li>
+<li>Rebranche PC4. Refais le même test sur Fa0/3 en remplaçant PC5 par PC6.</li>
+</ol>
+<p class="attendu">Tu dois obtenir :</p>
+<table>
+<thead><tr><th>Mode</th><th>Ping de l'intrus</th><th>État du port</th><th>Message dans le journal</th><th>Compteur</th></tr></thead>
+<tbody>
+<tr><td>restrict (Fa0/2)</td><td>Échoue</td><td>Secure-up</td><td>Oui</td><td>Augmente</td></tr>
+<tr><td>protect (Fa0/3)</td><td>Échoue</td><td>Secure-up</td><td>Non</td><td>Reste à 0</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="etape-lab">
+<h2>Étape 7 : vieillissement et effacement (pour aller plus loin)</h2>
+<p>Objectif : gérer le cycle de vie des adresses sécurisées.</p>
+<pre class="code" data-titre="SW1 : vieillissement, effacement, sauvegarde"><code>configure terminal
+interface fastEthernet 0/1
+ switchport port-security aging time 5
+ switchport port-security aging type inactivity
+ end
+clear port-security sticky interface fastEthernet 0/1
+clear port-security dynamic interface fastEthernet 0/1
+copy running-config startup-config</code></pre>
+<table>
+<thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>aging time 5</code></td><td>Durée de vie des adresses apprises, en minutes (0 : pas de vieillissement)</td></tr>
+<tr><td><code>aging type inactivity</code></td><td>L'adresse expire après 5 minutes sans trafic (absolute : à échéance fixe)</td></tr>
+<tr><td><code>clear port-security sticky ...</code></td><td>Efface les adresses sticky du port pour en apprendre de nouvelles</td></tr>
+<tr><td><code>clear port-security dynamic ...</code></td><td>Efface les adresses dynamiques du port</td></tr>
+<tr><td><code>copy running-config startup-config</code></td><td>Sauvegarde les adresses sticky : sinon elles sont perdues au redémarrage</td></tr>
+</tbody>
+</table>
+<p>Prolongement sur machine virtuelle (la VM Kali du TP2) : <code>macof -i eth0 -n 2000</code> envoie 2000 fausses adresses MAC. Sans port security, <code>show mac address-table count</code> explose. Avec maximum 2 et mode shutdown, le port se coupe en moins d'une seconde. Packet Tracer ne peut pas reproduire cette attaque.</p>
+</div>
+
+<h2>Questions de l'exercice 1</h2>
+<p>Réponds d'abord seule, puis ouvre la correction. Les corrections sont rédigées à partir du support du TP.</p>
+
+<h3>Q1.1 Combien d'adresses MAC le commutateur voit-il sur Fa0/1 avant port security ? Qu'en déduis-tu ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Deux adresses (PC1 et PC2, derrière le hub), puis trois quand PC3 est branché, toutes de type DYNAMIC.</p>
+<p>Le commutateur apprend toutes les adresses qui se présentent, sans limite ni contrôle : n'importe quel équipement branché sur la prise obtient l'accès.</p>
+</details>
+
+<h3>Q1.2 Pourquoi écrire switchport mode access avant d'activer port security ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Port security ne s'active que sur un port en mode access. Sur un port dynamique (mode négocié, par défaut sur le 2960), la commande est refusée.</p>
+<p>Un port d'accès sert un poste, c'est là qu'on veut limiter les adresses.</p>
+</details>
+
+<h3>Q1.3 Quelle différence entre une adresse dynamique, statique et sticky ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li><b>Statique</b> : saisie à la main, inscrite dans la configuration.</li>
+<li><b>Dynamique</b> : apprise automatiquement, gardée seulement dans la table CAM, perdue au redémarrage.</li>
+<li><b>Sticky</b> : apprise automatiquement puis ajoutée à la configuration, conservée si on sauvegarde.</li>
+</ul>
+</details>
+
+<h3>Q1.4 Quel est l'état de Fa0/1 après la violation en mode shutdown ? Comment le voir ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Le port est <b>err-disabled</b> (Port Status : Secure-shutdown).</p>
+<p>On le voit avec :</p>
+<ul>
+<li><code>show interfaces fastEthernet 0/1 status</code> (err-disabled) ;</li>
+<li><code>show port-security interface fastEthernet 0/1</code> (compteur à 1, dernière adresse = PC3) ;</li>
+<li><code>show interfaces status err-disabled</code> (cause : psecure-violation) ;</li>
+<li>le message <code>%PORT_SECURITY-2-PSECURE_VIOLATION</code> dans le journal.</li>
+</ul>
+</details>
+
+<h3>Q1.5 Pourquoi PC1 et PC2 perdent-ils leur connexion alors qu'ils sont légitimes ? Quel risque ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Le mode shutdown coupe le <b>port entier</b>, pas seulement les trames de l'intrus. PC1 et PC2 sont derrière ce même port (le hub) : ils sont coupés avec lui.</p>
+<p>Risque : un <b>déni de service</b>. Un intrus n'a qu'à se brancher pour priver de réseau les postes autorisés, par exemple un poste de soins.</p>
+</details>
+
+<h3>Q1.6 Dans quel mode la violation reste-t-elle invisible ? Pourquoi est-ce dangereux ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>En mode <b>protect</b> : les trames sont abandonnées, mais ni journal, ni compteur.</p>
+<p>L'administrateur ne sait jamais qu'on a tenté de se brancher : une tentative répétée ou une préparation d'attaque passe inaperçue.</p>
+</details>
+
+<h3>Q1.7 Quel mode pour (a) une prise de salle d'attente, (b) le poste d'un bloc opératoire ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>(a) Salle d'attente : <b>shutdown</b>. La prise est exposée au public et rien de légitime n'en dépend : on coupe et on alerte. On ajoute <code>errdisable recovery</code> pour limiter la durée de coupure.</p>
+<p>(b) Bloc opératoire : <b>restrict</b>. L'intrus est bloqué et journalisé, mais le poste légitime reste connecté : la disponibilité du soin passe avant tout.</p>
+</details>
+
+<h3>Q1.8 Un attaquant copie l'adresse MAC de PC1 (absent). Port security le bloque-t-il ? Que proposer ?</h3>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Non. Port security ne regarde que l'adresse MAC : une adresse autorisée copiée passe, surtout si le vrai PC1 est débranché.</p>
+<p>Protections complémentaires :</p>
+<ul>
+<li><b>802.1X</b> (exercice 2) : il faut un identifiant ou un certificat, pas seulement une MAC ;</li>
+<li><b>DAI</b> (exercice 4) et le DHCP snooping : vérifient la cohérence IP/MAC.</li>
+</ul>
+</details>
+
+<h2>À retenir</h2>
+<ul>
+<li>Port security fait de la prise murale un point de contrôle : <b>combien</b> d'équipements, <b>lesquels</b>, et <b>quelle réaction</b>.</li>
+<li>Toujours : <code>switchport mode access</code>, un maximum adapté à l'usage, sticky pour alléger l'administration.</li>
+<li>Le choix du mode est un arbitrage entre détection et disponibilité : protect est discret mais aveugle, restrict détecte sans couper, shutdown coupe et alerte mais ouvre la porte au déni de service.</li>
+<li>Restrict pour les postes critiques, shutdown pour les prises exposées, avec <code>errdisable recovery</code>.</li>
+<li>Port security ne remplace pas l'authentification : l'usurpation de MAC le contourne.</li>
+</ul>
+
+</main>
+<script src="../../../commun/vendor/katex/katex.min.js"></script>
+<script src="../../../commun/vendor/katex/auto-render.min.js"></script>
+<script src="../../../commun/js/lib.js"></script>
+<script src="../../../commun/js/nav.js"></script>
+</body>
+</html>

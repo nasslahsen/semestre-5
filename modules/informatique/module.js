@@ -48,7 +48,8 @@ PLATEFORME.parcours("informatique", {
       { sousModule: "securite", titre: "« Sécurité des réseaux informatiques hospitaliers : introduction à la cybersécurité », séance 1", couvre: "cours à part entière, 4 chapitres" },
       { sousModule: "securite", titre: "« Sécurité des réseaux informatiques hospitaliers : attaques réseaux », séance 2", couvre: "4 chapitres" },
       { sousModule: "securite", titre: "« Sécurité des réseaux informatiques hospitaliers : conception d'une architecture réseau sécurisée », séance 3 (M. Sfaira)", couvre: "3 chapitres" },
-      { sousModule: "sis", titre: "TD « Centre d'oncologie du CHU Atlas » : dossier étudiant et fiche de synthèse, exemple rempli à l'usage de l'enseignant", couvre: "TD 1, corrigé compris" }
+      { sousModule: "sis", titre: "TD « Centre d'oncologie du CHU Atlas » : dossier étudiant et fiche de synthèse, exemple rempli à l'usage de l'enseignant", couvre: "TD 1, corrigé compris" },
+      { sousModule: "securite", titre: "« TP de sécurité réseau : durcissement de la couche 2 et contrôle d'accès » (support étudiant, Cisco Packet Tracer)", couvre: "Lab 1" }
     ],
     manque: [
       "Systèmes d'informations de santé : le point 8 du plan, « Système d'information de santé », et la partie 2, « Architectures techniques et interopérabilité des SIH / SIS »."
@@ -73,7 +74,9 @@ PLATEFORME.parcours("informatique", {
     { id: 15, numero: 8, titre: "Couches 4 à 7, Wi-Fi et télémaintenance", sous: "Ports vulnérables, empoisonnement DNS, 0-day, rogue AP, evil twin, WPA", ligne: "Ports, DNS, 0-day, Wi-Fi, télémaintenance", sousModule: "securite" },
     { id: 16, numero: 9, titre: "Cloisonner le réseau", sous: "Sécurité dès la conception, VLAN, DMZ, règles de cloisonnement", ligne: "Conception, VLAN, DMZ, règles", sousModule: "securite" },
     { id: 17, numero: 10, titre: "Défense en profondeur et architectures", sous: "Couches de défense, VPN et IPsec, SD-WAN, tri-tiers, zero trust, Purdue", ligne: "VPN, IPsec, SD-WAN, zero trust, Purdue", sousModule: "securite" },
-    { id: 18, numero: 11, titre: "Gestion centralisée et disponibilité", sous: "Plan de gestion, politiques d'administration, outils, suppression des SPOF", ligne: "Administration, outils, haute disponibilité", sousModule: "securite" }
+    { id: 18, numero: 11, titre: "Gestion centralisée et disponibilité", sous: "Plan de gestion, politiques d'administration, outils, suppression des SPOF", ligne: "Administration, outils, haute disponibilité", sousModule: "securite" },
+    // Labs : un espace à part (lab: true), des étapes à cocher et les commandes à copier
+    { id: 20, lab: true, numero: "Lab 1", titre: "Sécuriser la couche 2 sur Packet Tracer", sous: "Port security, AAA et 802.1X avec WLC, DHCP snooping, usurpation ARP et DAI", ligne: "Port security, 802.1X, DHCP snooping, DAI", sousModule: "securite" }
   ],
   niveaux: [
     { id: "informatique-medicale", chapitre: 1, titre: "Informatique médicale, matériel et logiciel", cours: true, pret: true },
@@ -293,7 +296,12 @@ PLATEFORME.parcours("informatique", {
     { id: "gestion-centralisee", chapitre: 18, titre: "Centralisation de la gestion réseau", notions: ["gestion-centralisee"] },
     { id: "politiques-admin", chapitre: 18, titre: "Politiques et outils d'administration", notions: ["politiques-admin"] },
     { id: "vigilance-gestion", chapitre: 18, titre: "Points de vigilance", notions: ["vigilance-gestion"] },
-    { id: "disponibilite", chapitre: 18, titre: "Disponibilité et SPOF", notions: ["disponibilite", "spof-redondance"] }
+    { id: "disponibilite", chapitre: 18, titre: "Disponibilité et SPOF", notions: ["disponibilite", "spof-redondance"] },
+    { id: "lab1-port-security", chapitre: 20, titre: "Exercice 1 : port security", notions: ["lab-port-security"] },
+    { id: "lab1-aaa", chapitre: 20, titre: "Exercice 2 : AAA, 802.1X et WLC", notions: ["lab-aaa-8021x"] },
+    { id: "lab1-dhcp", chapitre: 20, titre: "Exercice 3 : DHCP snooping", notions: ["lab-dhcp-snooping"] },
+    { id: "lab1-dai", chapitre: 20, titre: "Exercice 4 : usurpation ARP et DAI", notions: ["lab-dai"] },
+    { id: "lab1-synthese", chapitre: 20, titre: "Synthèse et livrables", notions: ["lab-synthese"] }
   ],
   cours: [
     { chapitre: 1, id: "informatique-medicale", titre: "Informatique médicale et dualité DM / logiciel" },
@@ -386,6 +394,11 @@ PLATEFORME.parcours("informatique", {
     { chapitre: 18, id: "politiques-admin", titre: "Politiques d'administration et outils" },
     { chapitre: 18, id: "vigilance-gestion", titre: "Points de vigilance de la gestion centralisée" },
     { chapitre: 18, id: "disponibilite", titre: "La disponibilité des réseaux" },
-    { chapitre: 18, id: "spof-redondance", titre: "Supprimer les points uniques de défaillance" }
+    { chapitre: 18, id: "spof-redondance", titre: "Supprimer les points uniques de défaillance" },
+    { chapitre: 20, id: "lab-port-security", titre: "Port security : limiter les adresses MAC d'un port" },
+    { chapitre: 20, id: "lab-aaa-8021x", titre: "AAA : RADIUS, 802.1X et Wi-Fi d'entreprise avec un WLC" },
+    { chapitre: 20, id: "lab-dhcp-snooping", titre: "DHCP snooping : ports de confiance et limite de débit" },
+    { chapitre: 20, id: "lab-dai", titre: "Usurpation ARP et Dynamic ARP Inspection" },
+    { chapitre: 20, id: "lab-synthese", titre: "Synthèse du TP et livrables" }
   ]
 });
