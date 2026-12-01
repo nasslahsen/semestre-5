@@ -24,6 +24,18 @@ const smDe = ch => { const c = MOD.chapitres.find(x => x.id === ch); return REG.
 // Corrections relues à la main : niveau → { numéro d'étape (à partir de 1) : [page, ancre, section] }
 const CORRECTIONS = {
   embarques: {
+    // TD 2, TD 3, projet pacemaker : étapes dont la question relève d'une autre section
+    "td2": { 1: ["td2", "question-1-les-broches", "Question 1 : les broches"] },
+    "td2-acquisition": { 2: ["td2-acquisition", "acquisition-mode-num-n-les-trois-modes", "acquisition(mode, num, N) : les trois modes"] },
+    "td2-timer": { 3: ["td2-timer", "question-4b-tous-les-capteurs-a-chaque-cycle", "Question 4b : tous les capteurs à chaque cycle"] },
+    "td3-pic": { 2: ["td3-pic", "question-9-le-role-de-chaque-bloc", "Question 9 : le rôle de chaque bloc"], 4: ["td3-pic", "question-9-le-role-de-chaque-bloc", "Question 9 : le rôle de chaque bloc"] },
+    "td3-temps": { 3: ["td3-temps", "e-la-routine-dure-4-ms", "e) La routine dure 4 ms"] },
+    "pacemaker-programme": { 1: ["pacemaker-esp32", "question-12-detecter-un-battement-dans-l-ecg", "Question 12 : détecter un battement dans l'ECG"], 4: ["pacemaker-algorithme", "questions-19-et-20-le-programme-et-la-frequence-cible", "Questions 19 et 20 : le programme, et la fréquence cible"], 5: ["pacemaker-esp32", "question-16-le-watchdog", "Question 16 : le watchdog"] },
+    // TD 4 bio-impédance : chaque étape vers son explication
+    "bioz": { 1: ["bioz", "ce-qu-il-faut-savoir-avant-le-courant-alternatif-et-l-impeda", "Ce qu'il faut savoir avant : le courant alternatif et l'impédance"], 2: ["bioz", "question-16-le-diagramme-de-nyquist", "Question 16 : le diagramme de Nyquist"], 3: ["bioz", "question-16-le-diagramme-de-nyquist", "Question 16 : le diagramme de Nyquist"], 4: ["bioz", "question-16-le-diagramme-de-nyquist", "Question 16 : le diagramme de Nyquist"], 5: ["bioz", "question-16-le-diagramme-de-nyquist", "Question 16 : le diagramme de Nyquist"] },
+    "bioz-sources": { 1: ["bioz-sources", "question-18-mesure-a-2-points-ou-a-4-points", "Question 18 : mesure à 2 points ou à 4 points"], 2: ["bioz-sources", "question-18-mesure-a-2-points-ou-a-4-points", "Question 18 : mesure à 2 points ou à 4 points"], 3: ["bioz-sources", "question-20-la-condition-pour-une-vraie-source-de-courant", "Question 20 : la condition pour une vraie source de courant"], 4: ["bioz-sources", "question-20-la-condition-pour-une-vraie-source-de-courant", "Question 20 : la condition pour une vraie source de courant"], 5: ["bioz-sources", "question-21-la-source-de-howland-symetrique", "Question 21 : la source de Howland symétrique"], 6: ["bioz-sources", "question-22-la-source-simplifiee-du-max30009", "Question 22 : la source simplifiée du MAX30009"] },
+    "bioz-max": { 1: ["bioz-max", "question-25-les-deux-condensateurs-de-47-nf", "Question 25 : les deux condensateurs de 47 nF"], 2: ["bioz-max", "question-25-les-deux-condensateurs-de-47-nf", "Question 25 : les deux condensateurs de 47 nF"], 3: ["bioz-max", "question-25-les-deux-condensateurs-de-47-nf", "Question 25 : les deux condensateurs de 47 nF"], 4: ["bioz-max", "question-24-bioz-drv-reset-et-bioz-dc-restore", "Question 24 : BIOZ_DRV_RESET et BIOZ_DC_RESTORE"] },
+    "bioz-detection": { 1: ["bioz-detection", "ce-qu-il-faut-savoir-avant", "Ce qu'il faut savoir avant"], 2: ["bioz-detection", "question-27-la-sortie-du-multiplieur-m1", "Question 27 : la sortie du multiplieur M1"], 3: ["bioz-detection", "question-27-la-sortie-du-multiplieur-m1", "Question 27 : la sortie du multiplieur M1"], 4: ["bioz-detection", "question-27-la-sortie-du-multiplieur-m1", "Question 27 : la sortie du multiplieur M1"], 5: ["bioz-detection", "ce-qu-il-faut-savoir-avant", "Ce qu'il faut savoir avant"] },
     // TD 1 : chaque étape vers sa question du corrigé
     "td1": { 1: ["td1", "question-1-la-surface-d-un-capteur", "Question 1 : la surface d'un capteur"], 2: ["td1", "question-2-force-et-pression-maximales", "Question 2 : force et pression maximales"], 3: ["td1", "question-2-force-et-pression-maximales", "Question 2 : force et pression maximales"], 4: ["td1", "question-3-un-patient-de-70-kg", "Question 3 : un patient de 70 kg"] },
     "td1-banc": { 4: ["td1-banc", "question-6-la-caracteristique-vo-p", "Question 6 : la caractéristique Vo(P)"] },
@@ -33,7 +45,11 @@ const CORRECTIONS = {
     // TD 1 : le SPOF vers le cours de sécurité, les décisions vers le tableau du mode dégradé ou la recommandation du corrigé
     "revision-td1": { 5: ["incident-spof", "", ""] },
     "td1-audit": { 3: ["td1-audit", "mode-degrade-les-six-etapes-de-l-enonce", "Mode dégradé : les six étapes de l'énoncé"], 4: ["td1-audit", "mode-degrade-les-six-etapes-de-l-enonce", "Mode dégradé : les six étapes de l'énoncé"] },
-    "boss-td1": { 3: ["td1-corrige", "consignes-4", "Consignes"] }
+    "boss-td1": { 3: ["td1-corrige", "consignes-4", "Consignes"] },
+    // sécurité des réseaux : la démarche vers les règles, les mesures du boss Wi-Fi vers la page Wi-Fi, les attaques vers leur liste
+    "ports-vulnerables": { 3: ["ports-vulnerables", "principales-attaques-et-risques", "Principales attaques et risques"] },
+    "boss-cloisonnement": { 1: ["regles-cloisonnement", "", ""] },
+    "boss-couches47": { 3: ["wifi-telemaintenance", "", ""] }
   },
   langues: {
     // exercices de situation et TD : vers la liste du cours ou l'exercice du corrigé

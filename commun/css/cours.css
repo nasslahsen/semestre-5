@@ -66,7 +66,7 @@ th { font-weight: 600; background: var(--fond-doux); }
 .cles-carte p { margin: 10px 0; }
 
 /* ---------- Figures interactives : un écran ----------
-   Comme l'écran de niveau : le dessin à gauche, le texte « Essaie / Observe » et les commandes à droite.
+   Comme l'écran de niveau : le dessin à gauche, les commandes à droite.
    Le bloc prend toute la largeur de la colonne et tient dans la hauteur visible sous la barre (72 px). */
 :root { --barre: 73px; --h-fig: calc(100vh - var(--barre) - 44px); }
 @supports (height: 100dvh) { :root { --h-fig: calc(100dvh - var(--barre) - 44px); } }
@@ -77,6 +77,12 @@ th { font-weight: 600; background: var(--fond-doux); }
   scroll-margin-top: calc(var(--barre) + 10px);
 }
 .fig.seule { grid-template-columns: minmax(0, 1fr); }
+/* une figure seule (rien à droite) ne grossit pas sans fin : largeur plafonnée, centrée */
+.fig.seule > .fig-dessins { width: min(100%, 860px); justify-self: center; }
+/* même chose sans attendre le script : rien à droite (pas de commande, pas de nombres, pas de message) → toute la largeur */
+.fig:not(:has(> .fig-cote > .reglages:not(:empty))):not(:has(> .fig-cote > .direct:not(:empty))):not(:has(> .fig-cote > .essai:not([style*="none"]))) { grid-template-columns: minmax(0, 1fr); }
+.fig.seule > .fig-cote,
+.fig:not(:has(> .fig-cote > .reglages:not(:empty))):not(:has(> .fig-cote > .direct:not(:empty))):not(:has(> .fig-cote > .essai:not([style*="none"]))) > .fig-cote { display: none; }
 .fig-dessins { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .fig svg.dessin {
   display: block; width: 100%; height: auto; margin: 0 auto;
@@ -84,11 +90,18 @@ th { font-weight: 600; background: var(--fond-doux); }
   touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
 .fig svg text { font-family: Inter, system-ui, sans-serif; }
+/* Vues 3D (three.js) : le canevas sous le dessin SVG, qui reste par-dessus pour les étiquettes et les gestes */
+.fig .m3d { position: relative; width: 100%; display: flex; justify-content: center; }
+.fig .m3d > canvas { position: absolute; border-radius: var(--rayon); pointer-events: none; }
+.fig .m3d > svg.dessin.sur-3d { position: relative; z-index: 1; background: transparent; cursor: grab; }
 .fig .poignee { cursor: grab; touch-action: none; }
 .fig .poignee:active { cursor: grabbing; }
 .fig-cote { min-width: 0; max-height: var(--h-fig); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 4px 4px 0; }
 .fig .reglages { margin: 0; }
 .fig .reglages:empty { display: none; }
+/* quelques boutons seulement : sous le dessin, centrés, sur une ligne */
+.fig .reglages.sous { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; }
+.fig .reglages.sous .boutons { margin: 0; justify-content: center; }
 @media (max-width: 900px) {
   .fig { grid-template-columns: minmax(0, 1fr); width: auto; margin-left: 0; max-height: none; }
   .fig-cote { max-height: none; }
@@ -312,6 +325,16 @@ html[data-module="biomateriaux"] details.corrige p { margin-top: 10px; margin-bo
 .court-lien a { font-weight: 600; }
 .court-note { color: #4a4f5c; margin: 0 0 6px; }
 .question-court { margin: 22px 0 0; }
+/* « Teste-toi » en fin de chapitre : une grande section repliée, les questions dedans */
+details.teste-toi { margin: 18px 0 26px; border: 1.5px solid var(--trait); border-radius: 22px; background: var(--fond-doux); }
+details.teste-toi > summary { list-style: none; cursor: pointer; min-height: 72px; display: flex; align-items: center; gap: 14px; padding: 12px 24px; font: 700 19px "Bricolage Grotesque", Inter, sans-serif; }
+details.teste-toi > summary::-webkit-details-marker { display: none; }
+details.teste-toi > summary small { display: block; font: 600 14px Inter, sans-serif; color: var(--jeu-texte); margin-bottom: 2px; }
+details.teste-toi > summary::after { content: ""; margin-left: auto; width: 12px; height: 12px; border-right: 3px solid var(--encre); border-bottom: 3px solid var(--encre); transform: rotate(45deg); transition: transform .15s; }
+details.teste-toi[open] > summary::after { transform: rotate(-135deg); }
+details.teste-toi[open] { padding: 0 24px 24px; }
+details.teste-toi[open] > summary { margin: 0 -24px; border-bottom: 1.5px solid var(--trait); }
+details.teste-toi .question-court .q { color: var(--encre); }
 .question-court .q { margin: 0 0 2px; font-weight: 600; font-size: 18px; line-height: 1.4; }
 .question-court .q span { font: 700 16px "JetBrains Mono", monospace; color: var(--jeu-texte); margin-right: 4px; }
 .question-court details.corrige > div, .question-court details.corrige > p { padding: 0 20px; }

@@ -164,6 +164,29 @@
     var fin = document.createElement("section");
     fin.className = "fin-chapitre";
     fin.innerHTML = "<h2>" + P.t("Fin du chapitre") + "</h2>";
+    // « Teste-toi » (demandé par l'utilisatrice) : toutes les questions du chapitre dans une grande section qui s'ouvre,
+    // chaque réponse cachée derrière « Voir la réponse ». Données : modules/<id>/questions.js (module.js, questions: true),
+    // QUESTIONS[<chapitre>] = [[question, [ligne de réponse, …]], …], chargé seulement ici.
+    if (MOD.questions) {
+      var zq = document.createElement("div");
+      fin.appendChild(zq);
+      var sq = document.createElement("script");
+      sq.src = "../questions.js";
+      sq.onload = function () {
+        var qs = window.QUESTIONS && window.QUESTIONS[ch.id];
+        if (!qs || !qs.length) return;
+        var d = document.createElement("details");
+        d.className = "teste-toi";
+        d.innerHTML = "<summary><span><small>" + P.t("Teste-toi") + "</small>" + qs.length + " " + P.t("questions sur tout le chapitre") + "</span></summary>" +
+          qs.map(function (q, i) {
+            var rep = [].concat(q[1]).map(function (l) { return "<p>" + l + "</p>"; }).join("");
+            return '<div class="question-court"><p class="q"><span>' + (i + 1) + ".</span> " + q[0] + "</p>" +
+              '<details class="corrige"><summary>' + P.t("Voir la réponse") + "</summary>" + rep + "</details></div>";
+          }).join("");
+        zq.appendChild(d);
+      };
+      document.head.appendChild(sq);
+    }
     var finIds = ch.niveaux.filter(function (n) { return n.revision; }).concat(ch.niveaux.filter(function (n) { return n.boss; })).map(function (n) { return n.id; });
     // le titre « Fin du chapitre » est juste au-dessus : le bloc ne le redit pas
     if (finIds.length) bloc(finIds, "", P.t("Révision et défi final"), fin, null, true);

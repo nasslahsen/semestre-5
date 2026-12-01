@@ -639,6 +639,14 @@ test("chapitre 7 : précharge, le jeu disparaît quand le serrage atteint le dé
   const DEC = 15, jeu = (s) => Math.max(0, DEC - s);
   proche(jeu(15), 0, 0); assert.ok(jeu(10) > 0); proche(jeu(40), 0, 0);
 });
+test("chapitre 7 : guidages linéaires, rectitude par mètre et vitesses comparées", () => {
+  const ecart = (umParM, L) => umParM * L;
+  proche(ecart(20, 2), 40, 1e-12);       // niveau recirculation-galets
+  proche(ecart(20, 1.5), 30, 1e-12);     // exemple ajouté de la page
+  // 8 m/s : seuls les galets (≈ 10 m/s) conviennent ; douilles 2 à 5, recirculation 3 à 5
+  const vmax = { douille: 5, recirculation: 5, galets: 10 };
+  assert.deepStrictEqual(Object.keys(vmax).filter(k => vmax[k] >= 8), ["galets"]);
+});
 test("chapitre 8 : arbres, couple C = 60P/(2πn) et torsion", () => {
   const C = (P, n) => 60 * P / (2 * Math.PI * n);
   proche(C(100, 3000), 0.318, 0.002);                       // exemple du cours (4.1)
@@ -716,27 +724,52 @@ test("informatique médicale : réponses attendues dans les niveaux", () => {
   assert.strictEqual(S.niveauRisque(12), "élevé"); assert.strictEqual(S.niveauRisque(6), "moyen"); assert.strictEqual(S.niveauRisque(2), "faible");
   // séparateur : « BENNANI;Salma;37,8 » coupé aux virgules
   assert.strictEqual("BENNANI;Salma;37,8".split(",").length, 2); assert.strictEqual("A13;M;72,5;135;03/04/2026".split(",").length, 2);
-  // TD 1 CHU Atlas : criticité C = G × O × D (cotations proposées) et seuil 100
-  const lignes = [[9, 4, 4], [9, 5, 6], [9, 3, 3], [10, 3, 7], [9, 4, 5], [4, 6, 3], [7, 2, 6]];
-  assert.deepStrictEqual(lignes.map(l => S.criticite(...l)), [144, 270, 81, 210, 180, 72, 84]);
-  assert.deepStrictEqual(lignes.map((l, i) => i + 1).filter(i => S.criticite(...lignes[i - 1]) >= 100), [1, 2, 4, 5]);   // td1-amdec, étape 3
+  // TD 1 CHU Atlas : criticité C = G × O × D (modèle de l'enseignant) et seuil 100
+  const lignes = [[10, 3, 5], [8, 4, 4], [6, 4, 5]];                                              // identité, étiquette, administration
+  assert.deepStrictEqual(lignes.map(l => S.criticite(...l)), [150, 128, 120]);
+  assert.ok([150, 128, 120, 108, 105].every((c, i, t) => c >= 100 && (i === 0 || t[i - 1] > c)));   // td1-amdec, classement
   assert.strictEqual(S.criticite(8, 3, 5), 120); assert.strictEqual(S.criticite(8, 3, 2), 48);    // révision
-  assert.strictEqual(S.criticite(10, 3, 3), 90);                                                   // boss : scan de l'étiquette
-  // grille pondérée : notes proposées A et B, trois jeux de poids
-  const NA = [4, 2, 2, 3, 2], NB = [3, 5, 4, 3, 4], J1 = [35, 25, 15, 15, 10], J2 = [60, 15, 5, 15, 5], J3 = [25, 20, 35, 10, 10];
-  for (const w of [J1, J2, J3, [40, 20, 20, 10, 10]]) assert.strictEqual(w.reduce((a, b) => a + b, 0), 100);
-  proche(S.totalPondere(J1, NA), 2.85, 1e-12); proche(S.totalPondere(J1, NB), 3.75, 1e-12);
-  proche(S.totalPondere(J2, NA), 3.35, 1e-12); proche(S.totalPondere(J2, NB), 3.40, 1e-12);
-  proche(S.totalPondere(J3, NA), 2.60, 1e-12); proche(S.totalPondere(J3, NB), 3.85, 1e-12);
-  proche(S.totalPondere([40, 20, 20, 10, 10], NA), 2.90, 1e-12); proche(S.totalPondere([40, 20, 20, 10, 10], NB), 3.70, 1e-12);
-  proche(S.totalPondere(J2, [2, 5, 4, 3, 4]), 2.80, 1e-12);                                         // boss : sécurité de B à 2
-  // figure : bascule vers A au-delà d'environ 66 % sur la sécurité (autres poids en proportions 25 / 15 / 15 / 10)
+  assert.strictEqual(S.criticite(8, 4, 2), 64);                                                    // boss : contrôle à deux de l'étiquette
+  // grille pondérée : notes du modèle (identiques au cours S5), trois jeux de poids
+  const NA = [5, 3, 2, 4, 3], NB = [3, 4, 4, 3, 4], J1 = [35, 25, 15, 15, 10], J2 = [30, 25, 20, 15, 10], J3 = [25, 25, 25, 15, 10];
+  for (const w of [J1, J2, J3, [30, 20, 30, 10, 10], [40, 25, 15, 10, 10]]) assert.strictEqual(w.reduce((a, b) => a + b, 0), 100);
+  proche(S.totalPondere(J1, NA), 3.70, 1e-12); proche(S.totalPondere(J1, NB), 3.50, 1e-12);
+  proche(S.totalPondere(J2, NA), 3.55, 1e-12); proche(S.totalPondere(J2, NB), 3.55, 1e-12);
+  proche(S.totalPondere(J3, NA), 3.40, 1e-12); proche(S.totalPondere(J3, NB), 3.60, 1e-12);
+  proche(S.totalPondere([30, 20, 30, 10, 10], NA), 3.40, 1e-12); proche(S.totalPondere([30, 20, 30, 10, 10], NB), 3.60, 1e-12);   // révision TD
+  proche(S.totalPondere(J3, [3, 3, 4, 3, 4]), 3.35, 1e-12);                                         // boss TD : intégration de B à 3
+  // figure du TD : A passe devant au-delà d'environ 28 % sur la sécurité (autres poids en proportions 25 / 15 / 15 / 10)
   const pw = ws => [ws, ...[25, 15, 15, 10].map(w => w * (100 - ws) / 65)];
-  assert.ok(S.totalPondere(pw(65), NB) > S.totalPondere(pw(65), NA)); assert.ok(S.totalPondere(pw(70), NA) > S.totalPondere(pw(70), NB));
+  assert.ok(S.totalPondere(pw(25), NB) > S.totalPondere(pw(25), NA)); assert.ok(S.totalPondere(pw(30), NA) > S.totalPondere(pw(30), NB));
+  // chapitre 7 SIS (S5) : figure de sensibilité, sécurité = 50 − coût, A = B à 20 %
+  const wc = c => [50 - c, 25, c, 15, 10];
+  proche(S.totalPondere(wc(15), NA), 3.70, 1e-12); proche(S.totalPondere(wc(20), NA), S.totalPondere(wc(20), NB), 1e-12); proche(S.totalPondere(wc(25), NB), 3.60, 1e-12);
+  proche(S.totalPondere([40, 25, 15, 10, 10], NA), 3.75, 1e-12); proche(S.totalPondere([40, 25, 15, 10, 10], NB), 3.50, 1e-12);   // révision et boss
+  // niveau sensibilite : offres C et D (exemple ajouté)
+  const NC = [4, 2, 3, 5, 3], ND = [3, 4, 4, 2, 4];
+  proche(S.totalPondere([40, 20, 20, 10, 10], NC), 3.40, 1e-12); proche(S.totalPondere([40, 20, 20, 10, 10], ND), 3.40, 1e-12);
+  proche(S.totalPondere([30, 20, 30, 10, 10], NC), 3.30, 1e-12); proche(S.totalPondere([30, 20, 30, 10, 10], ND), 3.50, 1e-12);
+  // niveau cout-complet : coût complet sur 7 ans (exemple ajouté), et l'offre X contre Y
+  proche(5 + 1 + 7 * 0.4 + 7 * 0.3 + 0.2, 11.1, 1e-9); assert.strictEqual(4 + 7 + 3, 14); assert.strictEqual(6 + 2 + 2, 10);
   // panorama : quatre éditeurs, Enova sur cinq régions
   const SIS = require("../modules/informatique/sis.js");
   assert.strictEqual(SIS.EDITEURS.length, 4); assert.strictEqual(SIS.REGIONS.length, 12);
   assert.deepStrictEqual(SIS.EDITEURS.map((e, k) => SIS.REGIONS.filter(r => r.e === k).length), [5, 4, 2, 1]);
+});
+
+// Sécurité des réseaux (séances 2 et 3) : adresses, plages de ports, saturation, comptages des niveaux
+test("informatique médicale : sécurité des réseaux, réponses des niveaux", () => {
+  const S = require("../modules/informatique/sis.js").calc;
+  assert.strictEqual(S.adresses(32), 4294967296); proche(S.adresses(32) / 1e9, 4.3, 0.05);   // encapsulation-ip
+  proche(S.adresses(128) / 1e38, 3.4, 0.05);                                                   // page : 2^128 ≈ 3,4 × 10^38
+  assert.strictEqual(8 * 4 * 4, 128);                                                          // revision-reseaux : 8 groupes × 4 chiffres × 4 bits
+  assert.deepStrictEqual([443, 3389, 52000, 53, 8080, 61234].map(S.plagePort), ["bien connus", "réservés", "dynamiques", "bien connus", "réservés", "dynamiques"]);
+  assert.strictEqual(S.plagePort(6000), "réservés");                                           // boss-reseaux
+  assert.strictEqual(S.saturation(1000, 50), 20);                                              // icmp-flood
+  const scan = [["22", "open"], ["23", "open"], ["445", "open"], ["3389", "filtered"]];
+  assert.strictEqual(scan.filter(l => l[1] === "open").length, 3);                             // boss-attaque
+  const chemin = [false, true, false, false];                                                  // spof-redondance : seul le cœur est doublé
+  assert.strictEqual(chemin.filter(d => !d).length, 3);
 });
 
 // Module Laboratoire d'analyses médicales : les réponses des niveaux, recalculées avec labo.js.
@@ -951,6 +984,81 @@ test("embarques, TD 1 semelle : réponses des niveaux td1 et du corrigé", () =>
   const [aFe, aTv, aD, aCF] = attendus("td1-acquisition");
   assert.strictEqual(aFe, fe); assert.strictEqual(aTv, tv); assert.strictEqual(aD, D); proche(aCF, CF, 0.05);
   proche(1 / (2 * Math.PI * 750e3 * 470e-12), 451.5, 0.1);
+});
+
+test("embarques, TD 2, TD 3 et projet pacemaker : réponses des niveaux et calculs des pages", () => {
+  const fs = require("fs"), path = require("path");
+  const lireNiv = id => fs.readFileSync(path.join(__dirname, "../modules/embarques/niveaux/" + id + ".js"), "utf8");
+  const attendus = id => [...lireNiv(id).matchAll(/attendu: ([0-9.]+)/g)].map(m => Number(m[1]));
+  const code = v => 4095 * v / 3.3, volts = c => c * 3.3 / 4095;
+  const Vp = 3.3 * 10 / 120, rfsr = va => 750 / (va / Vp - 1);
+  // TD 2 : code pour 2,2 V ; bit 2 de num ; 1365 -> 1,1 V -> 250 kΩ ; 160 lectures ; pré-diviseur, alarme
+  assert.deepStrictEqual(attendus("td2"), [Math.round(code(2.2))]);
+  const [aVA, aR] = attendus("td2-fonctions");
+  proche(aVA, volts(1365), 0.005); proche(aR, rfsr(volts(1365)), 1);
+  assert.strictEqual((5 >> 2) & 1, 1); assert.strictEqual(5 .toString(2), "101");
+  assert.deepStrictEqual(attendus("td2-acquisition"), [8 * 20]);
+  assert.deepStrictEqual(attendus("td2-timer"), [80e6 / 500e3, Math.round(25e-3 / 1e-6)]);
+  // pages du TD 2 : 0,275 V, codes extrêmes, exemple 2048 -> 150 kΩ -> 8 N
+  proche(Vp, 0.275, 1e-12); assert.strictEqual(Math.round(code(Vp)), 341);
+  assert.strictEqual(Math.round(code(Vp * (1 + 750 / 71))), 3946);
+  proche(rfsr(volts(2048)), 150, 0.1); proche(629 / (150 - 71), 7.96, 0.01);
+  // TD 3 : cycles VN et Harvard ; pile ; contraintes temporelles
+  assert.deepStrictEqual(attendus("td3-architecture"), [2 * 12, 12 + 1]);
+  assert.deepStrictEqual(attendus("td3-pic"), [16]);
+  const [aTmax, aPart, aBoucle] = attendus("td3-temps");
+  assert.strictEqual(aTmax, 5); proche(aPart, (1 - 1 / 5) * 100, 1e-9); proche(aBoucle, 30 / (1 - 1 / 5), 1e-9);
+  proche(50 / (1 - 4 / 10), 83.33, 0.01); assert.deepStrictEqual([50 + 8 * 4, 50 + 9 * 4], [82, 86]);
+  // projet pacemaker : alarmes, RR, fréquences, batterie, garde-fou
+  const [aAl, aRR, aFc] = attendus("pacemaker-esp32");
+  assert.strictEqual(aAl, 60000 / 50 / 0.1); assert.strictEqual(aRR, 1800 - 1050); proche(aFc, 60000 / aRR, 1e-9);
+  assert.deepStrictEqual(attendus("pacemaker-algorithme"), [60000 / 40]);
+  const [aVadc, aVbat, aMin] = attendus("pacemaker-telemetrie");
+  proche(aVadc, 4.2 * 100 / 300, 1e-9); proche(aVbat, 2 * volts(2234), 0.01); assert.strictEqual(aMin, 60000 / 150);
+  assert.deepStrictEqual(attendus("pacemaker-programme"), [1e6 / 250, 60000 / 50, 10]);
+  // pages du projet : 75 bpm, 800 000 µs, pont par 2, 2606 -> 4,20 V, 333 ms, ECG de test
+  assert.strictEqual(60000 / (13200 - 12400), 75); assert.strictEqual(60e6 / 75, 800000);
+  proche(2 * volts(2606), 4.2, 0.005); assert.strictEqual(Math.floor(60000 / 180), 333);
+  let ph = 0, pas = 0; do { ph += 2; pas++; if (ph >= Math.floor(60000 / 70)) ph = 0; } while (ph !== 0);
+  assert.strictEqual(pas * 2, 858);
+  assert.deepStrictEqual([77 + 10 * 12, 117], [197, 117]); proche(197 * 3.3 / 255, 2.55, 0.005);
+});
+
+test("embarques, TD bio-impédance : modèle de Cole, Howland, détection synchrone", () => {
+  const fs = require("fs"), path = require("path");
+  const lireNiv = id => fs.readFileSync(path.join(__dirname, "../modules/embarques/niveaux/" + id + ".js"), "utf8");
+  const attendus = id => [...lireNiv(id).matchAll(/attendu: ([0-9.]+)/g)].map(m => Number(m[1]));
+  const cole = (RE, RM, CM, f) => { const x = 2 * Math.PI * f * RM * CM; return [RE + RM / (1 + x * x), -RM * x / (1 + x * x)]; };
+  // page : RE 3 kΩ, RM 5 kΩ, CM 640 pF
+  proche(1 / (2 * Math.PI * 5000 * 640e-12), 49735.9, 0.5);
+  const s = cole(3000, 5000, 640e-12, 1 / (2 * Math.PI * 5000 * 640e-12));
+  proche(s[0], 5500, 1e-6); proche(s[1], -2500, 1e-6);
+  proche(cole(3000, 5000, 640e-12, 1e4)[0], 7805.7, 0.1); proche(cole(3000, 5000, 640e-12, 1e5)[1], -1993.6, 0.1);
+  proche(cole(3000, 5000, 640e-12, 5e6)[1], -49.7, 0.1);
+  // demi-cercle : distance au centre constante
+  for (const f of [1e3, 3e4, 2e5]) { const z = cole(3000, 5000, 640e-12, f); proche(Math.hypot(z[0] - 5500, z[1]), 2500, 1e-6); }
+  // niveau bioz : RE 1 kΩ, RM 4 kΩ, CM 1 nF
+  const [aZ0, aZinf, aF0, aIm] = attendus("bioz");
+  assert.deepStrictEqual([aZ0, aZinf, aIm], [5, 1, 2]); proche(aF0, 1 / (2 * Math.PI * 4000e-9) / 1000, 0.2);
+  // Howland classique, condition et courant (vérifiés numériquement sur une charge quelconque)
+  const howland = (VP, VN, R1, R2, R3, R4, R5, ZL) => {
+    const num = (R1 * R3 + R1 * R4 + R2 * R4) * VN - R2 * (R4 + R5) * VP;
+    return num / (R1 * R3 * (R4 + R5) + ZL * (R1 * R3 + R1 * R4 - R2 * R5)); };
+  const [a2p, aR2, aIL, aRP, aIout] = attendus("bioz-sources");
+  assert.strictEqual(a2p, 300 + 2 * 800); assert.strictEqual(aR2, 10 * (1 + 9) / 10);
+  for (const ZL of [10, 1000, 5e4]) proche(howland(0, 0.2, 1e4, 1e4, 1e3, 9e3, 1e4, ZL) * 1e3, aIL, 1e-9);
+  assert.strictEqual(aRP, 10 + 1); proche(0.3 / 600 * 1e3, aIout, 1e-12);
+  // Howland symétrique : sous RP = R + RS, IL = -VIN / RS
+  const sym = (VIN, R, RP, RS, ZL) => -(3 * R + RP + RS) * VIN / (2 * RS * (R + RP) + ZL * (R - RP + RS));
+  for (const ZL of [10, 1000, 5e4]) proche(sym(1, 1e4, 1.1e4, 1e3, ZL), -1e-3, 1e-12);
+  // MAX30009 : 47 nF
+  const [aXc] = attendus("bioz-max"); proche(1 / (2 * Math.PI * 1e5 * 47e-9), aXc, 0.3);
+  proche(1 / (2 * Math.PI * 5e4 * 47e-9), 67.7, 0.1);
+  // détection synchrone : moyenne du produit sin(wt+phi) x carré = (2/pi) cos phi
+  const moy = phi => { let s = 0; const N = 200000; for (let i = 0; i < N; i++) { const t = i / N; s += Math.sin(2 * Math.PI * t + phi) * (Math.sin(2 * Math.PI * t) >= 0 ? 1 : -1); } return s / N; };
+  for (const d of [0, -30, -60, -90]) proche(moy(d * Math.PI / 180), 2 / Math.PI * Math.cos(d * Math.PI / 180), 1e-4);
+  const [aMoy, aDC, aF3] = attendus("bioz-detection");
+  assert.strictEqual(aMoy, 0); proche(aDC, 2 / Math.PI * 0.5, 0.005); proche(aF3, 4 / (3 * Math.PI), 0.005);
 });
 
 test("robotique, corrigé du TD 1 : valeurs de la page td1-corrige", () => {

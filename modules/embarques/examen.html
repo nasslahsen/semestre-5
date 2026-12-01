@@ -16,6 +16,7 @@
 <style>
   a.btn-jouer { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font: 700 17px Inter, sans-serif; }
   .exo { margin: 30px 0 6px; }
+  .feuille td:nth-child(2) { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -23,9 +24,26 @@
 <main>
 <p class="etiquette">Systèmes embarqués</p>
 <h1>Préparer l'examen</h1>
-<p class="chapeau">Le professeur a annoncé deux choses : le TD semelle instrumentée et connectée, et la programmation des fonctions d'un objet connecté en MQTT (une fonction de traitement, le callback, la loop). Cette page rassemble tout ce qu'il faut savoir faire sur ces deux points, avec des exercices corrigés.</p>
+<p class="chapeau">Le professeur a annoncé deux choses : le TD semelle instrumentée et connectée, et la programmation des fonctions d'un objet connecté en MQTT (une fonction de traitement, le callback, la loop). Depuis, trois documents sont arrivés : le TD 2 (programmation de la semelle), le TD 3 (architecture et composants) et le projet pacemaker. Cette page rassemble ce qu'il faut savoir faire, avec des exercices corrigés aux nombres différents de ceux des TD, pour vérifier que tu as compris et pas seulement retenu.</p>
+
+<h2 id="feuille-de-route">Ta feuille de route</h2>
+<p>Environ 4 h 10. Fais les étapes dans l'ordre et passe à la suivante dès que le test de fin est réussi. Si le temps manque, les étapes 1 à 5 d'abord : ce sont les sujets annoncés et le programme.</p>
+<div class="tableau feuille"><table>
+<tr><th>Étape</th><th>Durée</th><th>Va ici</th><th>C'est bon quand</th></tr>
+<tr><td>1. Architecture (TD 3)</td><td>30 min</td><td><a href="court/chapitre-18.html">version courte du TD 3</a>, puis <a href="#partie-4">exercices 21 à 27</a></td><td>tu fais l'exercice 27 (contrainte temporelle) sans regarder</td></tr>
+<tr><td>2. Le montage de la semelle (TD 1)</td><td>30 min</td><td><a href="court/chapitre-16.html">version courte du TD 1</a>, surtout « Le montage de mesure »</td><td>tu sais écrire \(V_A\) et dire pourquoi elle vaut 0,275 V sans appui</td></tr>
+<tr><td>3. La semelle programmée (TD 2)</td><td>50 min</td><td><a href="court/chapitre-17.html">version courte du TD 2</a>, puis <a href="#partie-3">exercices 14 à 20</a></td><td>tu réussis l'exercice 16 (du code à la force) et l'exercice 20 (quatre erreurs)</td></tr>
+<tr><td>4. La bio-impédance (TD 4)</td><td>40 min</td><td><a href="chapitres/chapitre-20.html">TD 4</a> : le modèle et Nyquist, puis la mesure à 4 points et la détection synchrone</td><td>tu sais tracer le demi-cercle de Nyquist et expliquer pourquoi la mesure à 4 points élimine les électrodes</td></tr>
+<tr><td>5. MQTT : traitement, callback, loop</td><td>50 min</td><td><a href="court/fiche-code.html">fiche du code</a>, puis <a href="#partie-2">exercices 7, 11 et 12</a></td><td>tu écris le callback et la loop de mémoire</td></tr>
+<tr><td>6. Le pacemaker (projet)</td><td>20 min</td><td><a href="court/chapitre-19.html">version courte du projet</a>, puis <a href="#partie-5">exercices 28 à 31</a></td><td>tu expliques pourquoi on stimule ou pas, et où va le watchdog</td></tr>
+<tr><td>7. Dernier passage</td><td>15 min</td><td><a href="#pieges">les pièges</a></td><td>aucun piège ne te surprend</td></tr>
+</table></div>
+<p>Le fil rouge, qui relie les étapes 1, 3 et 6 : <strong>une interruption lève un drapeau, la boucle fait le travail</strong>. Si tu sais dire pourquoi (étape 1), le timer du TD 2 et la stimulation du pacemaker deviennent évidents.</p>
+<p>Pour comprendre un point qui résiste, ouvre le corrigé complet du TD (lien en haut de chaque version courte) : chaque question y a « Ce qu'il faut savoir » et un schéma qu'on manipule.</p>
+
 
 <div class="jouer"><span><small>La fiche du code</small>Callback, loop, fonction de traitement : tout le code à savoir écrire, le dictionnaire des instructions, et des programmes à compléter</span><a class="btn-jouer" href="court/fiche-code.html">Ouvrir</a></div>
+<div class="jouer"><span><small>Les versions courtes des TD</small>TD 1, TD 2, TD 3 et projet : l'essentiel de chaque corrigé, puis des questions à réponse cachée</span><a class="btn-jouer" href="court/chapitre-16.html">Ouvrir</a></div>
 <div class="jouer"><span><small>Le cours</small>La semelle instrumentée et connectée : le pied diabétique, les 16 capteurs de force, le schéma bloc</span><a class="btn-jouer" href="chapitres/chapitre-1.html#n-semelle">Ouvrir</a></div>
 <div class="jouer"><span><small>Le programme du cours</small>MQTT sur l'ESP32 : le programme complet du lab 6, ligne par ligne</span><a class="btn-jouer" href="chapitres/chapitre-14.html">Ouvrir</a></div>
 
@@ -35,7 +53,20 @@
 <tr><td>TD semelle instrumentée et connectée</td><td>Expliquer le besoin médical, lire la fiche des capteurs, refaire le schéma bloc, choisir les broches (tableau des entrées-sorties), dessiner l'organigramme, écrire le programme.</td><td><a href="chapitres/chapitre-1.html">Chapitre 1</a>, <a href="chapitres/chapitre-5.html">chapitre 5</a> (GPIO, ADC)</td></tr>
 <tr><td>Fonctions d'un objet connecté en MQTT</td><td>Écrire une fonction de traitement, le callback (lire le message et décider), la loop (reconnexion, acquisition, publication).</td><td><a href="chapitres/chapitre-7.html">Chapitre 7</a> (MQTT), <a href="chapitres/chapitre-14.html">lab 6</a>, <a href="chapitres/chapitre-10.html">lab 2</a> (JSON)</td></tr>
 </table></div>
-<p>L'énoncé du TD semelle (application n°1) est maintenant sur le site, dans l'espace TD : <a href="chapitres/chapitre-16.html">TD 1</a>, avec le corrigé des questions 1 à 14 (capteurs de force, INA128, multiplexeur, montage de mesure). L'extrait reçu ne contient ni le tableau des GPIO, ni l'organigramme, ni le programme : la partie 1 ci-dessous les travaille à partir de l'exemple du cours et du programme du module. Ces exercices et le programme de la semelle sont des <strong>exemples ajoutés</strong> pour s'entraîner.</p>
+<p>Les nouveaux documents, et ce qu'ils ajoutent :</p>
+<div class="tableau"><table>
+<tr><th>Document</th><th>Ce qu'il faut savoir faire</th><th>Où c'est sur le site</th></tr>
+<tr><td>TD 2 : programmation embarquée de la semelle</td><td>Choisir les broches, écrire <code>selectSensor</code>, <code>sensorAcquisition</code>, <code>rsensor</code>, les modes d'acquisition, le bouton, le timer.</td><td><a href="chapitres/chapitre-17.html">TD 2</a>, partie 3 ci-dessous</td></tr>
+<tr><td>TD 3 : architecture et composants</td><td>Définir, comparer (microcontrôleur, DSP, FPGA ; RISC, CISC ; Von Neumann, Harvard ; interruption, DMA), lire un schéma de PIC, calculer une contrainte temporelle.</td><td><a href="chapitres/chapitre-18.html">TD 3</a>, partie 4 ci-dessous</td></tr>
+<tr><td>TD 4 : mesure de la bio-impédance (semelle, partie 3)</td><td>Écrire l'impédance du modèle de Cole, tracer son diagramme de Nyquist, expliquer la mesure à 4 points, calculer une source de Howland, expliquer la détection synchrone.</td><td><a href="chapitres/chapitre-20.html">TD 4</a></td></tr>
+<tr><td>Projet pacemaker connecté</td><td>Expliquer les blocs, détecter un battement, calculer une fréquence, programmer la stimulation à la demande avec un timer et un watchdog.</td><td><a href="chapitres/chapitre-19.html">Projet</a>, partie 5 ci-dessous</td></tr>
+</table></div>
+
+<p>Attention, deux versions de la semelle sur cette page :</p>
+<ul>
+<li>les parties 1 et 2 sont des <strong>exemples ajoutés</strong>, écrits avant l'arrivée du TD 2 : quatre capteurs lus directement sur quatre broches, et des mesures publiées en MQTT ;</li>
+<li>la partie 3 suit le <strong>montage du professeur</strong> (TD 1 et TD 2) : 8 capteurs par réseau derrière un multiplexeur, choisis par S1 S2 S3, lus sur une seule entrée AIN1. À l'examen, c'est ce montage-là qui compte.</li>
+</ul>
 
 <h2>Partie 1 : la semelle instrumentée et connectée</h2>
 <h3>Ce que dit le cours</h3>
@@ -112,7 +143,22 @@
 <p>Le « toutes les 1 s » se fait avec <code>millis()</code>, pas avec <code>delay(1000)</code> : pendant un <code>delay</code>, <code>client.loop()</code> ne tourne pas et les commandes attendent.</p>
 </details>
 
-<h2>Partie 2 : les fonctions d'un objet connecté en MQTT</h2>
+<h2 id="partie-2">Partie 2 : les fonctions d'un objet connecté en MQTT</h2>
+<h3>MQTT en deux minutes</h3>
+<p>MQTT est une façon pour des appareils de s'envoyer de petits messages par Internet. Tout passe par un serveur central, le <strong>broker</strong>, comme une boîte aux lettres partagée :</p>
+<ul>
+<li>chaque message porte une étiquette, le <strong>topic</strong>, écrite comme un chemin : <code>semelle/talon</code>, <code>semelle/cmd</code> ;</li>
+<li>un appareil qui envoie <strong>publie</strong> (publish) un message sur un topic ;</li>
+<li>un appareil qui veut recevoir <strong>s'abonne</strong> (subscribe) à un topic ; le broker lui transmet alors chaque message publié sur ce topic ;</li>
+<li>l'émetteur et le récepteur ne se connaissent pas : chacun ne parle qu'au broker.</li>
+</ul>
+<p>Pour la semelle, deux sens de circulation :</p>
+<div class="schema" id="sc-mqtt-semelle"></div>
+<ul>
+<li><strong>la semelle publie</strong> ses mesures sur <code>semelle/talon</code> ; le tableau de bord, abonné, les affiche ;</li>
+<li><strong>le tableau de bord publie</strong> des ordres (« start », « stop ») sur <code>semelle/cmd</code> ; la semelle, abonnée, les reçoit dans sa fonction <code>callback()</code>.</li>
+</ul>
+<p>Le programme de l'ESP32 a donc trois choses à faire : rester connecté au broker, recevoir les ordres (callback), mesurer et publier (loop). C'est exactement le squelette du cours ci-dessous.</p>
 <h3>Le squelette du cours, en sept étapes</h3>
 <ol>
 <li>Déclaration des bibliothèques : <code>WiFi.h</code>, <code>PubSubClient.h</code>.</li>
@@ -134,6 +180,7 @@
 </table></div>
 
 <h3>Le callback</h3>
+<p>Le <strong>callback</strong> est la fonction que la bibliothèque appelle toute seule à chaque message reçu. On ne l'appelle jamais nous-mêmes : on la déclare une fois dans <code>setup()</code> avec <code>client.setCallback(callback)</code>, et c'est <code>client.loop()</code> qui la déclenche quand un message arrive.</p>
 <p>Sa signature est imposée par la bibliothèque <code>PubSubClient</code> : le topic, le message en octets, sa longueur. Le message n'est pas une chaîne : on le reconstruit dans une <code>String</code>.</p>
 <pre class="code" data-titre="Le callback du lab 6, réduit à l'essentiel"><code>void callback(char* topic, byte* message, unsigned int length) {
   String messageTemp;
@@ -149,6 +196,43 @@
     }
   }
 }</code></pre>
+
+<p><strong>Ligne par ligne.</strong></p>
+<ul>
+<li><code>char* topic</code> : le topic sur lequel le message est arrivé, par exemple <code>"ensam/gbm/light"</code>.</li>
+<li><code>byte* message</code> et <code>length</code> : le message arrive comme une suite d'octets bruts, avec sa longueur. Ce n'est pas encore du texte qu'on peut comparer.</li>
+<li><code>String messageTemp;</code> puis la boucle <code>for</code> : on prend chaque octet, on le convertit en caractère (<code>(char)message[i]</code>) et on l'ajoute au bout de <code>messageTemp</code>. Pour le message « on », la boucle tourne deux fois : « o », puis « on ».</li>
+<li><code>if (String(topic) == "ensam/gbm/light")</code> : on vérifie que le message vient bien du topic qui nous intéresse. <code>String(topic)</code> est nécessaire : un <code>char*</code> ne se compare pas avec <code>==</code>.</li>
+<li>Puis on décide : « on », la LED s'allume ; « off », elle s'éteint.</li>
+</ul>
+<p>La méthode est toujours la même : reconstruire le texte, vérifier le topic, décider selon le contenu.</p>
+
+<h3>reconnect() : rester connecté</h3>
+<p>Le Wi-Fi peut couper, le broker peut redémarrer. <code>reconnect()</code> réessaie jusqu'à ce que la connexion revienne, puis <strong>se réabonne</strong> : après une coupure, le broker a oublié les abonnements.</p>
+<pre class="code" data-titre="reconnect() du lab 6"><code>void reconnect() {
+  // Loop until we're reconnected
+  while (!client.connected()) {
+    Serial.print("Attempting MQTT connection...");
+    // Attempt to connect
+    if (client.connect("ESP8266Client")) {
+      Serial.println("connected");
+      // Subscribe
+      client.subscribe("ensam/gbm/light");
+    } else {
+      Serial.print("failed, rc=");
+      Serial.print(client.state());
+      Serial.println(" try again in 5 seconds");
+      // Wait 5 seconds before retrying
+      delay(5000);
+    }
+  }
+}</code></pre>
+<ul>
+<li><code>while (!client.connected())</code> : tant qu'on n'est pas connecté, on recommence.</li>
+<li><code>client.connect("ESP8266Client")</code> : on se présente au broker avec un identifiant (Client ID). Deux cartes ne doivent pas avoir le même.</li>
+<li>Si ça marche : <code>client.subscribe(…)</code>, on se réabonne au topic des ordres. C'est pour cela qu'on s'abonne ici et pas seulement dans <code>setup()</code>.</li>
+<li>Sinon : on affiche le code d'erreur (<code>client.state()</code>) et on attend 5 s avant de réessayer.</li>
+</ul>
 
 <p class="exo">7. Écris le callback de la semelle : sur le topic <code>semelle/cmd</code>, « start » lance les mesures, « stop » les arrête (variable globale <code>bool mesure</code>).</p>
 <details class="corrige"><summary>Voir la correction</summary>
@@ -226,7 +310,17 @@ void callback(char* topic, byte* message, unsigned int length) {
     client.publish("ensam/gbm/temperature", tempString);
   }
 }</code></pre>
-<p><code>publish</code> envoie du texte : <code>dtostrf(valeur, largeur, décimales, tableau)</code> écrit le nombre dans un tableau de caractères.</p>
+<p><strong>Ligne par ligne.</strong></p>
+<ul>
+<li><code>if (!client.connected()) reconnect();</code> : rôle 1, la <strong>reconnexion</strong>. Si la connexion au broker est tombée, on la rétablit avant tout.</li>
+<li><code>client.loop();</code> : on laisse la bibliothèque travailler. Elle garde la connexion vivante et, si un message est arrivé, elle appelle <code>callback()</code>. Sans cette ligne, aucun ordre n'est jamais reçu.</li>
+<li><code>long now = millis();</code> : <code>millis()</code> donne le nombre de millisecondes depuis le démarrage, comme un chronomètre qui ne s'arrête jamais.</li>
+<li><code>if (now - lastMsg &gt; 2000)</code> : a-t-il passé plus de 2 000 ms depuis la dernière mesure ? Si non, on ne fait rien et <code>loop()</code> recommence aussitôt. Si oui, on note l'heure (<code>lastMsg = now</code>) et on mesure.</li>
+<li><code>temp = 1.5 * analogRead(A0) / 600;</code> : rôle 2, l'<strong>acquisition</strong>, et le traitement : on lit l'ADC et on convertit le code en température.</li>
+<li><code>dtostrf(temp, 1, 2, tempString);</code> : <code>publish</code> n'envoie que du texte. <code>dtostrf(valeur, largeur, décimales, tableau)</code> écrit le nombre dans un tableau de caractères : 23,456 devient « 23.46 ».</li>
+<li><code>client.publish("ensam/gbm/temperature", tempString);</code> : rôle 3, la <strong>publication</strong> sur le topic.</li>
+</ul>
+<p>Pourquoi pas <code>delay(2000)</code> : pendant les 2 s d'attente, <code>client.loop()</code> ne tournerait pas, les ordres reçus attendraient, et la connexion pourrait tomber. Avec <code>millis()</code>, <code>loop()</code> tourne des milliers de fois par seconde et ne mesure qu'une fois toutes les 2 s. Exemple : mesure à 0 ms, puis <code>loop()</code> repasse à 1 ms, 2 ms… et ne remesure qu'au premier passage après 2 000 ms.</p>
 
 <p class="exo">11. Écris la loop de la semelle : toutes les secondes, si les mesures sont lancées, lire le capteur du talon (GPIO 36), le convertir en volts avec <code>tension()</code>, allumer la LED au-dessus de 2,5 V et publier la tension sur <code>semelle/talon</code>.</p>
 <details class="corrige"><summary>Voir la correction</summary>
@@ -392,7 +486,273 @@ void loop() {
 <p>Le capteur de température et d'humidité en I2C n'est pas dans le programme : le cours ne dit pas quel circuit la semelle utilise, donc pas quelle bibliothèque.</p>
 </details>
 
-<h2>Les pièges</h2>
+<h2 id="partie-3">Partie 3 : la semelle programmée (TD 2)</h2>
+<h3>Le montage du professeur</h3>
+<p>Chaque réseau de 8 capteurs passe par le multiplexeur NX3L4051, puis par l'AOP qui donne \(V_A\), lue par l'ADC. Le programme fait le chemin à l'envers : du code lu à la tension, puis à la résistance, puis à la force.</p>
+<div class="schema" id="sc-td2-chaine"></div>
+<div class="tableau"><table>
+<tr><th>À retenir</th><th>Valeur</th></tr>
+<tr><td>Tension de l'entrée + de l'AOP</td><td>\(V^+ = 3{,}3 \times 10 / 120 = 0{,}275\) V</td></tr>
+<tr><td>Tension AIN1</td><td>\(V_A = V^+ \left(1 + R_G / R_{FSR}\right)\), avec \(R_G = 750\) kΩ</td></tr>
+<tr><td>Code vers tension</td><td>\(V_A = \text{code} \times 3{,}3 / 4095\)</td></tr>
+<tr><td>Tension vers résistance</td><td>\(R_{FSR} = R_G / (V_A / V^+ - 1)\)</td></tr>
+<tr><td>Résistance vers force</td><td>\(F = \beta / (R_{FSR} - R_0)\), \(\beta = 629\) kΩ·N, \(R_0 = 71\) kΩ</td></tr>
+</table></div>
+
+<p class="exo">14. Propose les broches de P1.0, P1.1, P1.2 (vers S1, S2, S3), de AIN1 et du bouton BTN_ACQ. Justifie chaque choix.</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<div class="tableau"><table>
+<tr><th>Signal</th><th>Broche</th><th>Justification</th></tr>
+<tr><td>P1.0, P1.1, P1.2</td><td>GPIO 25, 26, 27</td><td>sorties numériques : le microcontrôleur écrit le numéro du capteur en binaire</td></tr>
+<tr><td>AIN1</td><td>GPIO 34 (ADC1_CH6)</td><td>il faut un ADC ; l'ADC1, parce que l'ADC2 ne marche plus avec le Wi-Fi</td></tr>
+<tr><td>BTN_ACQ</td><td>GPIO 4, en <code>INPUT_PULLUP</code></td><td>il faut une résistance de tirage interne : GPIO 34 à 39 n'en ont pas</td></tr>
+</table></div>
+<p>D'autres broches sont justes si elles respectent ces règles. Faux à coup sûr : une sortie sur GPIO 34 à 39, ou une mesure sur l'ADC2 avec le Wi-Fi.</p>
+</details>
+
+<p class="exo">15. Écris <code>selectSensor(int num)</code>. Que valent S3 S2 S1 pour <code>num = 6</code> ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<pre class="code" data-titre="selectSensor()"><code>void selectSensor(int num) {
+  digitalWrite(S1, (num >> 0) &amp; 1);   // bit 0, poids faible
+  digitalWrite(S2, (num >> 1) &amp; 1);   // bit 1
+  digitalWrite(S3, (num >> 2) &amp; 1);   // bit 2, poids fort
+}</code></pre>
+<p>6 s'écrit 110 : S3 = 1, S2 = 1, S1 = 0. Le multiplexeur relie \(Y_6\) à Z.</p>
+<p>Le décalage <code>&gt;&gt; i</code> amène le bit voulu tout à droite ; le masque <code>&amp; 1</code> efface les autres.</p>
+</details>
+
+<p class="exo">16. Le capteur sélectionné donne le code 2457. Calcule \(V_A\), puis \(R_{FSR}\), puis la force.</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Tension :</p>
+\[V_A = \text{code} \times \frac{3{,}3}{4095}\]
+\[V_A = 2457 \times \frac{3{,}3}{4095}\]
+\[V_A = 1{,}98\ \text{V}\]
+<p>Résistance :</p>
+\[R_{FSR} = \frac{R_G}{V_A / V^+ - 1}\]
+\[R_{FSR} = \frac{750}{1{,}98 / 0{,}275 - 1}\]
+\[R_{FSR} \approx 121\ \text{k}\Omega\]
+<p>Force :</p>
+\[F = \frac{\beta}{R_{FSR} - R_0}\]
+\[F = \frac{629}{121 - 71}\]
+\[F \approx 12{,}6\ \text{N}\]
+</details>
+
+<p class="exo">17. Écris <code>float rsensor(float val)</code>. Pourquoi faut-il un test avant la division ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<pre class="code" data-titre="rsensor()"><code>float rsensor(float val) {
+  float va = val * 3.3 / 4095.0;      // code -> tension
+  if (va &lt;= VP) return INFINITY;      // pas d'appui
+  return RG / (va / VP - 1.0);        // ohms
+}</code></pre>
+<p>Sans appui, \(V_A\) vaut \(V^+\) ; avec le bruit, elle peut passer un peu dessous.</p>
+<p>Le dénominateur deviendrait nul ou négatif : division par zéro, ou résistance négative.</p>
+</details>
+
+<p class="exo">18. Écris <code>acquisition(int mode, int num, int N)</code> (mode 0 : une mesure de num ; mode 1 : moyenne de N mesures de num ; mode 2 : moyenne de N mesures pour chacun des 8). Que moyennes-tu, et pourquoi ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<pre class="code" data-titre="acquisition()"><code>float mesures[8];
+
+float moyenneCodes(int num, int N) {
+  if (N &lt; 1) N = 1;
+  selectSensor(num);
+  delay(2);                                 // VA se stabilise
+  long somme = 0;
+  for (int i = 0; i &lt; N; i++) somme += analogRead(AIN1);
+  return (float)somme / N;
+}
+
+void acquisition(int mode, int num, int N) {
+  if (mode == 0) mesures[num] = rsensor(sensorAcquisition(num));
+  else if (mode == 1) mesures[num] = rsensor(moyenneCodes(num, N));
+  else if (mode == 2) {
+    for (int k = 0; k &lt; 8; k++) mesures[k] = rsensor(moyenneCodes(k, N));
+  }
+}</code></pre>
+<p>On moyenne les <strong>codes</strong>, puis on convertit une seule fois.</p>
+<p>Le bruit est sur la tension, et la conversion en résistance n'est pas linéaire : la moyenne des résistances ne serait pas la résistance de la tension moyenne.</p>
+</details>
+
+<p class="exo">19. Le compteur du timer avance à 1 MHz. Quelle valeur d'alarme pour une acquisition toutes les 0,5 s ? Écris la configuration du timer et la loop.</p>
+<details class="corrige"><summary>Voir la correction</summary>
+\[\text{alarme} = \frac{T_{ACQ}}{T_{tic}}\]
+\[\text{alarme} = \frac{0{,}5\ \text{s}}{1\ \mu\text{s}}\]
+\[\text{alarme} = 500\,000\]
+<pre class="code" data-titre="Timer et loop"><code>hw_timer_t *timer = NULL;
+volatile bool tick = false;
+
+void IRAM_ATTR onTimer() {
+  tick = true;                           // l'interruption lève un drapeau, c'est tout
+}
+
+void setup() {
+  configSensors();
+  timer = timerBegin(1000000);           // 1 pas = 1 µs
+  timerAttachInterrupt(timer, &amp;onTimer);
+  timerAlarm(timer, 500000, true, 0);    // 0,5 s, rechargement auto
+}
+
+void loop() {
+  if (tick) {
+    tick = false;
+    acquisition(2, 0, 10);               // les 8 capteurs
+  }
+}</code></pre>
+<p>La mesure n'est pas dans l'interruption : elle dure plusieurs millisecondes (attentes, conversions), et une interruption doit être courte.</p>
+</details>
+
+<p class="exo">20. Trouve les quatre erreurs de ce programme.</p>
+<pre class="code" data-titre="Programme à corriger"><code>hw_timer_t *timer = NULL;
+
+void IRAM_ATTR onTimer0() {
+  tick = true;
+  acquisition(2, 0, 10);
+}
+
+void setup() {
+  timer = timerBegin(1000000);
+  timerAttachInterrupt(timer, &amp;onTimer);
+  timerAlarm(timer, 1000000, true, 0);
+}
+
+void loop() {
+  if (tick) {
+    tick = false;
+    delay(1000);
+  }
+}</code></pre>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li><code>tick</code> n'est pas déclaré : il faut <code>volatile bool tick = false;</code>.</li>
+<li>La fonction s'appelle <code>onTimer0</code>, mais on attache <code>&amp;onTimer</code> : les deux noms doivent être les mêmes (c'est l'erreur de l'annexe du TD 2).</li>
+<li>L'acquisition est dans l'interruption : bien trop long, elle va dans <code>loop()</code>.</li>
+<li>Le <code>delay(1000)</code> dans <code>loop()</code> bloque tout et ne sert à rien : c'est le timer qui donne le rythme.</li>
+</ul>
+</details>
+
+<h2 id="partie-4">Partie 4 : architecture et composants (TD 3)</h2>
+<h3>Ce que dit le cours</h3>
+<ul>
+<li><strong>Système embarqué</strong> : système électronique et informatique autonome, dédié à une tâche bien précise ; il désigne le matériel et le logiciel. Ressources limitées : énergie, place.</li>
+<li><strong>RISC</strong> : instructions simples d'un cycle, registre à registre, complexité dans le logiciel. <strong>CISC</strong> : instructions complexes de plusieurs cycles, mémoire à mémoire, complexité dans le matériel.</li>
+<li><strong>Von Neumann</strong> : une mémoire et un bus pour tout. <strong>Harvard</strong> : mémoire du programme et mémoire des données séparées. <strong>Super Harvard</strong> : Harvard plus un cache d'instructions et un contrôleur d'entrées-sorties.</li>
+<li><strong>DMA</strong> : transferts entre périphériques et mémoire sans le CPU.</li>
+</ul>
+
+<p class="exo">21. Définis un système embarqué et donne trois contraintes. Désigne-t-il le matériel, le logiciel, ou les deux ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Un système électronique et informatique autonome, dédié à une tâche bien précise.</p>
+<p>Contraintes (correction faite en classe) :</p>
+<ul>
+<li>la taille de la mémoire (RAM, ROM…) ;</li>
+<li>l'alimentation autonome et la consommation ;</li>
+<li>la rapidité.</li>
+</ul>
+<p>Le terme désigne le matériel et le logiciel.</p>
+</details>
+
+<p class="exo">22. Donne deux avantages et deux applications d'un microcontrôleur, d'un DSP et d'un FPGA. Puis cite trois critères de choix d'un circuit de traitement.</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>D'après la correction faite en classe :</p>
+<div class="tableau"><table>
+<tr><th>Circuit</th><th>Avantage</th><th>Applications</th></tr>
+<tr><td>Microcontrôleur</td><td>intégration des blocs de traitement et des ports de communication (UART, I2C, I2S, CAN)</td><td>robot de chirurgie médicale, moniteur ECG, ascenseur</td></tr>
+<tr><td>DSP</td><td>intégration du bloc de traitement de signal</td><td>scanner, radar</td></tr>
+<tr><td>FPGA</td><td>exécution rapide : parallèle, par implémentation matérielle</td><td>scanner, IRM, caméra de reconnaissance faciale</td></tr>
+</table></div>
+<p>Critères de choix, trois parmi :</p>
+<ul>
+<li>la vitesse d'exécution ;</li>
+<li>la consommation ;</li>
+<li>la disponibilité des ports de communication ;</li>
+<li>la robustesse ;</li>
+<li>le coût de développement.</li>
+</ul>
+</details>
+
+<p class="exo">23. Rôle de : PWM, watchdog, timer, UART, pile. Une PWM vaut \(+E\) pendant \(\alpha T\) et \(-E\) le reste de la période : que vaut sa moyenne pour \(\alpha = 0{,}8\) ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>D'après la correction faite en classe :</p>
+<ul>
+<li>PWM : générateur de signaux avec des impulsions de largeur variable.</li>
+<li>Watchdog : chien de garde, circuit de réinitialisation automatique du microcontrôleur en cas de blocage.</li>
+<li>Timer : génère des temporisations programmables.</li>
+<li>UART : circuit de transmission asynchrone.</li>
+<li>Pile (stack) : zone mémoire LIFO (Last In, First Out) pour stocker temporairement les données et les arguments des fonctions.</li>
+</ul>
+<p>Moyenne de la PWM :</p>
+\[\langle u \rangle = \alpha E - (1 - \alpha) E = (2\alpha - 1) E\]
+\[\langle u \rangle = (2 \times 0{,}8 - 1) E\]
+\[\langle u \rangle = 0{,}6\,E\]
+</details>
+
+<p class="exo">24. Une boucle de 20 instructions, chacune avec une donnée. Combien de cycles de bus en Von Neumann, en Harvard (modèle du cours) ? Pourquoi cette différence ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Von Neumann : \(2N = 40\) cycles. Harvard : \(N + 1 = 21\) cycles.</p>
+<p>En Harvard, la donnée de l'instruction \(k\) passe sur le bus des données pendant que l'instruction \(k + 1\) arrive sur le bus du programme. En Von Neumann, tout fait la queue sur le même bus.</p>
+</details>
+
+<p class="exo">25. Compare la gestion des entrées-sorties par scrutation ou interruption et par DMA. Laquelle pour un bouton ? Pour un ECG à 2 000 échantillons par seconde ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Scrutation ou interruption : chaque donnée passe par le CPU, simple, mais le CPU attend (scrutation) ou est dérangé à chaque donnée (interruption).</p>
+<p>DMA : la donnée va directement en mémoire, le CPU reste libre ; configuration plus lourde.</p>
+<p>Bouton : une interruption. ECG rapide : le DMA.</p>
+</details>
+
+<p class="exo">26. Dans le schéma du PIC, quel bloc garde le programme ? Les variables ? Un réglage à garder sans alimentation ? L'adresse de la prochaine instruction ? Les adresses de retour ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<ul>
+<li>Le programme : Program Memory (flash).</li>
+<li>Les variables : Data Memory (RAM).</li>
+<li>Un réglage à garder : Data EEPROM.</li>
+<li>La prochaine instruction : Program Counter.</li>
+<li>Les adresses de retour : la pile (16 niveaux).</li>
+</ul>
+<p>Deux mémoires séparées : Harvard. 83 instructions : RISC.</p>
+</details>
+
+<p class="exo">27. Une boucle principale dure 40 ms sans interruption. Une interruption arrive toutes les 8 ms, bloquée pendant sa routine. a) Durée maximale de la routine ? b) La routine dure 2 ms : durée moyenne de la boucle ? c) Que se passe-t-il si la routine dure 9 ms ? d) Et si, en plus, elle réarme les interruptions ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>a) La routine doit finir avant l'interruption suivante : \(t_{max} = T = 8\) ms.</p>
+<p>b) La boucle n'avance que pendant \(1 - 2/8 = 75\ \%\) du temps :</p>
+\[t_{boucle} = \frac{t_0}{1 - t / T}\]
+\[t_{boucle} = \frac{40}{1 - 2 / 8}\]
+\[t_{boucle} \approx 53{,}3\ \text{ms}\]
+<p>c) Les demandes arrivent pendant la routine : elles attendent, le retard s'accumule, des interruptions sont perdues, et la boucle ne s'exécute plus.</p>
+<p>d) Les routines s'imbriquent, chacune laisse son contexte sur la pile, qui déborde : le programme plante.</p>
+</details>
+
+<h2 id="partie-5">Partie 5 : le pacemaker (projet)</h2>
+<p>Le projet est surtout un travail pratique, mais il utilise exactement les notions de l'examen : ADC, timer, interruption, watchdog.</p>
+
+<p class="exo">28. Que veut dire VVI ? Pourquoi est-ce le mode de la maquette ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>V : ventricule stimulé. V : ventricule détecté. I : stimulation inhibée quand un battement est détecté.</p>
+<p>La maquette stimule si rien n'est détecté pendant l'intervalle et s'inhibe sinon, sur une seule voie.</p>
+</details>
+
+<p class="exo">29. Deux ondes R sont détectées à 3 790 ms et 4 650 ms. Fréquence cardiaque ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+\[RR = 4\,650 - 3\,790 = 860\ \text{ms}\]
+\[f_C = \frac{60\,000}{RR}\]
+\[f_C = \frac{60\,000}{860}\]
+\[f_C \approx 69{,}8\ \text{bpm}\]
+</details>
+
+<p class="exo">30. Fréquence cible 48 bpm. Au bout de combien de temps sans battement la maquette stimule-t-elle ? Que fait-elle si un battement arrive avant ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+\[T_{ech} = \frac{60\,000}{f}\]
+\[T_{ech} = \frac{60\,000}{48}\]
+\[T_{ech} = 1\,250\ \text{ms}\]
+<p>Si un battement arrive avant, elle ne stimule pas et remet le timer de stimulation à zéro (<code>timerWrite(timer, 0)</code>) : l'intervalle repart de ce battement.</p>
+</details>
+
+<p class="exo">31. Pourquoi une période réfractaire après chaque détection ? Où remettre le watchdog à zéro ?</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>Sans elle, une onde R bruitée ou à deux sommets franchit le seuil deux fois : un battement compté double, une fréquence fausse.</p>
+<p>Le watchdog se remet à zéro une fois par tour de <code>loop()</code>, jamais dans une interruption : une interruption de timer continue d'arriver quand la boucle est bloquée, et le watchdog ne verrait rien.</p>
+</details>
+
+<h2 id="pieges">Les pièges</h2>
 <ul>
 <li>Oublier <code>client.setCallback(callback)</code> ou <code>client.loop()</code> : aucun message reçu n'est traité.</li>
 <li>S'abonner dans <code>setup()</code> seulement : l'abonnement est perdu à la première reconnexion. On s'abonne dans <code>reconnect()</code>.</li>
@@ -401,6 +761,13 @@ void loop() {
 <li>Mettre <code>delay()</code> dans <code>loop()</code> : tout est bloqué, on mesure l'intervalle avec <code>millis()</code>.</li>
 <li>Un capteur analogique sur l'ADC2 avec le Wi-Fi, ou une LED sur GPIO 34 à 39 (entrées seules).</li>
 <li>Deux cartes avec le même Client ID sur un broker public : elles se déconnectent l'une l'autre.</li>
+<li>Lire S3 S2 S1 à l'envers : S1 est le bit de <strong>poids faible</strong> (111 = 7, 011 = 3).</li>
+<li>Oublier l'attente après <code>selectSensor()</code> : la première lecture garde un peu du capteur précédent.</li>
+<li>Diviser sans tester \(V_A \le V^+\) dans <code>rsensor()</code> : résistance négative ou division par zéro.</li>
+<li>Mettre l'acquisition ou un <code>Serial.print</code> dans une interruption ; oublier <code>volatile</code> sur le drapeau.</li>
+<li>Confondre la valeur d'alarme et la période : alarme = période / durée d'un pas (1 000 000 pas de 1 µs pour 1 s).</li>
+<li>Remettre le watchdog à zéro dans une interruption : il ne voit plus un blocage de la boucle.</li>
+<li>Confondre Harvard (deux mémoires) et RISC (jeu d'instructions réduit) : ce sont deux questions différentes, un PIC est les deux.</li>
 </ul>
 
 <div id="par-chapitre"></div>

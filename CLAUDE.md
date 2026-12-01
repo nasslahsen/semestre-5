@@ -31,6 +31,8 @@ commun/                    système de design partagé (ne pas copier dans les m
                            mode « cadre » quand l'exercice s'ouvre par-dessus une page de chapitre
   jeu/dessin.js, outils.js dessins des niveaux (D) et outils (E)
   vendor/katex/            KaTeX 0.16.11, servi localement
+  vendor/three/            three.js r149 (UMD), servi localement : vues 3D des éléments mécaniques (modules/robotique/meca/3d.js,
+                           M3D : pièces, coupe, éclaté, rotation au doigt, toucher une pièce pour la nommer ; repris par outils/regrouper.js)
 modules/<id>/              un dossier par module actif
   module.js                documents reçus, chapitres (avec `ligne`), niveaux, sections, pages de cours
   index.html               carte des chapitres d'un sous-module (index.html?sm=<sous-module>), espace TD (&vue=td)
@@ -54,6 +56,9 @@ modules/<id>/              un dossier par module actif
   court/chapitre-<n>.html  version courte d'un chapitre (demandée par l'utilisatrice) : l'essentiel sans chiffres de marché ni
                            historique détaillé, schémas repris, puis 6 à 10 questions d'examen à réponse cachée ; `court: [ids]`
                            de module.js ajoute l'accès « Version courte » sous le titre de la page du chapitre
+  questions.js             « Teste-toi » (demandé par l'utilisatrice) : en fin de page de chapitre, une grande section repliée avec
+                           toutes les questions du chapitre, chaque réponse cachée derrière « Voir la réponse » ; `questions: true`
+                           de module.js, QUESTIONS[<chapitre>] = [[question, [ligne de réponse, …]]], tout tiré des pages de cours
   audio/                   podcasts des chapitres (m4a, AAC mono 64 kb/s) : `podcasts[<chapitre>]` de module.js, lecteur sous le titre
   liens-cours.js           pour chaque étape de chaque niveau, la section du cours qui l'explique (généré)
   sources/                 PDF du cours (jamais commités ni publiés, voir .gitignore)
@@ -254,7 +259,8 @@ notion quand elle est seule dans sa section, ou quand elle est la première et q
 Pas de phrase qui redit une étiquette (« Version courte : … » sous « Version courte »), ni de bloc qui redit le titre juste au-dessus.
 
 Une page par notion, pour relire. Structure classique (vérifiée par `tests/static-check.js` sauf `pagesLibres`) :
-titre, `chapeau` (la situation qui rend la notion nécessaire), **Intuition**, au moins une figure
+titre, `chapeau` (une ou deux phrases qui disent directement ce que couvre la section : pas de mise en situation ni de
+question d'accroche, demandé par l'utilisatrice pour que la lecture reste fluide), **Intuition**, au moins une figure
 (`<div id="fig-...">`), **Formalisation**, **Exemple**, **Formules clés**. Un rappel de prérequis va sur la page,
 sous « Rappel : ... ». Pas de section de questions : l'entraînement est dans le jeu.
 
@@ -269,12 +275,16 @@ vérifier en capture. Un classement (une racine, un parent par bloc) devient de 
 Figures (`figures/<page>.js`, bibliothèque `RM` de `commun/js/lib.js`) : `R.figure(id, {largeur, hauteur, titre, essai})`
 crée le dessin et ses panneaux ; `R.plan`, `R.grille` (quadrillage plein), `R.vue3D` avec `R.orbite` et
 `R.basculeOrbite`, `R.curseur`, `R.bouton`, `R.bascule`, `R.etapes`, `R.poignee`, `R.rendre(zone, tex)` pour les
-formules en direct. Chaque figure a son texte « Essaie : … Observe : … ». Format large conseillé (960 × 540).
+formules en direct. Pas de texte « Essaie : … Observe : … » sous les figures (retiré à la demande de l'utilisatrice :
+il prenait de la place sans aider) ; `R.figure` ignore `essai`. Format large conseillé (960 × 540).
 
-**Règle permanente : une figure tient sur un écran.** `R.figure` pose le dessin à gauche, le texte « Essaie / Observe »
-et les commandes à droite, sur toute la largeur de la colonne (la même que le texte, les tableaux et les blocs « Jouer » : mêmes bords gauche et droit) ; le bloc entier tient sous la barre, sans défilement (le dessin se
-réduit). Les nombres en direct (`f.direct`) vont sous le dessin (`directCote: true` pour les mettre à droite) ; une
-ligne trop large est réduite, au plus de 30 % : au-delà, la couper en plusieurs lignes. Peu de commandes, noms de
+**Règle permanente : une figure tient sur un écran.** `R.figure` pose le dessin à gauche, les commandes à droite, sur toute la largeur de la colonne (la même que le texte, les tableaux et les blocs « Jouer » : mêmes bords gauche et droit) ; le bloc entier tient sous la barre, sans défilement (le dessin se
+réduit). Le texte et les nombres en direct (`f.direct`) vont sous le dessin, en taille normale (demandé par l'utilisatrice : à
+droite, il se comprime) ; `directCote: true` seulement par exception. Pas de colonne de droite à moitié vide : une figure
+sans commandes, ou dont les commandes ne sont que des boutons (étapes, recommencer), devient un seul bloc centré (dessin,
+boutons sur une ligne, texte), largeur plafonnée ; curseurs et bascules restent à droite. Des espacements réguliers dans
+le dessin (mêmes marges entre les blocs et jusqu'au cadre). Une ligne de formule trop large est réduite, au plus de 30 % :
+au-delà, la couper en plusieurs lignes. Peu de commandes, noms de
 curseur courts (sur une ligne), étiquettes du dessin d'au moins 16 dans le viewBox. Vérifier avec
 `node tests/navigateur/ecran.js <id>` aux deux tailles d'écran.
 

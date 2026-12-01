@@ -285,11 +285,38 @@ tous["circuit-ris-pis"] = async (a) => {
   await trier(a, grille(2, 20, 14, 640, 60, 10), (k) => [175 + 330 * k, 435], [0, 1, 0, 1, 0, 1, 0, 1]); await a.suite();
   await a.choix(0); await a.suite();
 };
+tous["circuit-bloc"] = async (a) => {
+  await ordre(a, (i) => cinq([3, 1, 4, 0, 2][i]), [0, 1, 2, 3, 4]); await a.suite();
+  await a.choix(1); await a.suite();
+  await trier(a, grille(2, 20, 20, 640, 74, 12), (k) => [175 + 330 * k, 430], [0, 1, 0, 1, 0, 1]); await a.suite();
+  await a.choix(1); await a.suite();
+};
+tous["circuit-sang"] = async (a) => {
+  await ordre(a, (i) => cinq([1, 4, 0, 3, 2][i]), [0, 1, 2, 3, 4]); await a.suite();
+  await ordre(a, (i) => cinq([2, 0, 3, 4, 1][i]), [0, 1, 2, 3, 4]); await a.suite();
+  await trier(a, grille(2, 20, 30, 640, 90, 16), (k) => [175 + 330 * k, 420], [0, 1, 0, 1]); await a.suite();
+  await paires(a, (i) => [135, 64 + 92 * i], (k) => [495, 64 + 92 * k], [2, 5, 0, 4, 3, 1]); await a.suite();
+};
+tous["parc-dm"] = async (a) => {
+  await trier(a, grille(2, 20, 14, 640, 60, 10), (k) => [175 + 330 * k, 435], [0, 1, 0, 1, 0, 1, 0, 1]); await a.suite();
+  await a.choix(0); await a.suite();
+  await paires(a, (i) => [210, 115 + 180 * i], (k) => [555, 115 + 180 * k], [1, 2, 0]); await a.suite();
+  await a.choix(0); await a.suite();
+};
+tous["tracabilite-dm"] = async (a) => {
+  await paires(a, (i) => [140, 115 + 170 * i], (k) => [490, 115 + 170 * k], [1, 2, 0]); await a.suite();
+  await ordre(a, (i) => [[515, 385], [165, 115], [165, 385], [515, 115]][i], [1, 3, 2, 0]); await a.suite();
+  await trier(a, grille(1, 20, 14, 640, 50, 8), (k) => [175 + 330 * k, 440], [0, 1, 0, 0, 0]); await a.suite();
+  await a.choix(2); await a.suite();
+  await a.choix(0); await a.suite();
+};
 tous["revision-circuits"] = async (a) => {
   await a.svg([606, 309]); await a.suite();
   await a.nombres([0.75]); await a.choix(1); await a.suite();
   await a.choix(0); await a.suite();
   await a.choix(0); await a.suite();
+  await a.choix(1); await a.suite();
+  await a.choix(1); await a.suite();
   await a.choix(1); await a.suite();
 };
 tous["boss-circuits"] = async (a) => {
@@ -412,21 +439,93 @@ tous["boss-risque"] = async (a) => {
   await a.choix(0); await a.suite();
 };
 
+/* ---------- Chapitre 7 du cours SIS (id 19) : gouvernance, audit et benchmarking ---------- */
+const bacs2 = (y) => (k) => [175 + 330 * k, y];
+const bacs3 = (k) => [115 + 225 * k, 410];
+tous["projet-chimio"] = async (a) => {
+  await trier(a, grille(2, 20, 20, 640, 74, 12), bacs2(430), [0, 1, 0, 1, 0, 1]); await a.suite();
+  await ordre(a, (i) => cinq([4, 2, 0, 3, 1][i]), [0, 1, 2, 3, 4]); await a.suite();
+  await trier(a, grille(3, 10, 30, 660, 80, 12), bacs3, [0, 1, 2, 0, 1, 2]); await a.suite();
+  await a.choix(1); await a.suite();
+};
+tous.decideurs = async (a) => {
+  await paires(a, (i) => [155, 64 + 92 * i], (k) => [510, 64 + 92 * k], [2, 0, 4, 5, 3, 1]); await a.suite();
+  await trier(a, grille(2, 20, 20, 640, 74, 12), bacs2(430), [0, 1, 0, 0, 1, 0]); await a.suite();
+  await a.choix(1); await a.suite();
+};
+tous["cycle-decision"] = async (a) => {
+  await ordre(a, (i) => cinq([2, 4, 1, 0, 3][i]), [0, 1, 2, 3, 4]); await a.suite();
+  await paires(a, (i) => [165, 75 + 110 * i], (k) => [515, 75 + 110 * k], [2, 4, 0, 3, 1]); await a.suite();
+  await a.choix(2); await a.suite();
+  await a.choix(0); await a.suite();
+  await a.choix(1); await a.suite();
+};
+tous["cout-complet"] = async (a) => {
+  await trier(a, grille(2, 20, 14, 640, 60, 10), bacs2(435), [0, 1, 0, 1, 0, 1, 0, 1]); await a.suite();
+  await a.choix(1); await a.suite();
+  await a.nombres([11.1]); await a.suite();
+  await a.choix(0); await a.suite();
+};
+tous["audit-exigences"] = async (a) => {
+  await a.choix(0); await a.suite();
+  await paires(a, (i) => [160, 75 + 110 * i], (k) => [510, 75 + 110 * k], [2, 4, 1, 0, 3]); await a.suite();
+  await a.choix(1); await a.suite();
+  await paires(a, (i) => [210, 110 + 180 * i], (k) => [555, 110 + 180 * k], [1, 2, 0]); await a.suite();
+};
+tous["moments-audit"] = async (a) => {
+  await trier(a, grille(3, 10, 30, 660, 80, 12), bacs3, [0, 1, 2, 0, 1, 2]); await a.suite();
+  await a.choix(1); await a.suite();
+  await a.choix(1); await a.suite();
+  await paires(a, (i) => [200, 85 + 130 * i], (k) => [545, 85 + 130 * k], [2, 3, 0, 1]); await a.suite();
+};
+tous["methode-comparaison"] = async (a) => {
+  await ordre(a, (i) => cinq([3, 0, 4, 1, 2][i]), [0, 1, 2, 3, 4]); await a.suite();
+  await a.choix(1); await a.suite();
+  await a.choix(1); await a.suite();
+  await paires(a, (i) => [145, 115 + 170 * i], (k) => [490, 115 + 170 * k], [2, 0, 1]); await a.suite();
+  await a.choix(0); await a.suite();
+};
+tous.sensibilite = async (a) => {
+  await a.nombres([3.4]); await a.suite();
+  await a.nombres([3.4]); await a.choix(2); await a.suite();
+  await a.nombres([3.3, 3.5]); await a.suite();
+  await a.choix(1); await a.suite();
+  await a.choix(1); await a.suite();
+};
+tous["pieges-benchmarking"] = async (a) => {
+  await paires(a, (i) => [202.5, 68 + 110 * i], (k) => [542.5, 68 + 110 * k], [2, 4, 3, 0, 1]); await a.suite();
+  await a.choix(0); await a.suite();
+  await trier(a, grille(3, 10, 30, 660, 80, 12), bacs3, [0, 1, 2, 0, 1, 2]); await a.suite();
+  await a.choix(1); await a.suite();
+};
+tous["revision-gouvernance"] = async (a) => {
+  await a.choix(1); await a.suite();
+  await a.nombres([3.75]); await a.suite();
+  await a.choix(0); await a.suite();
+  await a.choix(1); await a.suite();
+  await a.choix(1); await a.suite();
+};
+tous["boss-gouvernance"] = async (a) => {
+  await a.choix(1); await a.suite();
+  await a.nombres([3.75, 3.5]); await a.suite();
+  await trier(a, grille(2, 20, 20, 640, 74, 12), bacs2(430), [0, 1, 0, 0, 1, 0]); await a.suite();
+  await a.choix(0); await a.suite();
+};
+
 /* ---------- TD 1 : centre d'oncologie du CHU Atlas ---------- */
 tous["td1-amdec"] = async (a) => {
-  await a.nombres([270]); await a.suite();
+  await a.nombres([150]); await a.suite();
+  await a.choix(0); await a.suite();
+  await ordre(a, (i) => cinq([3, 0, 4, 2, 1][i]), [0, 1, 2, 3, 4]); await a.suite();
   await a.choix(1); await a.suite();
-  for (const y of [133, 195, 319, 381]) await a.svg([340, y]);
-  await a.suite();
-  await a.choix(2); await a.suite();
   await paires(a, (i) => [145, 130 + 170 * i], (k) => [490, 130 + 170 * k], [1, 2, 0]); await a.suite();
   await a.choix(0); await a.suite();
 };
 tous["td1-offres"] = async (a) => {
   await trier(a, grille(2, 20, 20, 640, 84, 14), (k) => [120 + 220 * k, 460], [0, 1, 2, 1, 0]); await a.suite();
   await a.choix(2); await a.suite();
-  await a.nombres([2.85]); await a.suite();
-  await a.nombres([3.35, 3.4]); await a.suite();
+  await a.nombres([3.5]); await a.suite();
+  await a.nombres([3.55, 3.55]); await a.suite();
   await a.choix(0); await a.suite();
   await a.choix(1); await a.suite();
 };
@@ -441,15 +540,245 @@ tous["revision-td1"] = async (a) => {
   await a.nombres([120]); await a.suite();
   await a.nombres([48]); await a.suite();
   await a.choix(1); await a.suite();
-  await a.nombres([2.9, 3.7]); await a.suite();
+  await a.nombres([3.4, 3.6]); await a.suite();
   await a.choix(2); await a.suite();
 };
 tous["boss-td1"] = async (a) => {
-  await a.nombres([90]); await a.suite();
+  await a.nombres([64]); await a.suite();
   await a.choix(2); await a.suite();
   await paires(a, (i) => [180, 95 + 130 * i], (k) => [530, 95 + 130 * k], [2, 3, 0, 1]); await a.suite();
-  await a.nombres([2.8]); await a.suite();
+  await a.nombres([3.35]); await a.suite();
   await a.choix(1); await a.suite();
+};
+
+/* ---------- Sécurité des réseaux, séances 2 et 3 (chapitres 12 à 18) : dispositions SIS.ranger, associer, ordonner ---------- */
+const dispo = {
+  carte: grille(2, 20, 20, 640, 80, 14),
+  bac: (nb) => (k) => nb === 2 ? [175 + 330 * k, 475] : [118 + 222 * k, 475],
+  noeud: (i) => [175 + 330 * (i % 2), 75 + 124 * Math.floor(i / 2)]
+};
+const ranger = (a, bacs, nb) => trier(a, dispo.carte, dispo.bac(nb || 2), bacs);
+const associer = (a, bon) => paires(a, (i) => [175, 75 + 110 * i], (k) => [525, 75 + 110 * k], bon);
+const ordonner = (a, liste) => ordre(a, dispo.noeud, liste);
+const choix = async (a, ...ks) => { for (const k of ks) { await a.choix(k); await a.suite(); } };
+
+tous["kill-chain-attack"] = async (a) => {
+  await ordonner(a, [1, 4, 3, 6, 0, 5, 2]); await a.suite();
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await choix(a, 1, 2);
+};
+tous.reconnaissance = async (a) => {
+  await ranger(a, [0, 1, 0, 1, 0, 1]); await a.suite();
+  await choix(a, 0, 1);
+};
+tous.nmap = async (a) => {
+  await associer(a, [2, 0, 3, 1]); await a.suite();
+  await choix(a, 2);
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await choix(a, 1);
+};
+tous["revision-attaque"] = async (a) => {
+  await choix(a, 0);
+  await ranger(a, [1, 0, 1, 0]); await a.suite();
+  await choix(a, 1, 1);
+};
+tous["boss-attaque"] = async (a) => {
+  await ordonner(a, [1, 3, 2, 0]); await a.suite();
+  await a.nombres([3]); await a.suite();
+  await choix(a, 2, 0);
+};
+tous["osi-tcpip"] = async (a) => {
+  await ordonner(a, [1, 6, 3, 5, 0, 2, 4]); await a.suite();
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await ranger(a, [0, 1, 2, 0, 1, 2], 3); await a.suite();
+  await choix(a, 0);
+};
+tous["encapsulation-ip"] = async (a) => {
+  await ordonner(a, [2, 3, 0, 1]); await a.suite();
+  await choix(a, 2);
+  await a.nombres([4.3]); await a.suite();
+  await ranger(a, [0, 1, 0, 1, 1, 0]); await a.suite();
+};
+tous["ports-protocoles"] = async (a) => {
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await a.nombres([22, 25, 80]); await a.suite();
+  await ranger(a, [0, 1, 2, 0, 1, 2], 3); await a.suite();
+  await choix(a, 1);
+};
+tous["equipements-reseau"] = async (a) => {
+  await associer(a, [2, 0, 3, 1]); await a.suite();
+  await ranger(a, [0, 1, 1, 0, 1, 0]); await a.suite();
+  await choix(a, 2);
+};
+tous["revision-reseaux"] = async (a) => {
+  await ranger(a, [0, 1, 2, 0, 1, 2], 3); await a.suite();
+  await a.nombres([128]); await a.suite();
+  await choix(a, 1, 1);
+};
+tous["boss-reseaux"] = async (a) => {
+  await ordonner(a, [2, 4, 0, 3, 1]); await a.suite();
+  await choix(a, 1, 2);
+};
+tous["vuln-equipements"] = async (a) => {
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await ranger(a, [0, 1, 0, 1, 0, 1]); await a.suite();
+  await choix(a, 1, 1);
+};
+tous["arp-spoofing"] = async (a) => {
+  await ordonner(a, [1, 0, 3, 2]); await a.suite();
+  await choix(a, 1, 2);
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+};
+tous["icmp-flood"] = async (a) => {
+  await ranger(a, [0, 1, 0, 1]); await a.suite();
+  await choix(a, 0);
+  await a.nombres([20]); await a.suite();
+  await choix(a, 2);
+};
+tous["revision-couches23"] = async (a) => {
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await choix(a, 1, 2, 1);
+};
+tous["boss-couches23"] = async (a) => {
+  await ordonner(a, [1, 2, 3, 0]); await a.suite();
+  await ranger(a, [0, 0, 0, 1, 0, 1]); await a.suite();
+  await choix(a, 2);
+};
+tous["ports-vulnerables"] = async (a) => {
+  await associer(a, [2, 0, 1, 4, 3]); await a.suite();
+  await choix(a, 1);
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await choix(a, 0);
+};
+tous["dns-empoisonnement"] = async (a) => {
+  await ordonner(a, [1, 0, 2, 3]); await a.suite();
+  await choix(a, 2, 1);
+  await ranger(a, [0, 1, 0, 1, 1]); await a.suite();
+};
+tous["zero-day"] = async (a) => {
+  await ordonner(a, [2, 0, 1]); await a.suite();
+  await ranger(a, [0, 1, 0, 1]); await a.suite();
+  await choix(a, 1, 0);
+};
+tous["wifi-telemaintenance"] = async (a) => {
+  await ranger(a, [0, 1, 0, 1]); await a.suite();
+  await ordonner(a, [1, 3, 0, 2]); await a.suite();
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await choix(a, 2);
+};
+tous["autres-menaces"] = async (a) => {
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await ranger(a, [0, 1, 0, 1, 0]); await a.suite();
+  await choix(a, 1);
+};
+tous["revision-couches47"] = async (a) => {
+  await associer(a, [2, 3, 1, 0]); await a.suite();
+  await choix(a, 2, 1, 0);
+};
+tous["boss-couches47"] = async (a) => {
+  await choix(a, 2);
+  await ordonner(a, [1, 3, 0, 2]); await a.suite();
+  await ranger(a, [0, 0, 0, 1, 1, 0]); await a.suite();
+  await choix(a, 1);
+};
+tous["conception-securisee"] = async (a) => {
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await choix(a, 1);
+  await a.jetons(["p", "s"]); await a.suite();
+};
+tous.vlan = async (a) => {
+  await choix(a, 0);
+  await ranger(a, [0, 1, 0, 1]); await a.suite();
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await choix(a, 2);
+};
+tous.dmz = async (a) => {
+  await ranger(a, [1, 2, 1, 2, 1, 0], 3); await a.suite();
+  await a.nombres([1]); await a.suite();
+  await choix(a, 1);
+};
+tous["regles-cloisonnement"] = async (a) => {
+  await choix(a, 2);
+  await associer(a, [2, 0, 3, 1]); await a.suite();
+  await choix(a, 0);
+};
+tous["revision-cloisonnement"] = async (a) => {
+  await ranger(a, [0, 1, 0, 1]); await a.suite();
+  await choix(a, 1, 0);
+};
+tous["boss-cloisonnement"] = async (a) => {
+  await ordonner(a, [1, 3, 0, 2]); await a.suite();
+  await ranger(a, [1, 0, 2, 1, 2], 3); await a.suite();
+  await choix(a, 2);
+};
+tous["defense-couches"] = async (a) => {
+  await associer(a, [2, 3, 1, 0]); await a.suite();
+  await choix(a, 1, 2);
+};
+tous["vpn-ipsec"] = async (a) => {
+  await choix(a, 1);
+  await associer(a, [1, 2, 0]); await a.suite();
+  await ranger(a, [0, 1, 0, 2], 3); await a.suite();
+  await choix(a, 1);
+};
+tous["sdwan-tritiers"] = async (a) => {
+  await choix(a, 0);
+  await associer(a, [1, 2, 3, 0]); await a.suite();
+  await ranger(a, [0, 1, 2, 0, 1, 2], 3); await a.suite();
+  await choix(a, 1);
+};
+tous["zero-trust"] = async (a) => {
+  await choix(a, 1);
+  await associer(a, [1, 3, 2, 0]); await a.suite();
+  await ranger(a, [0, 1, 2], 3); await a.suite();
+  await choix(a, 1);
+};
+tous.purdue = async (a) => {
+  await ordonner(a, [1, 5, 3, 6, 0, 4, 2]); await a.suite();
+  await ranger(a, [0, 1, 0, 1, 1, 0]); await a.suite();
+  await choix(a, 2);
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+};
+tous["revision-architectures"] = async (a) => {
+  await associer(a, [2, 3, 1, 0]); await a.suite();
+  await choix(a, 2);
+  await ranger(a, [0, 0, 1, 0, 1, 0]); await a.suite();
+};
+tous["boss-architectures"] = async (a) => {
+  await ranger(a, [0, 1, 2, 0, 1, 2], 3); await a.suite();
+  await choix(a, 1, 1);
+};
+tous["gestion-centralisee"] = async (a) => {
+  await ranger(a, [0, 0, 1, 0, 0, 1]); await a.suite();
+  await choix(a, 0, 0);
+};
+tous["politiques-admin"] = async (a) => {
+  await ranger(a, [0, 1, 0, 1, 0, 1]); await a.suite();
+  await associer(a, [2, 4, 0, 1, 3]); await a.suite();
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await choix(a, 1);
+};
+tous["vigilance-gestion"] = async (a) => {
+  await associer(a, [2, 3, 1, 0]); await a.suite();
+  await choix(a, 1, 1);
+};
+tous.disponibilite = async (a) => {
+  await associer(a, [2, 3, 1, 0]); await a.suite();
+  await choix(a, 1, 2);
+};
+tous["spof-redondance"] = async (a) => {
+  await ranger(a, [0, 1, 2, 1, 0, 2], 3); await a.suite();
+  await choix(a, 1, 0);
+  await a.nombres([3]); await a.suite();
+};
+tous["revision-gestion"] = async (a) => {
+  await ranger(a, [1, 0, 1, 0, 1, 0]); await a.suite();
+  await choix(a, 2, 0);
+};
+tous["boss-gestion"] = async (a) => {
+  await associer(a, [2, 3, 0, 1]); await a.suite();
+  await ordonner(a, [1, 3, 0, 2]); await a.suite();
+  await choix(a, 2);
 };
 
 module.exports = tous;

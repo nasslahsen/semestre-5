@@ -384,7 +384,7 @@
 
   // Monte une figure dans <div class="fig" id="..."> : renvoie {svg, reglages, direct, essai}.
   // o.directCote : les nombres en direct vont dans la colonne de droite (figures à deux dessins).
-  // Mise en page (cours.css) : le dessin à gauche, à droite le texte « Essaie / Observe », les commandes et les nombres
+  // Mise en page (cours.css) : le dessin à gauche, à droite les commandes et les nombres
   // en direct ; le bloc entier tient dans la hauteur de l'écran sous la barre (dessin réduit si besoin).
   function figure(id, o) {
     var racine = typeof id === "string" ? document.getElementById(id) : id;
@@ -399,14 +399,17 @@
       zd.appendChild(s);
       svgs.push(s);
     });
-    var essai = h("p", { "class": "essai" }, o.essai || "", cote);
+    // le texte « Essaie / Observe » (o.essai) n'est plus affiché (demandé par l'utilisatrice : il prenait de la place sans aider) ;
+    // le paragraphe reste pour les messages d'erreur (vue 3D sans WebGL)
+    var essai = h("p", { "class": "essai" }, "", cote);
     var reglages = h("div", { "class": "reglages" }, undefined, cote);
     // nombres en direct : sous le dessin, comme la bande de l'écran de niveau ; le dessin se réduit pour leur faire place
     var direct = h("div", { "class": "direct", "aria-live": "polite" }, undefined, o.directCote ? cote : zd);
-    if (!o.essai) essai.style.display = "none";
+    essai.style.display = "none";
     if (o.direct === false) direct.style.display = "none";
     function ajuster() {
-      var dh = direct.parentNode === zd && direct.offsetHeight ? direct.offsetHeight + 12 : 0;
+      var dh = (direct.parentNode === zd && direct.offsetHeight ? direct.offsetHeight + 12 : 0) +
+        (reglages.parentNode === zd && reglages.offsetHeight ? reglages.offsetHeight + 12 : 0);
       svgs.forEach(function (s, i) {
         var hmax = "calc((var(--h-fig) - " + dh + "px - " + 12 * (svgs.length - 1) + "px) / " + svgs.length + ")";
         s.style.maxHeight = hmax;
@@ -426,18 +429,36 @@
     }
     if (global.MutationObserver) new global.MutationObserver(function () { if (!attente) { attente = true; requestAnimationFrame(serrer); } })
       .observe(direct, { childList: true, subtree: true, characterData: true });
+    // les polices des formules arrivent après le premier rendu et élargissent les lignes : on revérifie une fois chargées
+    if (global.document && document.fonts && document.fonts.ready) document.fonts.ready.then(function () { requestAnimationFrame(serrer); });
+    if (global.addEventListener) global.addEventListener("load", function () { requestAnimationFrame(serrer); });
+    // une figure sans rien à droite prend toute la largeur : vérifié dès que ses commandes sont posées (juste après ce
+    // montage), puis à chaque commande ajoutée ou retirée, sans attendre la fin du chargement de la page
+    // le texte en direct reste sous le dessin, en taille normale (demandé par l'utilisatrice : à droite, il se comprime) ;
+    // une figure sans commandes passe en une colonne, centrée, largeur plafonnée
+    // des commandes réduites à quelques boutons (étapes, recommencer) passent sous le dessin, au-dessus du texte :
+    // la figure devient un seul bloc centré, sans colonne de droite à moitié vide ; curseurs et bascules restent à droite
+    function ranger() {
+      var simple = reglages.childNodes.length && !reglages.querySelector("input, select, .curseur") && !o.directCote;
+      if (simple && reglages.parentNode === cote) { zd.insertBefore(reglages, direct.parentNode === zd ? direct : null); reglages.classList.add("sous"); ajuster(); }
+      rangerFigure(racine);
+    }
+    if (global.requestAnimationFrame) requestAnimationFrame(ranger);
+    setTimeout(ranger, 0);
+    if (global.MutationObserver) new global.MutationObserver(ranger).observe(cote, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
     return { racine: racine, svg: svgs[0], svgs: svgs, reglages: reglages, direct: direct, essai: essai, cote: cote };
   }
-  // Après le montage des figures : une figure sans rien à droite prend toute la largeur.
-  function rangerFigures() {
-    [].forEach.call(document.querySelectorAll(".fig"), function (f) {
-      var c = f.querySelector(".fig-cote");
-      if (!c) return;
-      var vide = [].every.call(c.children, function (x) { return x.style.display === "none" || !x.childNodes.length || getComputedStyle(x).display === "none"; });
-      f.classList.toggle("seule", vide);
-    });
+  function rangerFigure(f) {
+    var c = f.querySelector(".fig-cote");
+    if (!c) return;
+    var vide = [].every.call(c.children, function (x) { return x.style.display === "none" || !x.childNodes.length || getComputedStyle(x).display === "none"; });
+    f.classList.toggle("seule", vide);
   }
-  if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", rangerFigures);
+  function rangerFigures() { [].forEach.call(document.querySelectorAll(".fig"), rangerFigure); }
+  if (typeof window !== "undefined" && window.addEventListener) {
+    document.addEventListener("DOMContentLoaded", rangerFigures);
+    window.addEventListener("load", rangerFigures);
+  }
 
   function curseur(parent, o) {
     // nom court : nom, piste et valeur sur une seule ligne ; nom long : nom et valeur au-dessus de la piste
