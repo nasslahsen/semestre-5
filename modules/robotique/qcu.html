@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr" data-module="robotique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>QCU d'entraînement · Éléments mécaniques</title>
+<link rel="stylesheet" href="../../commun/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../commun/css/cours.css">
+<link rel="stylesheet" href="../../commun/css/barre.css">
+<script src="../../registre.js"></script>
+<script src="../../commun/js/plateforme.js"></script>
+<script src="module.js"></script>
+<style>
+  .qcu-modes { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 8px; }
+  .qcu-modes button, .qcu-refaire { min-height: 48px; padding: 0 18px; border: 1.5px solid #c9cdd6; border-radius: 12px; background: #fff; color: #15171f; font: 600 16px Inter, sans-serif; cursor: pointer; }
+  .qcu-modes button[aria-pressed="true"] { border-color: var(--jeu); background: var(--jeu-pale); color: var(--jeu-texte); }
+  .qcu-score { font: 600 17px Inter, sans-serif; margin: 14px 0 0; }
+  .qcu-score span { font-family: "JetBrains Mono", monospace; }
+  .qcu { border-top: 1.5px solid var(--trait, #e3e6ee); padding: 20px 0 22px; }
+  .qcu-num { color: #6b7080; font: 600 14px Inter, sans-serif; }
+  .qcu-q { margin: 4px 0 12px; font-size: 18px; }
+  .qcu-o { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .qcu-o button { min-height: 52px; padding: 10px 16px; text-align: left; border: 1.5px solid #c9cdd6; border-radius: 12px; background: #fff; color: #15171f; font: 500 17px Inter, sans-serif; cursor: pointer; }
+  .qcu-o button:disabled { cursor: default; }
+  .qcu-o button.juste { border-color: #12a26b; background: #e7f6ef; color: #0b6b47; font-weight: 600; }
+  .qcu-o button.faux { border-color: #e5484d; background: #fdecec; color: #b3262b; }
+  .qcu-c { margin-top: 14px; padding: 12px 18px; border-radius: 12px; background: #f6f7f9; }
+  .qcu-c .katex-display { margin: 4px 0 8px; }
+  .qcu-c p { margin: 6px 0; }
+  .qcu-verdict { font-weight: 700; }
+  .qcu-verdict.ok { color: #0b6b47; }
+  .qcu-verdict.ko { color: #b3262b; }
+  .qcu-fin { margin: 28px 0 10px; }
+</style>
+</head>
+<body>
+<header id="barre"></header>
+<main>
+<p class="etiquette">Éléments mécaniques en robotique</p>
+<h1>QCU d'entraînement</h1>
+<p class="chapeau">Des questions à une seule bonne réponse sur tout le support 1 à 4 du Pr. Oubrek, dont la moitié de calculs. Fais le calcul sur papier, puis touche ta réponse : la correction s'ouvre avec la formule, l'application numérique et le piège à éviter.</p>
+<div class="qcu-modes" role="group" aria-label="Choix des questions">
+  <button type="button" data-mode="tout" aria-pressed="true">Toutes les questions</button>
+  <button type="button" data-mode="calc" aria-pressed="false">Seulement les calculs</button>
+  <button type="button" data-mode="blanc" aria-pressed="false">Examen blanc : 20 au hasard</button>
+  <button type="button" data-mode="erreurs" aria-pressed="false">Mes erreurs</button>
+</div>
+<p class="qcu-score" id="score"></p>
+<div id="liste"></div>
+<div class="qcu-fin"><button type="button" class="qcu-refaire" id="refaire">Recommencer avec un nouvel ordre</button></div>
+</main>
+<script src="qcu-meca.js"></script>
+<script src="../../commun/vendor/katex/katex.min.js"></script>
+<script src="../../commun/vendor/katex/auto-render.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var P = PLATEFORME, mid = P.courant, M = P.module(mid), SM = "meca";
+  P.barre(document.getElementById("barre"), { carte: P.urlPlan(mid, SM) });
+  var b = String.fromCharCode(92);
+  function kat(el) { renderMathInElement(el, { delimiters: [{ left: b + "[", right: b + "]", display: true }, { left: b + "(", right: b + ")", display: false }], throwOnError: false }); }
+  var CLE = "s5-qcu-robotique-meca", etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || "{}") || {}; } catch (e) { etat = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
+  var secCh = {};
+  (M.sections || []).forEach(function (s) { secCh[s.id] = s.chapitre; });
+  var ordreCh = P.chapitresDe(mid, SM, "cours").map(function (c) { return c.id; });
+  function melange(t) { t = t.slice(); for (var i = t.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[k]; t[k] = x; } return t; }
+  var mode = "tout", repondues = 0, justes = 0, total = 0;
+  function score() {
+    var el = document.getElementById("score");
+    if (!total) { el.textContent = mode === "erreurs" ? "Aucune erreur enregistrée : rien à revoir pour l'instant." : ""; return; }
+    el.innerHTML = "Bonnes réponses : <span>" + justes + " / " + repondues + "</span>" + (repondues < total ? " · encore " + (total - repondues) : " · terminé");
+  }
+  function carte(q, num) {
+    var d = document.createElement("div");
+    d.className = "qcu";
+    var opts = melange(q.o.map(function (t, k) { return { t: t, juste: k === 0 }; }));
+    d.innerHTML = '<div class="qcu-num">Question ' + num + (q.calc ? " · calcul" : "") + '</div><p class="qcu-q">' + q.q + '</p><div class="qcu-o"></div>';
+    var zone = d.querySelector(".qcu-o");
+    opts.forEach(function (o) {
+      var bt = document.createElement("button");
+      bt.type = "button"; bt.innerHTML = o.t; bt._juste = o.juste;
+      bt.addEventListener("click", function () {
+        if (d._fait) return;
+        d._fait = true; repondues++;
+        if (o.juste) justes++;
+        Array.prototype.forEach.call(zone.children, function (x) { x.disabled = true; if (x._juste) x.classList.add("juste"); });
+        if (!o.juste) bt.classList.add("faux");
+        etat[q.id] = o.juste ? 1 : 0; garder();
+        var c = document.createElement("div");
+        c.className = "qcu-c";
+        c.innerHTML = '<p class="qcu-verdict ' + (o.juste ? "ok" : "ko") + '">' + (o.juste ? "Juste." : "Faux. Bonne réponse : " + q.o[0] + ".") + "</p>" +
+          q.c.map(function (l) { return /^\\\[/.test(l) ? l : "<p>" + l + "</p>"; }).join("") +
+          '<p><a href="' + P.urlSection(mid, q.s) + '">Revoir dans le cours</a></p>';
+        d.appendChild(c); kat(c); score();
+      });
+      zone.appendChild(bt);
+    });
+    kat(d);
+    return d;
+  }
+  function afficher() {
+    var liste = document.getElementById("liste");
+    liste.innerHTML = ""; repondues = 0; justes = 0;
+    var qs = QCU.slice();
+    if (mode === "calc") qs = qs.filter(function (q) { return q.calc; });
+    if (mode === "erreurs") qs = qs.filter(function (q) { return etat[q.id] === 0; });
+    if (mode === "blanc") qs = melange(qs).slice(0, 20);
+    total = qs.length;
+    if (mode === "blanc" || mode === "erreurs") {
+      qs.forEach(function (q, k) { liste.appendChild(carte(q, k + 1)); });
+    } else {
+      var num = 0;
+      ordreCh.forEach(function (ch) {
+        var part = qs.filter(function (q) { return secCh[q.s] === ch; });
+        if (!part.length) return;
+        var h = document.createElement("h2");
+        h.textContent = P.nomChapitre(mid, ch) + " · " + P.chapitre(mid, ch).titre;
+        liste.appendChild(h);
+        melange(part).forEach(function (q) { liste.appendChild(carte(q, ++num)); });
+      });
+    }
+    score();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".qcu-modes button"), function (bt) {
+    bt.addEventListener("click", function () {
+      mode = bt.dataset.mode;
+      Array.prototype.forEach.call(document.querySelectorAll(".qcu-modes button"), function (x) { x.setAttribute("aria-pressed", x === bt ? "true" : "false"); });
+      afficher();
+    });
+  });
+  document.getElementById("refaire").addEventListener("click", function () { afficher(); window.scrollTo(0, 0); });
+  afficher();
+})();
+</script>
+</body>
+</html>

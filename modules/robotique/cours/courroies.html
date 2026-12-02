@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr" data-module="robotique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>Transmission poulie-courroie · Robotique médicale</title>
+<link rel="stylesheet" href="../../../commun/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../commun/css/cours.css">
+<link rel="stylesheet" href="../../../commun/css/barre.css">
+<script src="../../../registre.js"></script>
+<script src="../../../commun/js/plateforme.js"></script>
+<script src="../module.js"></script>
+</head>
+<body>
+<main>
+<p class="etiquette" data-etiquette></p>
+<h1>Transmission poulie-courroie</h1>
+<p class="chapeau">Les courroies transmettent la rotation d'un arbre menant à un arbre mené éloigné : les types de courroies, le rapport et le diamètre primitif d'une courroie synchrone, ses profils et sa longueur primitive.</p>
+
+<h2>Les types de courroies</h2>
+<p>Les transmissions par poulies et courroies transmettent un mouvement de rotation d'un <strong>arbre menant</strong> à un <strong>arbre mené</strong> relativement éloignés l'un de l'autre. Le cours cite quatre types :</p>
+<ul>
+<li>la courroie <strong>plate</strong> ;</li>
+<li>la courroie <strong>trapézoïdale</strong> ;</li>
+<li>la courroie <strong>Poly V</strong> ;</li>
+<li>la courroie <strong>crantée</strong>, dite <strong>synchrone</strong>.</li>
+</ul>
+
+<h2>Courroie synchrone : rapport et diamètre primitif</h2>
+<p>Une courroie synchrone (crantée) transmet le mouvement <strong>sans glissement cinématique nominal</strong> entre la courroie et les poulies : les dents de la courroie s'engrènent dans celles des poulies. Pour deux poulies de nombres de dents \(Z_1\) et \(Z_2\) :</p>
+\[ i = \frac{Z_2}{Z_1} \qquad (4.8) \]
+<p>avec \(Z_1\) le nombre de dents de la poulie <strong>motrice</strong> et \(Z_2\) celui de la poulie <strong>menée</strong>. Ici le rapport est écrit menée sur motrice, en dents : il vaut aussi \(n_1/n_2\), entrée sur sortie. Une poulie menée deux fois plus grande tourne deux fois moins vite.</p>
+<p>Le <strong>diamètre primitif</strong> d'une poulie de pas \(p\) peut être estimé par :</p>
+\[ d_p = \frac{Z\,p}{\pi} \qquad (4.9) \]
+<p>avec \(d_p\) le diamètre primitif de la poulie, \(Z\) son nombre de dents et \(p\) le pas de la courroie. Le périmètre primitif \(\pi d_p\) contient exactement \(Z\) pas.</p>
+
+<h2>Les profils de courroies synchrones</h2>
+<p>Les courroies synchrones se présentent sous différents profils, selon les exigences fonctionnelles :</p>
+<div class="tableau"><table>
+<tr><th>Type de profil</th><th>Avantage principal en robotique</th><th>Application robotique typique</th></tr>
+<tr><td>Trapézoïdal (AT)</td><td>Forte rigidité de la dent, précision</td><td>Axes de transfert linéaire, indexeurs</td></tr>
+<tr><td>Curviligne (HTD)</td><td>Capacité de couple maximale</td><td>Articulations de base (axes 1 et 2 de bras lourds)</td></tr>
+<tr><td>Curviligne modifié (GT / STD)</td><td>Jeu nul (backlash libre), silence, vitesse</td><td>Effecteurs terminaux, robotique mobile, CNC, imprimantes 3D</td></tr>
+</table></div>
+
+<div class="schema" id="sc-courroies"></div>
+
+<h2>Longueur primitive de la courroie</h2>
+<p>Pour une courroie entre deux poulies de diamètres primitifs \(d_{p1}\) (petite poulie) et \(d_{p2}\) (grande poulie), séparées par un entraxe \(E\), une approximation de la longueur primitive est :</p>
+\[ L \simeq 2E + \frac{\pi}{2}\left(d_{p1} + d_{p2}\right) + \frac{\left(d_{p2} - d_{p1}\right)^2}{4E} \qquad (4.10) \]
+<p>avec \(L\) la longueur primitive de la courroie et \(E\) l'entraxe. On lit les trois termes :</p>
+<ul>
+<li>\(2E\) : les deux brins tendus entre les poulies ;</li>
+<li>\(\frac{\pi}{2}(d_{p1} + d_{p2})\) : un demi-tour sur chaque poulie ;</li>
+<li>\(\frac{(d_{p2} - d_{p1})^2}{4E}\) : la correction quand les poulies n'ont pas le même diamètre.</li>
+</ul>
+<p>Le nombre de dents de la courroie vaut ensuite \(L/p\), puis on choisit une longueur standard du fabricant.</p>
+
+<h2>Exemple : pré-estimation d'une courroie 3M</h2>
+<p>Avec \(p = 3\) mm, \(Z_1 = 20\), \(Z_2 = 60\) et \(E = 120\) mm :</p>
+<p>1. Les diamètres primitifs.</p>
+\[ d \simeq \frac{20 \times 3}{\pi} = 19{,}10 \text{ mm} \qquad D \simeq \frac{60 \times 3}{\pi} = 57{,}30 \text{ mm} \]
+<p>2. La longueur primitive.</p>
+\[ L \simeq 2 \times 120 + \frac{\pi}{2}(19{,}10 + 57{,}30) + \frac{(57{,}30 - 19{,}10)^2}{4 \times 120} \]
+\[ L \simeq 240 + 120{,}0 + 3{,}0 \simeq 363 \text{ mm} \]
+<p>3. Le nombre de dents : \(363 / 3 = 121\) dents, avant adaptation à une longueur standard du fabricant.</p>
+<p>Pour le dimensionnement d'une transmission synchrone, des manuels de sélection et des calculateurs en ligne existent chez les fabricants (Gates, catalogues et PowerGrip Design Manual ; FEC Consulting).</p>
+
+<h2>À retenir</h2>
+<ul>
+<li>Courroie synchrone : pas de glissement, les dents s'engrènent.</li>
+<li>AT : rigidité et précision. HTD : couple maximal. GT / STD : jeu nul, silence, vitesse.</li>
+</ul>
+\[ i = \frac{Z_2}{Z_1} \qquad d_p = \frac{Z\,p}{\pi} \qquad L \simeq 2E + \frac{\pi}{2}(d_{p1} + d_{p2}) + \frac{(d_{p2} - d_{p1})^2}{4E} \]
+
+</main>
+<script src="../../../commun/vendor/katex/katex.min.js"></script>
+<script src="../../../commun/vendor/katex/auto-render.min.js"></script>
+<script src="../../../commun/js/lib.js"></script>
+<script src="../../../commun/js/nav.js"></script>
+<script src="../../../commun/js/schema.js"></script>
+<script src="../schemas.js"></script>
+</body>
+</html>

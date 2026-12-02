@@ -93,3 +93,28 @@ tous["boss-transmissions"] = async (a) => {
   await a.nombres([5.6]); await a.suite();
   await a.choix(0); await a.suite();
 };
+
+tous["courroies"] = async (a) => {
+  await a.nombres([500]); await a.suite();
+  await a.choix(0); await a.suite();
+  await a.nombres([28.65, 85.94]); await a.suite();
+  await a.nombres([485.5]); await a.suite();
+  await a.choix(0); await a.suite();
+  await a.choix(2); await a.suite();
+};
+tous["chaines-accouplements"] = async (a) => {
+  await a.choix(0); await a.suite();
+  await a.choix(1); await a.suite();
+  await a.choix(0); await a.suite();
+  await a.choix(0); await a.suite();
+  await a.choix(2); await a.suite();
+  await a.choix(0); await a.suite();
+};
+tous["reducteurs"] = async (a) => {
+  await a.choix(0); await a.suite();
+  await a.nombres([120, 9.2]); await a.suite();
+  await a.nombres([6]); await a.suite();
+  await a.choix(1); await a.suite();
+  await a.choix(0); await a.suite();
+  await a.choix(0); await a.suite();
+};

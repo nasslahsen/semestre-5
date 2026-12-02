@@ -85,6 +85,39 @@
 <li>Avec une roue <strong>inverseuse</strong> 5 : \(R_{4/1} = -\dfrac{Z_1 Z_3}{Z_2 Z_4}\). Elle change le sens, pas la valeur ; Z₅ se simplifie.</li>
 </ul>
 <div class="schema" id="sc-trains"></div>
+
+<h2>Poulies et courroies</h2>
+<ul>
+<li>Types : <strong>plate</strong>, <strong>trapézoïdale</strong>, <strong>Poly V</strong>, <strong>crantée (synchrone)</strong>.</li>
+<li>Synchrone : les dents s'engrènent, pas de glissement cinématique nominal.</li>
+<li>Profils : AT, rigidité et précision ; HTD, couple maximal ; GT / STD, jeu nul, silence, vitesse.</li>
+</ul>
+\[i = \frac{Z_2}{Z_1} \quad (4.8) \qquad d_p = \frac{Z\,p}{\pi} \quad (4.9) \qquad L \simeq 2E + \frac{\pi}{2}(d_{p1} + d_{p2}) + \frac{(d_{p2} - d_{p1})^2}{4E} \quad (4.10)\]
+<div class="schema" id="sc-courroies"></div>
+
+<h2>Chaînes et accouplements</h2>
+<ul>
+<li>Chaîne : sans glissement, efforts très élevés ; tension, protection, lubrification.</li>
+<li>Jamais près du patient (hygiène, bruit) ; levage lourd, convoyage, châssis.</li>
+<li>Axe léger : courroie synchrone (bruit, masse). Robustesse ou température : chaîne.</li>
+<li>Accouplement : transmet le couple, compense un désalignement <strong>radial</strong>, <strong>axial</strong> ou <strong>angulaire</strong>. Trop rigide et mal aligné : il charge les paliers.</li>
+</ul>
+
+<h2>Réducteurs</h2>
+<ul>
+<li>Rôle : diminuer la vitesse, augmenter le couple (motoréducteur).</li>
+<li>Planétaire : planétaire, satellites et porte-satellites, couronne ; un élément bloqué, une entrée, une sortie.</li>
+<li>Harmonique : générateur d'ondes, couronne flexible, couronne rigide ; différence du nombre de dents ; jeu quasi nul.</li>
+</ul>
+<div class="tableau"><table>
+<tr><th>Type</th><th>Rapport (1 étage)</th><th>Rendement (1 étage)</th><th>Point fort</th></tr>
+<tr><td>Engrenages cylindriques</td><td>1,2 à 6</td><td>97 à 98 %</td><td>Rendement, puissance</td></tr>
+<tr><td>Couple conique</td><td>1 à 5</td><td>96 à 98 %</td><td>Renvoi d'angle à 90°</td></tr>
+<tr><td>Roue et vis sans fin</td><td>5 à 100</td><td>50 à 90 %</td><td>Très fort rapport, irréversibilité possible</td></tr>
+<tr><td>Planétaire</td><td>3 à 10</td><td>95 à 97 %</td><td>Densité de couple, coaxial, peu de jeu</td></tr>
+<tr><td>Harmonique</td><td>30 à 320</td><td>70 à 85 %</td><td>Zéro backlash, ultra-compact</td></tr>
+</table></div>
+<div class="schema" id="sc-reducteurs"></div>
 <h2>Questions d'examen</h2>
 <p class="court-note">Réponds dans ta tête, puis touche « Voir la réponse ».</p>
 <div class="question-court"><p class="q"><span>1.</span> Écris le couple transmis par un arbre en fonction de P et n.</p><details class="corrige"><summary>Voir la réponse</summary><p>\(C = \dfrac{60\,P}{2\pi n}\)</p></details></div>
@@ -109,6 +142,14 @@
 <div class="question-court"><p class="q"><span>20.</span> Écris le rapport d'un train à deux étages extérieurs.</p><details class="corrige"><summary>Voir la réponse</summary><p>\(R_{4/1} = n_4 / n_1 = \dfrac{Z_1 Z_3}{Z_2 Z_4}\)</p></details></div>
 <div class="question-court"><p class="q"><span>21.</span> À quoi sert une roue inverseuse ?</p><details class="corrige"><summary>Voir la réponse</summary><p>À changer le sens de rotation sans changer la valeur du rapport.</p></details></div>
 <div class="question-court"><p class="q"><span>22.</span> Z₁ = 15, Z₂ = 45, Z₃ = 12, Z₄ = 36, n₁ = 900 tr/min. Vitesse de sortie ?</p><details class="corrige"><summary>Voir la réponse</summary><p>\(R_{4/1} = (15 \times 12) / (45 \times 36) = 1/9\)</p><p>\(n_4 = 900 / 9 = 100\) tr/min</p></details></div>
+<div class="question-court"><p class="q"><span>23.</span> Courroie synchrone, Z₁ = 20 (motrice, 1200 tr/min), Z₂ = 60. Vitesse de la poulie menée ?</p><details class="corrige"><summary>Voir la réponse</summary><p>\(i = Z_2 / Z_1 = 60 / 20 = 3\)</p><p>\(n_2 = 1200 / 3 = 400\) tr/min</p></details></div>
+<div class="question-court"><p class="q"><span>24.</span> Diamètre primitif d'une poulie de 30 dents, pas 3 mm ?</p><details class="corrige"><summary>Voir la réponse</summary><p>\(d_p = Z p / \pi\)</p><p>\(d_p = 30 \times 3 / \pi\)</p><p>\(d_p \approx 28{,}65\) mm</p></details></div>
+<div class="question-court"><p class="q"><span>25.</span> Courroie 3M, Z₁ = 20, Z₂ = 60, E = 120 mm : longueur primitive (exemple du cours) ?</p><details class="corrige"><summary>Voir la réponse</summary><p>\(d \approx 19{,}10\) mm, \(D \approx 57{,}30\) mm</p><p>\(L \simeq 240 + 120{,}0 + 3{,}0 \approx 363\) mm</p><p>Soit environ 121 dents, avant la longueur standard.</p></details></div>
+<div class="question-court"><p class="q"><span>26.</span> Quel profil de courroie pour un effecteur sans jeu ? pour les axes 1 et 2 d'un bras lourd ?</p><details class="corrige"><summary>Voir la réponse</summary><p>Effecteur : GT / STD (jeu nul, silence, vitesse).</p><p>Bras lourd : HTD (couple maximal).</p></details></div>
+<div class="question-court"><p class="q"><span>27.</span> Pourquoi pas de chaîne près du patient ?</p><details class="corrige"><summary>Voir la réponse</summary><p>Hygiène (lubrification par graisse ou huile) et bruit.</p></details></div>
+<div class="question-court"><p class="q"><span>28.</span> Quels désalignements un accouplement compense-t-il ? Cite des types.</p><details class="corrige"><summary>Voir la réponse</summary><p>Radial, axial, angulaire.</p><p>Rigide, Oldham, joint de cardan, élastique, à soufflet, magnétique.</p></details></div>
+<div class="question-court"><p class="q"><span>29.</span> Moteur 0,2 N·m à 2400 tr/min, planétaire i = 16, η = 0,95. Vitesse et couple de sortie ?</p><details class="corrige"><summary>Voir la réponse</summary><p>\(n_s = 2400 / 16 = 150\) tr/min</p><p>\(C_s \simeq 0{,}2 \times 16 \times 0{,}95 = 3{,}04\) N·m</p></details></div>
+<div class="question-court"><p class="q"><span>30.</span> Quel réducteur pour une articulation de robot de précision, sans jeu, compacte ?</p><details class="corrige"><summary>Voir la réponse</summary><p>Le réducteur harmonique : 30 à 320 en un étage, jeu quasi nul, ultra-compact, coaxial.</p></details></div>
 <nav class="fin-cours" aria-label="Suite"><a class="aller" href="../index.html"><small>Dernier chapitre</small>Retour à la carte</a></nav>
 </main>
 <script src="../../../commun/vendor/katex/katex.min.js"></script>

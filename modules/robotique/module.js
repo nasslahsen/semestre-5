@@ -20,7 +20,7 @@ PLATEFORME.parcours("robotique", {
     5: [["Couple et puissance d'un moteur", "The Efficient Engineer", "The Efficient Engineer torque power"], ["Réducteur de vitesse", "Au choix", "gearbox speed reducer how it works"], ["Jeu mécanique (backlash)", "Au choix", "backlash in gears explained"]],
     6: [["Vis et boulons", "The Efficient Engineer", "The Efficient Engineer bolted joints"], ["Clavettes et goupilles", "Au choix", "keys and keyways shaft explained"], ["Anneaux élastiques (circlips)", "Au choix", "circlip retaining ring how it works"]],
     7: [["Roulements", "Lesics", "Lesics ball bearing"], ["Types de roulements", "SKF", "SKF bearing types"], ["Guidage linéaire", "Au choix", "linear guide rail how it works"]],
-    8: [["Engrenages", "Lesics", "Lesics gears"], ["Rapport de transmission", "Au choix", "gear ratio explained"], ["Train épicycloïdal", "Lesics", "Lesics planetary gear"]],
+    8: [["Engrenages", "Lesics", "Lesics gears"], ["Rapport de transmission", "Au choix", "gear ratio explained"], ["Train épicycloïdal", "Lesics", "Lesics planetary gear"], ["Courroie crantée (synchrone)", "Au choix", "timing belt pulley how it works"], ["Réducteur harmonique", "Au choix", "harmonic drive strain wave gear how it works"], ["Accouplements d'arbres", "Au choix", "shaft coupling types misalignment"]],
   },
   // Pages libres : le plan suit la matière ; les intuitions gardées sont celles qui font voir le calcul, sous un titre qui dit ce qu'elles expliquent.
   pagesLibres: true,
@@ -581,6 +581,33 @@ PLATEFORME.parcours("robotique", {
       ["Rôle d'une roue inverseuse ?", "Elle change le sens sans changer la valeur du rapport (signe −)."],
       ["Les deux écritures du rapport dans le cours ?", "i = ωₑ / ωₛ (> 1 pour un réducteur) : formules du couple.\ni₁₂ = ω₂ / ω₁ (< 1) : engrenages et trains."],
       ["Z₁ = 15, Z₂ = 45, Z₃ = 12, Z₄ = 36 : rapport R₄/₁ ?", "R₄/₁ = (12 × 15) / (36 × 45) = 1/9"]
+    ],
+    "courroies-chaines": [
+      ["Les quatre types de courroies cités par le cours ?", "Plate.\nTrapézoïdale.\nPoly V.\nCrantée (synchrone)."],
+      ["Pourquoi une courroie synchrone ne glisse-t-elle pas ?", "Ses dents s'engrènent dans celles des poulies."],
+      ["Rapport d'une courroie synchrone (4.8) ?", "i = Z₂ / Z₁ (Z₁ : poulie motrice, Z₂ : poulie menée)"],
+      ["Diamètre primitif d'une poulie (4.9) ?", "d_p = Z p / π"],
+      ["Longueur primitive d'une courroie (4.10) ?", "L ≈ 2E + (π/2)(d_p1 + d_p2) + (d_p2 − d_p1)² / (4E)"],
+      ["Profils AT, HTD, GT / STD : l'avantage de chacun ?", "AT : rigidité de la dent, précision.\nHTD : couple maximal.\nGT / STD : jeu nul, silence, vitesse."],
+      ["Courroie 3M, Z₁ = 20, Z₂ = 60, E = 120 mm : longueur ?", "d ≈ 19,10 mm, D ≈ 57,30 mm\nL ≈ 363 mm, soit 121 dents"],
+      ["Pourquoi pas de chaîne près du patient ?", "Hygiène (lubrification par graisse ou huile) et bruit."],
+      ["Où une chaîne sert-elle à l'hôpital ?", "Levage lourd, convoyage (lits, stérilisation), châssis internes."],
+      ["Axe robotique léger : courroie ou chaîne ?", "Courroie synchrone : moins de bruit, moins de masse."],
+      ["Quels désalignements un accouplement compense-t-il ?", "Radial, axial ou angulaire, selon son type."],
+      ["Accouplement trop rigide et axes mal alignés ?", "Il charge inutilement les paliers de rotation."]
+    ],
+    "reducteurs": [
+      ["Rôle d'un réducteur ?", "Diminuer la vitesse de sortie.\nAugmenter le couple."],
+      ["Les familles de réducteurs du cours ?", "Engrenages parallèles.\nRoue et vis sans fin.\nPlanétaire (épicycloïdal).\nHarmonique (onde de déformation)."],
+      ["Paramètres de choix d'un réducteur ?", "Rapport, couple continu et de pointe, rendement, jeu, rigidité torsionnelle, durée de vie."],
+      ["Les trois éléments d'un train planétaire ?", "Planétaire.\nSatellites et porte-satellites.\nCouronne."],
+      ["Comment un planétaire transmet-il la puissance ?", "Un élément bloqué, un en entrée, le troisième en sortie."],
+      ["Les trois composants d'un réducteur harmonique ?", "Générateur d'ondes.\nCouronne flexible.\nCouronne rigide."],
+      ["Principe du réducteur harmonique ?", "Déformation élastique et différence du nombre de dents."],
+      ["Rendement d'une roue et vis sans fin à 1 étage ?", "50 à 90 %."],
+      ["Rapport d'un réducteur harmonique ?", "30 à 320 en un étage, rendement 70 à 85 %."],
+      ["Planétaire : rapports pour 1, 2, 3 étages ?", "3 à 10.\n15 à 100.\n100 à 1 000 et plus."],
+      ["Engrenages cylindriques à 1 étage : rapport et rendement ?", "1,2 à 6.\n97 à 98 %."]
     ]
   },
   documents: {
@@ -588,6 +615,7 @@ PLATEFORME.parcours("robotique", {
       { sousModule: "bio", titre: "Diapositives du cours « Robotique biomédicale »", couvre: "4 chapitres" },
       { sousModule: "meca", titre: "Support du cours « Éléments mécaniques en robotique »", couvre: "cours à part entière, 4 chapitres" },
       { sousModule: "meca", titre: "M353, EM.2 « Éléments mécaniques en robotique », support technique et scientifique, édition septembre 2026", couvre: "chapitres 1 à 3 (axe, assemblages, guidages) ; nouveau : 3.6 guidages linéaires (douilles, rails, bagues autolubrifiantes, recirculation, galets)" },
+      { sousModule: "meca", titre: "M353, EM.2 « Éléments mécaniques en robotique », support des parties 1 à 4 (Pr. Oubrek)", couvre: "tout le programme de l'examen (QCU avec calculs) : chapitres 1 à 4 ; nouveau : 4.3 poulie-courroie, 4.4 chaînes, 4.5 accouplements, 4.6 réducteurs" },
       { sousModule: "bio", titre: "Introduction à la robotique médicale, chapitre 3 « Modélisation des robots médicaux » (Pr. Hasnaa El Hansali)", couvre: "chapitre 5 : convention de Denavit–Hartenberg, modèle géométrique direct ; fin du chapitre 2 (bras 2R)" },
       { sousModule: "bio", titre: "Introduction à la robotique médicale, chapitre 3, partie 2 (Pr. Hasnaa El Hansali)", couvre: "chapitre 6 : modèle géométrique inverse, modélisation cinématique, matrice jacobienne ; exemple de MGD du chapitre 5" },
       { sousModule: "bio", titre: "Exercice de révision « Modélisation géométrique d'un robot médical à 3 degrés de liberté » (Pr. El Hansali Hasnaa)", couvre: "MGD d'un bras 3R (sonde échographique) : corrigé sur la page « Préparer l'examen »" },
@@ -610,7 +638,7 @@ PLATEFORME.parcours("robotique", {
     { id: 5, titre: "Architecture mécanique d'un axe", sous: "Chaîne fonctionnelle, vitesse, couple, puissance, rigidité et jeu", ligne: "Vitesse, couple, puissance, rigidité, jeu", sousModule: "meca" },
     { id: 6, titre: "Assemblages et fixations", sous: "Serrer, positionner, transmettre : vis, clavettes, goupilles, anneaux, ressorts", ligne: "Vis, clavettes, goupilles, anneaux, ressorts", sousModule: "meca" },
     { id: 7, titre: "Guidages rotatifs et linéaires", sous: "Raideur, roulements, durée de vie, montage fixe-libre, précharge, guidages linéaires", ligne: "Roulements, montage, précharge, guidages linéaires", sousModule: "meca" },
-    { id: 8, titre: "Transmissions de puissance", sous: "Arbres, engrenages, module, rapports et trains", ligne: "Arbres, engrenages, rapports et trains", sousModule: "meca" }
+    { id: 8, titre: "Transmissions de puissance", sous: "Arbres, engrenages, trains, courroies, chaînes, accouplements, réducteurs", ligne: "Arbres, engrenages, courroies, réducteurs", sousModule: "meca" }
   ],
   niveaux: [
     { id: "angles", chapitre: 0, titre: "Degrés et radians", cours: true, pret: true },
@@ -715,6 +743,9 @@ PLATEFORME.parcours("robotique", {
     { id: "denture", chapitre: 8, titre: "Géométrie d'une denture", cours: true, pret: true },
     { id: "rapport-engrenage", chapitre: 8, titre: "Rapport et entraxe", cours: true, pret: true },
     { id: "trains-engrenages", chapitre: 8, titre: "Trains et rendement en cascade", cours: true, pret: true },
+    { id: "courroies", chapitre: 8, titre: "Poulies et courroies", cours: true, pret: true },
+    { id: "chaines-accouplements", chapitre: 8, titre: "Chaînes et accouplements", cours: true, pret: true },
+    { id: "reducteurs", chapitre: 8, titre: "Choisir un réducteur", cours: true, pret: true },
     { id: "revision-transmissions", chapitre: 8, titre: "Révision : les transmissions", revision: true, pret: true },
     { id: "boss-transmissions", chapitre: 8, titre: "Le réducteur de l'articulation", boss: true, pret: true }
   ],
@@ -761,7 +792,9 @@ PLATEFORME.parcours("robotique", {
     { id: "guidages-lineaires", chapitre: 7, titre: "Guidages linéaires", notions: ["guidages-lineaires", "bagues-lisses", "recirculation-galets"] },
     { id: "arbres", chapitre: 8, titre: "Arbres : couple et torsion", notions: ["arbre-couple", "arbre-torsion"] },
     { id: "engrenages-denture", chapitre: 8, titre: "Engrenages et denture", notions: ["engrenages", "denture"] },
-    { id: "rapports-trains", chapitre: 8, titre: "Rapports, entraxe et trains", notions: ["rapport-engrenage", "trains-engrenages"] }
+    { id: "rapports-trains", chapitre: 8, titre: "Rapports, entraxe et trains", notions: ["rapport-engrenage", "trains-engrenages"] },
+    { id: "courroies-chaines", chapitre: 8, titre: "Courroies, chaînes et accouplements", notions: ["courroies", "chaines-accouplements"] },
+    { id: "reducteurs", chapitre: 8, titre: "Réducteurs", notions: ["reducteurs"] }
   ],
   cours: [
     { chapitre: 0, id: "angles", titre: "Degrés et radians" },
@@ -827,6 +860,9 @@ PLATEFORME.parcours("robotique", {
     { chapitre: 8, id: "engrenages", titre: "Engrenages : généralités, familles, types" },
     { chapitre: 8, id: "denture", titre: "Géométrie d'une denture et module" },
     { chapitre: 8, id: "rapport-engrenage", titre: "Engrenage cylindrique : rapport et entraxe" },
-    { chapitre: 8, id: "trains-engrenages", titre: "Engrenages en cascade et trains" }
+    { chapitre: 8, id: "trains-engrenages", titre: "Engrenages en cascade et trains" },
+    { chapitre: 8, id: "courroies", titre: "Transmission poulie-courroie" },
+    { chapitre: 8, id: "chaines-accouplements", titre: "Chaînes et accouplements" },
+    { chapitre: 8, id: "reducteurs", titre: "Réducteurs" }
   ]
 });

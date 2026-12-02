@@ -305,6 +305,222 @@
 <div class="fin-partie" data-section="rapports-trains"></div>
 </section>
 
+<section class="partie" id="s-courroies-chaines">
+<h2>Courroies, chaînes et accouplements</h2>
+
+<article class="notion" id="n-courroies">
+<h3>Transmission poulie-courroie</h3>
+<p class="chapeau">Les courroies transmettent la rotation d'un arbre menant à un arbre mené éloigné : les types de courroies, le rapport et le diamètre primitif d'une courroie synchrone, ses profils et sa longueur primitive.</p>
+
+<h4>Les types de courroies</h4>
+<p>Les transmissions par poulies et courroies transmettent un mouvement de rotation d'un <strong>arbre menant</strong> à un <strong>arbre mené</strong> relativement éloignés l'un de l'autre. Le cours cite quatre types :</p>
+<ul>
+<li>la courroie <strong>plate</strong> ;</li>
+<li>la courroie <strong>trapézoïdale</strong> ;</li>
+<li>la courroie <strong>Poly V</strong> ;</li>
+<li>la courroie <strong>crantée</strong>, dite <strong>synchrone</strong>.</li>
+</ul>
+
+<h4>Courroie synchrone : rapport et diamètre primitif</h4>
+<p>Une courroie synchrone (crantée) transmet le mouvement <strong>sans glissement cinématique nominal</strong> entre la courroie et les poulies : les dents de la courroie s'engrènent dans celles des poulies. Pour deux poulies de nombres de dents \(Z_1\) et \(Z_2\) :</p>
+\[ i = \frac{Z_2}{Z_1} \qquad (4.8) \]
+<p>avec \(Z_1\) le nombre de dents de la poulie <strong>motrice</strong> et \(Z_2\) celui de la poulie <strong>menée</strong>. Ici le rapport est écrit menée sur motrice, en dents : il vaut aussi \(n_1/n_2\), entrée sur sortie. Une poulie menée deux fois plus grande tourne deux fois moins vite.</p>
+<p>Le <strong>diamètre primitif</strong> d'une poulie de pas \(p\) peut être estimé par :</p>
+\[ d_p = \frac{Z\,p}{\pi} \qquad (4.9) \]
+<p>avec \(d_p\) le diamètre primitif de la poulie, \(Z\) son nombre de dents et \(p\) le pas de la courroie. Le périmètre primitif \(\pi d_p\) contient exactement \(Z\) pas.</p>
+
+<h4>Les profils de courroies synchrones</h4>
+<p>Les courroies synchrones se présentent sous différents profils, selon les exigences fonctionnelles :</p>
+<div class="tableau"><table>
+<tr><th>Type de profil</th><th>Avantage principal en robotique</th><th>Application robotique typique</th></tr>
+<tr><td>Trapézoïdal (AT)</td><td>Forte rigidité de la dent, précision</td><td>Axes de transfert linéaire, indexeurs</td></tr>
+<tr><td>Curviligne (HTD)</td><td>Capacité de couple maximale</td><td>Articulations de base (axes 1 et 2 de bras lourds)</td></tr>
+<tr><td>Curviligne modifié (GT / STD)</td><td>Jeu nul (backlash libre), silence, vitesse</td><td>Effecteurs terminaux, robotique mobile, CNC, imprimantes 3D</td></tr>
+</table></div>
+
+<div class="schema" id="sc-courroies"></div>
+
+<h4>Longueur primitive de la courroie</h4>
+<p>Pour une courroie entre deux poulies de diamètres primitifs \(d_{p1}\) (petite poulie) et \(d_{p2}\) (grande poulie), séparées par un entraxe \(E\), une approximation de la longueur primitive est :</p>
+\[ L \simeq 2E + \frac{\pi}{2}\left(d_{p1} + d_{p2}\right) + \frac{\left(d_{p2} - d_{p1}\right)^2}{4E} \qquad (4.10) \]
+<p>avec \(L\) la longueur primitive de la courroie et \(E\) l'entraxe. On lit les trois termes :</p>
+<ul>
+<li>\(2E\) : les deux brins tendus entre les poulies ;</li>
+<li>\(\frac{\pi}{2}(d_{p1} + d_{p2})\) : un demi-tour sur chaque poulie ;</li>
+<li>\(\frac{(d_{p2} - d_{p1})^2}{4E}\) : la correction quand les poulies n'ont pas le même diamètre.</li>
+</ul>
+<p>Le nombre de dents de la courroie vaut ensuite \(L/p\), puis on choisit une longueur standard du fabricant.</p>
+
+<h4>Exemple : pré-estimation d'une courroie 3M</h4>
+<p>Avec \(p = 3\) mm, \(Z_1 = 20\), \(Z_2 = 60\) et \(E = 120\) mm :</p>
+<p>1. Les diamètres primitifs.</p>
+\[ d \simeq \frac{20 \times 3}{\pi} = 19{,}10 \text{ mm} \qquad D \simeq \frac{60 \times 3}{\pi} = 57{,}30 \text{ mm} \]
+<p>2. La longueur primitive.</p>
+\[ L \simeq 2 \times 120 + \frac{\pi}{2}(19{,}10 + 57{,}30) + \frac{(57{,}30 - 19{,}10)^2}{4 \times 120} \]
+\[ L \simeq 240 + 120{,}0 + 3{,}0 \simeq 363 \text{ mm} \]
+<p>3. Le nombre de dents : \(363 / 3 = 121\) dents, avant adaptation à une longueur standard du fabricant.</p>
+<p>Pour le dimensionnement d'une transmission synchrone, des manuels de sélection et des calculateurs en ligne existent chez les fabricants (Gates, catalogues et PowerGrip Design Manual ; FEC Consulting).</p>
+
+<h4>À retenir</h4>
+<ul>
+<li>Courroie synchrone : pas de glissement, les dents s'engrènent.</li>
+<li>AT : rigidité et précision. HTD : couple maximal. GT / STD : jeu nul, silence, vitesse.</li>
+</ul>
+\[ i = \frac{Z_2}{Z_1} \qquad d_p = \frac{Z\,p}{\pi} \qquad L \simeq 2E + \frac{\pi}{2}(d_{p1} + d_{p2}) + \frac{(d_{p2} - d_{p1})^2}{4E} \]
+</article>
+
+<article class="notion" id="n-chaines-accouplements">
+<h3>Chaînes et accouplements</h3>
+<p class="chapeau">Deux autres façons de transmettre la rotation : la chaîne, robuste mais à tenir loin du patient, et l'accouplement, qui relie deux arbres en compensant leur désalignement.</p>
+
+<h4>Les chaînes</h4>
+<p>Une chaîne transmet le mouvement <strong>sans glissement</strong> et supporte des <strong>efforts très élevés</strong>. Elle demande :</p>
+<ul>
+<li>une tension correcte ;</li>
+<li>une protection ;</li>
+<li>le plus souvent, une lubrification.</li>
+</ul>
+<div class="tableau"><table>
+<tr><th>Besoin</th><th>Choix</th></tr>
+<tr><td>Axe robotique léger</td><td>Courroie synchrone : moins de bruit, moins de masse</td></tr>
+<tr><td>Robustesse ou température de service prioritaire</td><td>Chaîne</td></tr>
+</table></div>
+
+<h4>La chaîne en milieu médical</h4>
+<p>Les transmissions par chaîne <strong>ne sont pas utilisées à proximité directe du patient</strong>, pour des raisons d'<strong>hygiène</strong> (lubrification par graisse ou huile) et de <strong>bruit</strong>. Elles peuvent en revanche servir :</p>
+<ul>
+<li>dans les mécanismes de levage lourds ;</li>
+<li>dans les systèmes de convoyage de charges médicales (manutention des lits, flux de stérilisation) ;</li>
+<li>dans les châssis internes de certains équipements.</li>
+</ul>
+
+<h4>Les accouplements</h4>
+<p>Un <strong>accouplement</strong> transmet le couple entre deux arbres. Selon son type, il compense un désalignement :</p>
+<ul>
+<li><strong>radial</strong> : les deux axes sont parallèles mais décalés ;</li>
+<li><strong>axial</strong> : les arbres s'écartent ou se rapprochent le long de l'axe ;</li>
+<li><strong>angulaire</strong> : les axes forment un angle.</li>
+</ul>
+<p>Un accouplement <strong>trop rigide</strong> avec des axes mal alignés <strong>charge inutilement les paliers</strong> de rotation. On choisit donc le type d'accouplement selon le désalignement en présence. Le cours cite :</p>
+<div class="tableau"><table>
+<tr><th colspan="2">Types d'accouplements cités par le cours</th></tr>
+<tr><td>Accouplement rigide</td><td>Accouplement d'Oldham</td></tr>
+<tr><td>Accouplement joint de cardan</td><td>Accouplement élastique</td></tr>
+<tr><td>Accouplement à soufflet</td><td>Accouplement magnétique</td></tr>
+</table></div>
+<p>Le support reçu ne détaille pas chaque type : seuls leurs noms sont donnés.</p>
+
+<h4>À retenir</h4>
+<ul>
+<li>Chaîne : sans glissement, efforts très élevés, mais tension, protection et lubrification.</li>
+<li>En milieu médical : jamais près du patient (hygiène, bruit) ; levage, convoyage, châssis.</li>
+<li>Accouplement : transmet le couple, compense un désalignement radial, axial ou angulaire.</li>
+<li>Trop rigide et mal aligné : il charge les paliers.</li>
+</ul>
+</article>
+
+<div class="fin-partie" data-section="courroies-chaines"></div>
+</section>
+
+<section class="partie" id="s-reducteurs">
+<h2>Réducteurs</h2>
+
+<article class="notion" id="n-reducteurs">
+<p class="chapeau">Le réducteur associé au moteur : son rôle, les familles (engrenages parallèles, roue et vis sans fin, planétaire, harmonique) et leurs plages de rapport et de rendement.</p>
+
+<h4>Le rôle d'un réducteur</h4>
+<p>Un réducteur est très souvent associé à un moteur : l'ensemble s'appelle un <strong>motoréducteur</strong>. Le moteur électrique tourne naturellement à une vitesse très élevée mais délivre un couple relativement faible. Le réducteur sert à :</p>
+<ul>
+<li><strong>diminuer la vitesse</strong> de rotation en sortie ;</li>
+<li><strong>augmenter le couple</strong>, pour entraîner des charges lourdes (convoyeurs, barrières, bras robotisés).</li>
+</ul>
+<p>Les formules du chapitre s'appliquent : rapport \(i = \omega_e/\omega_s\), vitesse de sortie \(\omega_s = \omega_e / i\), couple de sortie \(C_s \simeq C_m\, i_{tot}\, \eta_{tot}\) (4.7).</p>
+
+<h4>Les familles de réducteurs</h4>
+<p>Les réducteurs mécaniques les plus utilisés dans l'industrie :</p>
+<ul>
+<li>les réducteurs à <strong>engrenages parallèles</strong> ;</li>
+<li>les réducteurs à <strong>roue et vis sans fin</strong> ;</li>
+<li>les réducteurs <strong>planétaires</strong> ou épicycloïdaux ;</li>
+<li>les réducteurs <strong>à onde de déformation</strong> (strain wave), dits harmoniques.</li>
+</ul>
+<p>Les principaux paramètres de choix sont :</p>
+<ul>
+<li>le rapport de réduction ;</li>
+<li>le couple en continu et le couple de pointe ;</li>
+<li>le rendement ;</li>
+<li>le jeu ;</li>
+<li>la rigidité torsionnelle ;</li>
+<li>la durée de vie.</li>
+</ul>
+<p>Les réducteurs peuvent être constitués de plusieurs <strong>étages en série</strong> pour obtenir des rapports de réduction très importants.</p>
+
+<div class="schema" id="sc-reducteurs"></div>
+
+<h4>Le réducteur planétaire</h4>
+<p>Un train planétaire donne un <strong>rapport de réduction élevé dans un volume compact</strong>. Il combine trois éléments qui tournent autour d'un même axe :</p>
+<ul>
+<li>le <strong>planétaire</strong> (sun gear) ;</li>
+<li>les <strong>satellites</strong> et leur <strong>porte-satellites</strong> (planet gears and carrier) ;</li>
+<li>la <strong>couronne</strong> (ring gear).</li>
+</ul>
+<p>Pour transmettre de la puissance, il faut <strong>trois rôles distincts</strong> répartis entre ces éléments :</p>
+<ul>
+<li>on <strong>bloque</strong> un élément ;</li>
+<li>on applique la rotation sur un deuxième : <strong>l'entrée</strong> ;</li>
+<li>on modifie ainsi la vitesse, le couple ou le sens de rotation du troisième : <strong>la sortie</strong>.</li>
+</ul>
+
+<h4>Le réducteur à onde de déformation (harmonique)</h4>
+<p>Souvent appelé « Harmonic Drive », il repose sur la <strong>déformation élastique</strong> d'une pièce métallique pour transmettre le mouvement et réduire la vitesse de manière extrêmement précise. Il utilise trois composants et fonctionne grâce à <strong>une différence du nombre de dents</strong> :</p>
+<ul>
+<li>le <strong>générateur d'ondes</strong> (wave generator) ;</li>
+<li>la <strong>couronne flexible</strong> (flexspline) ;</li>
+<li>la <strong>couronne rigide</strong> (circular spline).</li>
+</ul>
+<p>Il offre un rapport très élevé et un jeu très faible dans un faible volume.</p>
+
+<h4>Rapports de réduction et rendements</h4>
+<p>Plages opérationnelles généralement constatées chez les constructeurs industriels (SEW-Eurodrive, Bonfiglioli, Flender) :</p>
+<div class="tableau"><table>
+<tr><th>Type de réducteur</th><th>Nombre d'étages</th><th>Plage de rapport (i) typique</th><th>Rendement moyen (η)</th><th>Caractéristiques principales</th></tr>
+<tr><td>Engrenages cylindriques (arbres parallèles ou coaxiaux)</td><td>1<br>2<br>3</td><td>1,2 à 6<br>5 à 40<br>30 à 250 et plus</td><td>97 à 98 %<br>95 à 96 %<br>92 à 94 %</td><td>Excellent rendement, forte puissance, encombrement linéaire</td></tr>
+<tr><td>Couple conique (arbres orthogonaux)</td><td>1<br>2 à 3</td><td>1 à 5<br>10 à 200 et plus</td><td>96 à 98 %<br>90 à 94 %</td><td>Renvoi d'angle à 90°, robuste, très bonne longévité</td></tr>
+<tr><td>Roue et vis sans fin</td><td>1<br>2 (combiné)</td><td>5 à 100<br>100 à 10 000</td><td>50 à 90 %<br>30 à 60 %</td><td>Très fort rapport sous petit volume, silencieux, irréversibilité possible</td></tr>
+<tr><td>Planétaire (épicycloïdal)</td><td>1<br>2<br>3</td><td>3 à 10<br>15 à 100<br>100 à 1 000 et plus</td><td>95 à 97 %<br>90 à 93 %<br>85 à 90 %</td><td>Densité de couple exceptionnelle, coaxial, jeu mécanique très faible</td></tr>
+<tr><td>Réducteur harmonique</td><td>1</td><td>30 à 320</td><td>70 à 85 %</td><td>Jeu angulaire quasi nul (zéro backlash), ultra-compact, coaxial, idéal pour la robotique de précision</td></tr>
+</table></div>
+<p>Deux lectures utiles du tableau :</p>
+<ul>
+<li>plus il y a d'étages, plus le rapport monte et plus le rendement baisse (les rendements se multiplient) ;</li>
+<li>la roue et vis sans fin donne un très grand rapport en un étage, mais perd beaucoup de puissance.</li>
+</ul>
+
+<h4>Exemple de calcul</h4>
+<p class="complement">Exemple ajouté : le cours donne le tableau sans calcul.</p>
+<p>Un moteur donne 0,25 N·m à 4500 tr/min. Il entraîne un réducteur planétaire à deux étages de rapport \(i = 30\) et de rendement 0,92 (dans la plage 90 à 93 %).</p>
+<p>1. Vitesse de sortie.</p>
+\[ n_s = \frac{n_e}{i} \]
+\[ n_s = \frac{4500}{30} \]
+\[ n_s = 150 \text{ tr/min} \]
+<p>2. Couple de sortie.</p>
+\[ C_s \simeq C_m\, i\, \eta \]
+\[ C_s \simeq 0{,}25 \times 30 \times 0{,}92 \]
+\[ C_s \simeq 6{,}9 \text{ N}\cdot\text{m} \]
+
+<h4>À retenir</h4>
+<ul>
+<li>Réducteur : vitesse divisée, couple multiplié, moins les pertes.</li>
+<li>Planétaire : planétaire, satellites et porte-satellites, couronne ; un élément bloqué, une entrée, une sortie.</li>
+<li>Harmonique : générateur d'ondes, couronne flexible, couronne rigide ; différence du nombre de dents ; jeu quasi nul.</li>
+<li>Roue et vis sans fin : très grand rapport, rendement faible (50 à 90 % pour un étage), irréversibilité possible.</li>
+</ul>
+\[ n_s = \frac{n_e}{i} \qquad C_s \simeq C_m\, i_{tot}\, \eta_{tot} \]
+</article>
+
+<div class="fin-partie" data-section="reducteurs"></div>
+</section>
+
 </main>
 <script src="../../../commun/vendor/katex/katex.min.js"></script>
 <script src="../../../commun/vendor/katex/auto-render.min.js"></script>
