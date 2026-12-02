@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr" data-module="robotique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>Chaînes et accouplements · Robotique médicale</title>
+<link rel="stylesheet" href="../../../commun/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../commun/css/cours.css">
+<link rel="stylesheet" href="../../../commun/css/barre.css">
+<script src="../../../registre.js"></script>
+<script src="../../../commun/js/plateforme.js"></script>
+<script src="../module.js"></script>
+</head>
+<body>
+<main>
+<p class="etiquette" data-etiquette></p>
+<h1>Chaînes et accouplements</h1>
+<p class="chapeau">Deux autres façons de transmettre la rotation : la chaîne, robuste mais à tenir loin du patient, et l'accouplement, qui relie deux arbres en compensant leur désalignement.</p>
+
+<h2>Les chaînes</h2>
+<p>Une chaîne transmet le mouvement <strong>sans glissement</strong> et supporte des <strong>efforts très élevés</strong>. Elle demande :</p>
+<ul>
+<li>une tension correcte ;</li>
+<li>une protection ;</li>
+<li>le plus souvent, une lubrification.</li>
+</ul>
+<div class="tableau"><table>
+<tr><th>Besoin</th><th>Choix</th></tr>
+<tr><td>Axe robotique léger</td><td>Courroie synchrone : moins de bruit, moins de masse</td></tr>
+<tr><td>Robustesse ou température de service prioritaire</td><td>Chaîne</td></tr>
+</table></div>
+
+<h2>La chaîne en milieu médical</h2>
+<p>Les transmissions par chaîne <strong>ne sont pas utilisées à proximité directe du patient</strong>, pour des raisons d'<strong>hygiène</strong> (lubrification par graisse ou huile) et de <strong>bruit</strong>. Elles peuvent en revanche servir :</p>
+<ul>
+<li>dans les mécanismes de levage lourds ;</li>
+<li>dans les systèmes de convoyage de charges médicales (manutention des lits, flux de stérilisation) ;</li>
+<li>dans les châssis internes de certains équipements.</li>
+</ul>
+
+<h2>Les accouplements</h2>
+<p>Un <strong>accouplement</strong> transmet le couple entre deux arbres. Selon son type, il compense un désalignement :</p>
+<ul>
+<li><strong>radial</strong> : les deux axes sont parallèles mais décalés ;</li>
+<li><strong>axial</strong> : les arbres s'écartent ou se rapprochent le long de l'axe ;</li>
+<li><strong>angulaire</strong> : les axes forment un angle.</li>
+</ul>
+<p>Un accouplement <strong>trop rigide</strong> avec des axes mal alignés <strong>charge inutilement les paliers</strong> de rotation. On choisit donc le type d'accouplement selon le désalignement en présence. Le cours cite :</p>
+<div class="tableau"><table>
+<tr><th colspan="2">Types d'accouplements cités par le cours</th></tr>
+<tr><td>Accouplement rigide</td><td>Accouplement d'Oldham</td></tr>
+<tr><td>Accouplement joint de cardan</td><td>Accouplement élastique</td></tr>
+<tr><td>Accouplement à soufflet</td><td>Accouplement magnétique</td></tr>
+</table></div>
+<p>Le support reçu ne détaille pas chaque type : seuls leurs noms sont donnés.</p>
+
+<h2>À retenir</h2>
+<ul>
+<li>Chaîne : sans glissement, efforts très élevés, mais tension, protection et lubrification.</li>
+<li>En milieu médical : jamais près du patient (hygiène, bruit) ; levage, convoyage, châssis.</li>
+<li>Accouplement : transmet le couple, compense un désalignement radial, axial ou angulaire.</li>
+<li>Trop rigide et mal aligné : il charge les paliers.</li>
+</ul>
+
+</main>
+<script src="../../../commun/vendor/katex/katex.min.js"></script>
+<script src="../../../commun/vendor/katex/auto-render.min.js"></script>
+<script src="../../../commun/js/lib.js"></script>
+<script src="../../../commun/js/nav.js"></script>
+<script src="../../../commun/js/schema.js"></script>
+<script src="../schemas.js"></script>
+</body>
+</html>

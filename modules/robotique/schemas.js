@@ -354,6 +354,17 @@ window.SCHEMAS = {
            [{ id: "a2", t: "> 1 pour un réducteur", s: "formules du couple (1.3), (4.7)", k: "fort" }, { id: "b2", t: "< 1 pour un réducteur", s: "engrenages, trains", k: "fort" }]],
     liens: [["r", "a"], ["r", "b"], ["a", "a2"], ["b", "b2"]] },
 
+  "sc-courroies": { titre: "Les courroies et les profils synchrones",
+    cols: [[{ id: "c", t: "Courroie" }],
+           [{ id: "pl", t: "Plate" }, { id: "tr", t: "Trapézoïdale" }, { id: "pv", t: "Poly V" }, { id: "sy", t: "Crantée (synchrone)", s: "sans glissement", k: "doux" }],
+           [{ id: "at", t: "AT (trapézoïdal)", s: "rigidité, précision" }, { id: "htd", t: "HTD (curviligne)", s: "couple maximal" }, { id: "gt", t: "GT / STD", s: "jeu nul, silence, vitesse", k: "fort" }]],
+    liens: [["c", "pl"], ["c", "tr"], ["c", "pv"], ["c", "sy"], ["sy", "at"], ["sy", "htd"], ["sy", "gt"]] },
+
+  "sc-reducteurs": { titre: "Les familles de réducteurs",
+    cols: [[{ id: "r", t: "Réducteur", s: "vitesse divisée, couple multiplié" }],
+           [{ id: "cy", t: "Engrenages parallèles", s: "rendement 92 à 98 %" }, { id: "co", t: "Couple conique", s: "renvoi d'angle à 90°" }, { id: "vs", t: "Roue et vis sans fin", s: "très grand rapport, rendement faible" }, { id: "pl", t: "Planétaire", s: "compact, coaxial, peu de jeu", k: "doux" }, { id: "ha", t: "Harmonique", s: "jeu quasi nul, 30 à 320", k: "fort" }]],
+    liens: [["r", "cy"], ["r", "co"], ["r", "vs"], ["r", "pl"], ["r", "ha"]], vgap: 12 },
+
   /* ---------- Dessin : le bras 2R (page « L'essentiel en schémas ») ---------- */
   "sc-dessin-2r": function (boite, S) {
     var el = S.el, svg = S.svg(boite, "Le bras 2R : angles, position, espace de travail", 490);

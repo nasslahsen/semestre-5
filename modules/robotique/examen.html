@@ -37,14 +37,42 @@
 <main>
 <p class="etiquette">Robotique médicale</p>
 <h1>Préparer l'examen</h1>
-<p class="chapeau">Deux cours dans ce module : la robotique biomédicale (description, repères, matrices, modèles du robot) et les éléments mécaniques (axe, assemblages, roulements, engrenages). Cette page dit quoi apprendre en premier, comment répartir trois jours, toutes les méthodes de calcul, et les questions de cours à savoir faire.</p>
+<p class="chapeau" data-sm="bio">Deux cours dans ce module : la robotique biomédicale (description, repères, matrices, modèles du robot) et les éléments mécaniques (axe, assemblages, roulements, engrenages). Cette page dit quoi apprendre en premier, comment répartir trois jours, toutes les méthodes de calcul, et les questions de cours à savoir faire.</p>
 
-<div class="jouer"><span><small>Exercice de révision</small>Le bras 3R de l'échographie (MGD) du Pr. El Hansali, corrigé question par question</span><a class="btn-jouer" href="court/annales.html">Ouvrir</a></div>
+<p class="chapeau" data-sm="meca">L'examen d'éléments mécaniques en robotique : ce que le professeur a annoncé, le QCU d'entraînement, le plan de révision, toutes les méthodes de calcul et les questions de cours.</p>
+
+<div data-sm="meca">
+<h2>Ce que le professeur a annoncé</h2>
+<ul>
+<li>Un <strong>QCU</strong> : une seule bonne réponse par question, avec des <strong>calculs</strong>.</li>
+<li>Le programme se limite au <strong>support 1 à 4 du Pr. Oubrek</strong> : architecture d'un axe, assemblages, guidages, transmissions (jusqu'aux réducteurs).</li>
+<li>Le reste du module (robotique biomédicale) n'est pas dans cet examen.</li>
+</ul>
+<div class="jouer"><span><small>Entraînement à l'examen</small>QCU d'entraînement : 70 questions sur le support 1 à 4, dont 35 calculs, corrigées pas à pas</span><a class="btn-jouer" href="qcu.html">Commencer</a></div>
+<h2>Réussir un QCU avec calculs</h2>
+<ul>
+<li>Fais toujours le calcul sur papier avant de lire les réponses : les mauvaises réponses sont les résultats des erreurs classiques.</li>
+<li>Avant de calculer, passe tout dans les bonnes unités : n en tr/min mais ω en rad/s, angles en radians, d en mètres pour T et Fₜ, Mₜ en N·mm pour le diamètre d'un arbre, P en W.</li>
+<li>Vérifie quel rapport la formule attend : \(i = \omega_e/\omega_s\) (plus grand que 1) pour le couple, \(i_{12} = Z_1/Z_2\) pour la vitesse d'un engrenage, \(i = Z_2/Z_1\) pour une courroie.</li>
+<li>Contrôle le sens : un réducteur divise la vitesse et multiplie le couple ; le rendement fait toujours un peu baisser le couple.</li>
+<li>Roulements : p = 3 pour les billes, 10/3 pour les rouleaux ; L₁₀ en millions de tours, L₁₀ₕ en heures.</li>
+</ul>
+<h2>Le plan de révision</h2>
+<ol class="jours">
+<li><div class="jour-texte"><h3>Séance 1 : l'axe et les assemblages</h3><p><a href="chapitres/chapitre-5.html">Architecture d'un axe</a> puis <a href="chapitres/chapitre-6.html">assemblages</a> : Formules clés et cartes de chaque section. Méthodes 1 et 2 sur papier.</p></div><button type="button" class="jour-fait" data-jour="m1" aria-pressed="false">Marquer fait</button></li>
+<li><div class="jour-texte"><h3>Séance 2 : les guidages</h3><p><a href="chapitres/chapitre-7.html">Guidages rotatifs et linéaires</a> : familles de roulements, L₁₀, fixe-libre, précharge, guidages linéaires (vitesses et jeux à connaître). Méthode 3.</p></div><button type="button" class="jour-fait" data-jour="m2" aria-pressed="false">Marquer fait</button></li>
+<li><div class="jour-texte"><h3>Séance 3 : les transmissions</h3><p><a href="chapitres/chapitre-8.html">Transmissions</a> : arbre, engrenages, trains, courroies, chaînes, accouplements, réducteurs et leur tableau. Méthodes 4 à 7.</p></div><button type="button" class="jour-fait" data-jour="m3" aria-pressed="false">Marquer fait</button></li>
+<li><div class="jour-texte"><h3>Séance 4 : examen blanc</h3><p><a href="qcu.html">QCU d'entraînement</a> en mode « Examen blanc », puis « Mes erreurs » jusqu'à ce que la liste soit vide. Termine par les questions de cours de cette page.</p></div><button type="button" class="jour-fait" data-jour="m4" aria-pressed="false">Marquer fait</button></li>
+</ol>
+</div>
+
+<div class="jouer" data-sm="bio"><span><small>Exercice de révision</small>Le bras 3R de l'échographie (MGD) du Pr. El Hansali, corrigé question par question</span><a class="btn-jouer" href="court/annales.html">Ouvrir</a></div>
 <div class="jouer"><span><small>Tout le cours en un coup d'œil</small>L'essentiel en schémas : les schémas et les lignes à retenir des deux cours, et toutes les formules</span><a class="btn-jouer" href="essentiel.html">Ouvrir</a></div>
 
-<div class="schema" id="sc-structure-bio"></div>
+<div class="schema" id="sc-structure-bio" data-sm="bio"></div>
 <div class="schema" id="sc-structure-meca"></div>
 
+<div data-sm="bio">
 <h2>Comment travailler ces trois jours</h2>
 <ul>
 <li>Ne lis pas tout d'un trait. Pour chaque chapitre, lis d'abord les schémas et le bloc Formules clés en bas de chaque notion. Tu ne descends dans le cours que pour ce que tu ne comprends pas.</li>
@@ -68,15 +96,18 @@
 <tr><td><a href="chapitres/chapitre-11.html">Modèle inverse et cinématique</a></td><td><span class="priorite p1">Indispensable</span></td><td>MGI du 2R (accessibilité, Al-Kashi, coude haut et bas), jacobienne et V = J q̇.</td></tr>
 <tr><td><a href="chapitres/chapitre-9.html">TD 1</a></td><td><span class="priorite p1">Indispensable</span></td><td>Classer des robots, robot 3R, sonde d'échographie, vitesses et facteur de réduction.</td></tr>
 </table></div>
-<p>Éléments mécaniques :</p>
+</div>
+<h2 data-sm="meca">Ce qui compte vraiment</h2>
+<p data-sm="bio">Éléments mécaniques :</p>
 <div class="tableau"><table>
 <tr><th>Chapitre</th><th>Priorité</th><th>Ce qu'il faut savoir</th></tr>
 <tr><td><a href="chapitres/chapitre-5.html">Architecture d'un axe</a></td><td><span class="priorite p1">Indispensable</span></td><td>Chaîne fonctionnelle, ω = 2πn/60, P = Cω, réducteur, Δx ≈ L Δθ, critères biomédicaux. La nomenclature : survol, mais savoir lire les unités.</td></tr>
 <tr><td><a href="chapitres/chapitre-6.html">Assemblages et fixations</a></td><td><span class="priorite">À connaître</span></td><td>Une fonction, un élément ; précharge et T ≈ K F₀ d ; clavette ; anneaux, goupilles ; F = kx.</td></tr>
 <tr><td><a href="chapitres/chapitre-7.html">Guidages</a></td><td><span class="priorite p1">Indispensable</span></td><td>Familles de roulements, radial ou butée, choix d'un type, durée L₁₀, fixe-libre, précharge.</td></tr>
-<tr><td><a href="chapitres/chapitre-8.html">Transmissions</a></td><td><span class="priorite p1">Indispensable</span></td><td>Couple d'un arbre, diamètre en torsion, types d'engrenages, module, rapport et entraxe, trains.</td></tr>
+<tr><td><a href="chapitres/chapitre-8.html">Transmissions</a></td><td><span class="priorite p1">Indispensable</span></td><td>Couple d'un arbre, diamètre en torsion, types d'engrenages, module, rapport et entraxe, trains, courroie synchrone (rapport, diamètre primitif, longueur), chaînes, accouplements, réducteurs et leur tableau.</td></tr>
 </table></div>
 
+<div data-sm="bio">
 <h2>Le plan sur trois jours</h2>
 <p>Environ quatre heures par jour. Touche « Marquer fait » quand la journée est finie.</p>
 <ol class="jours">
@@ -86,9 +117,12 @@
 <li><div class="jour-texte"><h3>Le matin de l'examen</h3><p>Rien de nouveau. <a href="essentiel.html">L'essentiel en schémas</a> et ses formules, une seule fois, puis les cartes que tu as ratées.</p></div><button type="button" class="jour-fait" data-jour="j4" aria-pressed="false">Marquer fait</button></li>
 </ol>
 
-<h2>Les calculs : dix méthodes</h2>
+</div>
+
+<h2>Les calculs : les méthodes</h2>
 <p>Les exemples sont ajoutés pour t'entraîner : ce ne sont pas ceux du cours. Fais-les sur papier avant d'ouvrir la correction.</p>
 
+<div data-sm="bio">
 <h3 class="methode">Méthode 1 : le modèle géométrique direct du bras 2R</h3>
 <p class="methode-quand">Quand : on donne les longueurs et les angles articulaires, on demande la position et l'orientation de l'outil.</p>
 \[x = L_1\cos\theta_1 + L_2\cos(\theta_1 + \theta_2) \qquad y = L_1\sin\theta_1 + L_2\sin(\theta_1 + \theta_2) \qquad \varphi = \theta_1 + \theta_2\]
@@ -171,6 +205,8 @@
 <p>Piège : doubler la vitesse ne divise que les temps de mouvement (approche, transfert, retour), pas la prise, la dépose ni la synchronisation.</p>
 </details>
 
+</div>
+
 <h3 class="methode">Méthode 6 : moteur, réducteur, jeu</h3>
 <p class="methode-quand">Quand : on donne un moteur et un réducteur, on demande vitesse, puissance et couple de sortie ; ou un jeu, on demande l'écart en bout de bras.</p>
 \[\omega = \frac{2\pi n}{60} \qquad P = C\omega \qquad \omega_s = \frac{\omega_e}{i} \qquad C_s \simeq \eta\, i\, C_e \qquad \Delta x \simeq L\,\Delta\theta\]
@@ -244,9 +280,42 @@
 <p>Piège : vérifier quelle écriture du rapport la formule attend (ωₑ/ωₛ ou ωₛ/ωₑ).</p>
 </details>
 
+<h3 class="methode">Méthode 11 : courroie synchrone</h3>
+<p class="methode-quand">Quand : on donne les dents des poulies, le pas et l'entraxe ; on demande la vitesse, les diamètres primitifs et la longueur de courroie.</p>
+\[i = \frac{Z_2}{Z_1} \qquad d_p = \frac{Z\,p}{\pi} \qquad L \simeq 2E + \frac{\pi}{2}(d_{p1} + d_{p2}) + \frac{(d_{p2} - d_{p1})^2}{4E}\]
+<p>Exemple ajouté : pas \(p = 2\) mm, \(Z_1 = 16\) (motrice, 1800 tr/min), \(Z_2 = 48\), \(E = 100\) mm.</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>1. Rapport et vitesse de la poulie menée.</p>
+\[i = \frac{Z_2}{Z_1} = \frac{48}{16} = 3\]
+\[n_2 = \frac{n_1}{i} = \frac{1800}{3} = 600\ \text{tr/min}\]
+<p>2. Diamètres primitifs.</p>
+\[d_{p1} = \frac{16 \times 2}{\pi} \approx 10{,}19\ \text{mm} \qquad d_{p2} = \frac{48 \times 2}{\pi} \approx 30{,}56\ \text{mm}\]
+<p>3. Longueur primitive.</p>
+\[L \simeq 2 \times 100 + \frac{\pi}{2}(10{,}19 + 30{,}56) + \frac{(30{,}56 - 10{,}19)^2}{4 \times 100}\]
+\[L \simeq 200 + 64{,}0 + 1{,}0 \approx 265{,}0\ \text{mm}\]
+<p>4. Nombre de dents : \(265{,}0 / 2 \approx 132{,}5\), puis on choisit une longueur standard du fabricant.</p>
+<p>Piège : le demi-tour sur chaque poulie donne \(\frac{\pi}{2}\), pas \(\pi\).</p>
+</details>
+
+<h3 class="methode">Méthode 12 : choisir et calculer un réducteur</h3>
+<p class="methode-quand">Quand : on donne un moteur et un type de réducteur, on demande la vitesse et le couple de sortie, ou le type qui convient.</p>
+\[n_s = \frac{n_e}{i} \qquad C_s \simeq C_m\, i\, \eta \qquad P_s = \eta\, P_e\]
+<p>Exemple ajouté : moteur 0,3 N·m à 3000 tr/min, réducteur harmonique \(i = 100\), \(\eta = 0{,}80\) (plage 70 à 85 %).</p>
+<details class="corrige"><summary>Voir la correction</summary>
+<p>1. Vitesse de sortie.</p>
+\[n_s = \frac{3000}{100} = 30\ \text{tr/min}\]
+<p>2. Couple de sortie.</p>
+\[C_s \simeq 0{,}3 \times 100 \times 0{,}80 = 24\ \text{N}\cdot\text{m}\]
+<p>3. Vérification par les puissances.</p>
+\[P_e = C_m\,\omega_e = 0{,}3 \times \frac{2\pi \times 3000}{60} \approx 94{,}2\ \text{W}\]
+\[P_s = C_s\,\omega_s = 24 \times \frac{2\pi \times 30}{60} \approx 75{,}4\ \text{W} = 0{,}80 \times 94{,}2\]
+<p>Pour choisir le type, lis le tableau du cours : un étage d'engrenages cylindriques ne dépasse pas 6, la roue et vis sans fin perd beaucoup (50 à 90 %), l'harmonique donne 30 à 320 sans jeu.</p>
+</details>
+
 <h2>Questions de cours à savoir faire</h2>
 <p>Réponds à voix haute ou sur papier, puis ouvre.</p>
 
+<div data-sm="bio">
 <h3>A. Le robot</h3>
 <p>1. Donne la définition d'un robot retenue par le cours et ses quatre mots clés.</p>
 <details class="corrige"><summary>Voir la réponse</summary>
@@ -320,6 +389,8 @@
 <p>La vitesse de l'outil quand seule l'articulation correspondante bouge, à vitesse 1.</p>
 </details>
 
+</div>
+
 <h3>E. L'axe et les assemblages</h3>
 <p>15. Quels sont les constituants d'un axe, et de quoi dépend la précision de l'outil ?</p>
 <details class="corrige"><summary>Voir la réponse</summary>
@@ -354,6 +425,33 @@
 <ul><li>Axes parallèles : denture droite, denture hélicoïdale (progressive, silencieuse).</li><li>Axes concourants : engrenages coniques.</li><li>Axes gauches : roue et vis sans fin (grand rapport, souvent irréversible).</li></ul>
 </details>
 
+<h3>G. Courroies, chaînes, accouplements, réducteurs</h3>
+<p>22. Quels sont les types de courroies, et pourquoi une courroie synchrone ne glisse-t-elle pas ?</p>
+<details class="corrige"><summary>Voir la réponse</summary>
+<ul><li>Plate.</li><li>Trapézoïdale.</li><li>Poly V.</li><li>Crantée (synchrone).</li></ul>
+<p>La courroie synchrone a des dents qui s'engrènent dans celles des poulies : pas de glissement cinématique nominal.</p>
+</details>
+<p>23. Donne l'avantage et une application de chaque profil AT, HTD, GT / STD.</p>
+<details class="corrige"><summary>Voir la réponse</summary>
+<ul><li>AT (trapézoïdal) : forte rigidité de la dent, précision ; axes de transfert linéaire, indexeurs.</li><li>HTD (curviligne) : capacité de couple maximale ; articulations de base (axes 1 et 2 de bras lourds).</li><li>GT / STD (curviligne modifié) : jeu nul, silence, vitesse ; effecteurs, robotique mobile, CNC, imprimantes 3D.</li></ul>
+</details>
+<p>24. Pourquoi évite-t-on les chaînes près du patient, et où peut-on les utiliser ?</p>
+<details class="corrige"><summary>Voir la réponse</summary>
+<p>Hygiène (lubrification par graisse ou huile) et bruit.</p>
+<p>Elles servent loin du patient : levage lourd, convoyage de charges médicales (lits, stérilisation), châssis internes.</p>
+</details>
+<p>25. Rôle d'un accouplement ? Que se passe-t-il s'il est trop rigide ?</p>
+<details class="corrige"><summary>Voir la réponse</summary>
+<p>Il transmet le couple entre deux arbres et compense, selon son type, un désalignement radial, axial ou angulaire.</p>
+<p>Trop rigide avec des axes mal alignés, il charge inutilement les paliers.</p>
+<p>Types cités : rigide, Oldham, joint de cardan, élastique, à soufflet, magnétique.</p>
+</details>
+<p>26. Explique le fonctionnement d'un réducteur planétaire et d'un réducteur harmonique.</p>
+<details class="corrige"><summary>Voir la réponse</summary>
+<p>Planétaire : planétaire, satellites et porte-satellites, couronne. Un élément bloqué, un en entrée, le troisième en sortie.</p>
+<p>Harmonique : générateur d'ondes, couronne flexible, couronne rigide. La déformation élastique et une différence du nombre de dents donnent un grand rapport, sans jeu.</p>
+</details>
+
 <div id="par-chapitre"></div>
 </main>
 <script src="../../commun/js/examen.js"></script>
@@ -367,6 +465,13 @@
   var sm = new URLSearchParams(location.search).get("sm") || "bio";
   var b = String.fromCharCode(92);
   renderMathInElement(document.body, { delimiters: [{ left: b + "[", right: b + "]", display: true }, { left: b + "(", right: b + ")", display: false }], throwOnError: false });
+  // un examen par cours : on ne montre que ce qui concerne le sous-module choisi, puis on renumérote méthodes et questions
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sm]"), function (el) { if (el.getAttribute("data-sm") !== sm) el.hidden = true; });
+  function visible(el) { for (var e = el; e && e !== document.body; e = e.parentElement) if (e.hidden) return false; return true; }
+  var kM = 0, kQ = 0, kL = 0;
+  Array.prototype.forEach.call(document.querySelectorAll("h3.methode"), function (h) { if (visible(h)) h.innerHTML = h.innerHTML.replace(/^Méthode \d+/, "Méthode " + (++kM)); });
+  Array.prototype.forEach.call(document.querySelectorAll("main > p, main > div > p"), function (p) { if (visible(p) && /^\d+\. /.test(p.textContent) && p.nextElementSibling && p.nextElementSibling.matches("details.corrige")) p.innerHTML = p.innerHTML.replace(/^\d+\./, (++kQ) + "."); });
+  Array.prototype.forEach.call(document.querySelectorAll("main h3"), function (h) { if (visible(h) && /^[A-Z]\. /.test(h.textContent)) h.innerHTML = h.innerHTML.replace(/^[A-Z]\./, String.fromCharCode(65 + kL++) + "."); });
   var CLE = "s5-examen-robotique", faits = {};
   try { faits = JSON.parse(localStorage.getItem(CLE) || "{}") || {}; } catch (e) { faits = {}; }
   Array.prototype.forEach.call(document.querySelectorAll(".jour-fait"), function (bt) {

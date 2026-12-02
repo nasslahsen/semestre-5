@@ -692,6 +692,64 @@ test("chapitre 8 : trains, rendement en cascade, réducteur du boss", () => {
   proche(Math.cbrt(16 * Cs * 1000 / (Math.PI * 30)), 5.6, 0.03);
 });
 
+test("chapitre 8 : courroies, réducteurs (niveaux et exemples des pages)", () => {
+  const dp = (Z, p) => Z * p / Math.PI;                                             // (4.9)
+  const Lc = (E, d1, d2) => 2 * E + Math.PI / 2 * (d1 + d2) + (d2 - d1) ** 2 / (4 * E); // (4.10)
+  // page : exemple 3M du cours
+  proche(dp(20, 3), 19.10, 0.005); proche(dp(60, 3), 57.30, 0.005);
+  proche(Lc(120, dp(20, 3), dp(60, 3)), 363, 0.5); proche(Math.round(Lc(120, dp(20, 3), dp(60, 3)) / 3), 121, 0);
+  // niveau courroies : 18 / 54 dents, pas 5 mm, E = 150 mm
+  proche(1500 * 18 / 54, 500, 1e-9);
+  proche(dp(18, 5), 28.65, 0.005); proche(dp(54, 5), 85.94, 0.005);
+  proche(Lc(150, dp(18, 5), dp(54, 5)), 485.5, 0.05);
+  proche(2 * 150 + Math.PI * (dp(18, 5) + dp(54, 5)) + (dp(54, 5) - dp(18, 5)) ** 2 / 600, 665, 1);  // l'erreur π au lieu de π/2
+  proche(2 * 150 + Math.PI / 2 * (dp(18, 5) + dp(54, 5)), 480, 1e-9);
+  // examen, méthode courroie : pas 2 mm, 16 / 48 dents, E = 100 mm
+  proche(Lc(100, dp(16, 2), dp(48, 2)), 265.0, 0.05); proche(1800 / 3, 600, 0);
+  // page réducteurs : 0,25 N·m à 4500 tr/min, i = 30, η = 0,92
+  proche(4500 / 30, 150, 0); proche(0.25 * 30 * 0.92, 6.9, 1e-9);
+  // niveau réducteurs : 0,4 N·m à 3000 tr/min, i = 25
+  proche(3000 / 25, 120, 0); proche(0.4 * 25 * 0.92, 9.2, 1e-9); proche(0.4 * 25 * 0.6, 6, 1e-9);
+  // examen, méthode réducteur : harmonique i = 100, η = 0,8
+  const we = 2 * Math.PI * 3000 / 60, Pe = 0.3 * we, Ps = 24 * we / 100;
+  proche(0.3 * 100 * 0.8, 24, 1e-9); proche(Pe, 94.2, 0.05); proche(Ps, 75.4, 0.05); proche(Ps / Pe, 0.8, 1e-12);
+});
+
+test("QCU d'entraînement (éléments mécaniques) : chaque bonne réponse recalculée", () => {
+  const vm = require("vm"), fs = require("fs");
+  const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(__dirname + "/../modules/robotique/qcu-meca.js", "utf8"), ctx);
+  const Q = ctx.window.QCU;
+  const w = (n) => 2 * Math.PI * n / 60, rad = (d) => d * Math.PI / 180;
+  const dp = (Z, p) => Z * p / Math.PI, Lc = (E, d1, d2) => 2 * E + Math.PI / 2 * (d1 + d2) + (d2 - d1) ** 2 / (4 * E);
+  const attendu = {
+    "axe-omega": w(1500), "axe-puissance": 0.4 * w(3000), "axe-couple": 60 * 200 / (2 * Math.PI * 2000),
+    "axe-reducteur-couple": 0.8 * 50 * 0.3, "axe-reducteur-vitesse": 3000 / 50, "axe-rigidite": 20 / rad(0.5),
+    "axe-jeu": 0.6 * rad(0.1) * 1000, "axe-jeu-inverse": (0.0005 / 0.5) * 180 / Math.PI,
+    "vis-couple": 0.2 * 5000 * 0.008, "vis-precharge": 10 / (0.2 * 0.01) / 1000, "cle-ft": 2 * 10 / 0.02,
+    "cle-tau": 1000 / (6 * 25), "cle-complet": (2 * 15 / 0.025) / (8 * 30), "ressort-force": 2 * 15, "ressort-raideur": 24 / 8,
+    "guid-raideur": 500 / 0.02, "l10-billes": (4 / 1) ** 3, "l10-rouleaux": (20 / 5) ** (10 / 3), "l10h": 64e6 / (60 * 500),
+    "l10h-complet": (6 / 2) ** 3 * 1e6 / (60 * 1000), "l10-double": 2 ** 3,
+    "arbre-couple": 60 * 1500 / (2 * Math.PI * 1450), "arbre-diametre": Math.cbrt(16 * 30000 / (Math.PI * 50)),
+    "eng-diametre": 2.5 * 32, "eng-entraxe": 2 * (20 + 50) / 2, "eng-vitesse": 1200 * 20 / 60, "eng-train": 3000 / 4 / 5,
+    "eng-rendement": 0.95 ** 3, "eng-couple": 0.2 * 36 * 0.9, "eng-module": 2.34 * Math.sqrt(900 / (10 * 100)),
+    "cour-vitesse": 1000 / (50 / 20), "cour-dp": dp(40, 5), "cour-longueur": Lc(150, 30, 90), "cour-dents": 600 / 5,
+    "red-planetaire": 0.5 * 20 * 0.92
+  };
+  const nombre = (t) => parseFloat((t.replace(/[\s  ]/g, "").replace(",", ".").match(/-?\d+(\.\d+)?/) || [NaN])[0]);
+  const ids = new Set();
+  Q.forEach((q) => {
+    assert.ok(!ids.has(q.id), "id en double : " + q.id); ids.add(q.id);
+    assert.strictEqual(q.o.length, 4, q.id); assert.strictEqual(new Set(q.o).size, 4, q.id + " : options identiques");
+    if (!q.calc) return;
+    assert.ok(q.id in attendu, "calcul non vérifié : " + q.id);
+    const v = q.id === "l10-double" ? 8 : nombre(q.o[0]), a = attendu[q.id];
+    assert.ok(Math.abs(v - a) <= Math.max(0.006 * Math.abs(a), 0.005), `${q.id} : ${q.o[0]} au lieu de ${a}`);
+    // aucune mauvaise option ne tombe sur la bonne valeur
+    q.o.slice(1).forEach((o) => { const x = nombre(o.replace(/^Divisée par /, "")); if (!isNaN(x)) assert.ok(Math.abs(x - a) > 0.006 * Math.abs(a), `${q.id} : l'option ${o} est juste aussi`); });
+  });
+  assert.strictEqual(Object.keys(attendu).filter((k) => !ids.has(k)).length, 0);
+});
+
 // Module Informatique médicale : calculs des niveaux (appariement, risque, temps de traitement, chaîne de passages, taux)
 test("informatique médicale : réponses attendues dans les niveaux", () => {
   const S = require("../modules/informatique/sis.js").calc;
