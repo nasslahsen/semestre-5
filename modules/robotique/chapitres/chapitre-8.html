@@ -79,6 +79,8 @@
 </table></div>
 <p>Attention aux unités : \(M_t\) est en N·mm, pas en N·m (1 N·m = 1000 N·mm). Le diamètre varie comme la racine cubique du moment : doubler \(M_t\) ne multiplie \(d\) que par \(\sqrt[3]{2} \approx 1{,}26\).</p>
 
+<figure class="photo"><img src="../images/meca-arbre-rompu.jpg" alt="Arbre rompu en torsion"><figcaption>Un arbre rompu en torsion : ce qui arrive quand le diamètre est trop faible.<small>Photo du cours « M353, EM.2 Éléments mécaniques en robotique ».</small></figcaption></figure>
+
 <div id="fig-diametre"></div>
 
 <div class="schema" id="sc-arbre"></div>
@@ -106,6 +108,8 @@
 <h4>Des dents qui ne glissent pas</h4>
 <p>Deux roues dentées en prise se poussent dent après dent : aucune ne peut glisser par rapport à l'autre. La petite roue doit donc faire plus de tours que la grande pour faire passer le même nombre de dents. Le rapport entre leurs vitesses est fixé par la géométrie : il reste constant.</p>
 <p>Selon la manière dont les axes sont placés et dont les dents sont taillées, on obtient des familles d'engrenages différentes : <strong>axes parallèles</strong>, axes qui se coupent, axes qui se croisent sans se toucher.</p>
+
+<figure class="photo"><img src="../images/meca-boite-vitesses.jpg" alt="Boîte de vitesses automobile ouverte"><figcaption>Une boîte de vitesses ouverte : plusieurs couples d'engrenages de tailles différentes.<small>Photo du cours « M353, EM.2 Éléments mécaniques en robotique ».</small></figcaption></figure>
 
 <div id="fig-vocabulaire"></div>
 
@@ -329,6 +333,8 @@
 \[ d_p = \frac{Z\,p}{\pi} \qquad (4.9) \]
 <p>avec \(d_p\) le diamètre primitif de la poulie, \(Z\) son nombre de dents et \(p\) le pas de la courroie. Le périmètre primitif \(\pi d_p\) contient exactement \(Z\) pas.</p>
 
+<div id="fig-courroie"></div>
+
 <h4>Les profils de courroies synchrones</h4>
 <p>Les courroies synchrones se présentent sous différents profils, selon les exigences fonctionnelles :</p>
 <div class="tableau"><table>
@@ -401,6 +407,8 @@
 <li><strong>axial</strong> : les arbres s'écartent ou se rapprochent le long de l'axe ;</li>
 <li><strong>angulaire</strong> : les axes forment un angle.</li>
 </ul>
+<div id="fig-desalignement"></div>
+
 <p>Un accouplement <strong>trop rigide</strong> avec des axes mal alignés <strong>charge inutilement les paliers</strong> de rotation. On choisit donc le type d'accouplement selon le désalignement en présence. Le cours cite :</p>
 <div class="tableau"><table>
 <tr><th colspan="2">Types d'accouplements cités par le cours</th></tr>
@@ -436,6 +444,8 @@
 </ul>
 <p>Les formules du chapitre s'appliquent : rapport \(i = \omega_e/\omega_s\), vitesse de sortie \(\omega_s = \omega_e / i\), couple de sortie \(C_s \simeq C_m\, i_{tot}\, \eta_{tot}\) (4.7).</p>
 
+<div id="fig-reducteur-barres"></div>
+
 <h4>Les familles de réducteurs</h4>
 <p>Les réducteurs mécaniques les plus utilisés dans l'industrie :</p>
 <ul>
@@ -464,6 +474,8 @@
 <li>les <strong>satellites</strong> et leur <strong>porte-satellites</strong> (planet gears and carrier) ;</li>
 <li>la <strong>couronne</strong> (ring gear).</li>
 </ul>
+<div id="fig-planetaire"></div>
+
 <p>Pour transmettre de la puissance, il faut <strong>trois rôles distincts</strong> répartis entre ces éléments :</p>
 <ul>
 <li>on <strong>bloque</strong> un élément ;</li>
@@ -535,5 +547,8 @@
 <script src="../figures/denture.js"></script>
 <script src="../figures/rapport-engrenage.js"></script>
 <script src="../figures/trains-engrenages.js"></script>
+<script src="../figures/courroies.js"></script>
+<script src="../figures/chaines-accouplements.js"></script>
+<script src="../figures/reducteurs.js"></script>
 </body>
 </html>
