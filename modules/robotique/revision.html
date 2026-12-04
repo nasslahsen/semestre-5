@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr" data-module="robotique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<title>Révision express · Éléments mécaniques</title>
+<link rel="stylesheet" href="../../commun/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../commun/css/cours.css">
+<link rel="stylesheet" href="../../commun/css/barre.css">
+<script src="../../registre.js"></script>
+<script src="../../commun/js/plateforme.js"></script>
+<script src="module.js"></script>
+<style>
+  .rx-outils { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
+  .rx-outils button { min-height: 48px; padding: 0 18px; border: 1.5px solid #c9cdd6; border-radius: 12px; background: #fff; color: #15171f; font: 600 16px Inter, sans-serif; cursor: pointer; }
+  .rx-outils button[aria-pressed="true"] { border-color: var(--jeu); background: var(--jeu-pale); color: var(--jeu-texte); }
+  .rx { padding: 16px 0 14px; border-top: 1.5px solid var(--trait, #e3e6ee); }
+  .rx-q { margin: 0 0 8px; font-weight: 600; font-size: 18px; }
+  .rx-q span { color: var(--jeu-texte); font-family: "JetBrains Mono", monospace; margin-right: 6px; }
+  .rx-r { padding: 10px 18px; border-left: 4px solid var(--jeu); background: #f6f7f9; border-radius: 0 12px 12px 0; }
+  .rx-r p { margin: 4px 0; }
+  .rx-r .katex-display { margin: 4px 0; }
+  body.cacher .rx-r { display: none; }
+  body.cacher .rx-voir { display: inline-flex; }
+  .rx-voir { display: none; min-height: 44px; align-items: center; padding: 0 16px; border: 1.5px solid var(--trait, #e3e6ee); border-radius: 12px; background: #fff; color: var(--lien, #3b5bdb); font: 600 16px Inter, sans-serif; cursor: pointer; }
+  body.cacher .rx.vu .rx-r { display: block; }
+  body.cacher .rx.vu .rx-voir { display: none; }
+</style>
+</head>
+<body>
+<header id="barre"></header>
+<main>
+<p class="etiquette">Éléments mécaniques en robotique</p>
+<h1>Révision express</h1>
+<p class="chapeau">Toutes les questions d'examen des chapitres 1 à 4 du support du Pr. Oubrek, chacune avec sa réponse écrite juste en dessous : formules, unités, faits à connaître et calculs pas à pas. Lis-les d'un trait, puis cache les réponses pour te tester avant le QCU.</p>
+<div class="rx-outils">
+  <button type="button" id="cacher" aria-pressed="false">Cacher les réponses</button>
+</div>
+<div id="liste"><p>Chargement des questions…</p></div>
+<div class="jouer"><span><small>Ensuite</small>Le QCU d'entraînement, en mode « Examen blanc »</span><a class="btn-jouer" href="qcu.html">Ouvrir</a></div>
+</main>
+<script src="../../commun/vendor/katex/katex.min.js"></script>
+<script src="../../commun/vendor/katex/auto-render.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var P = PLATEFORME, mid = P.courant, SM = "meca";
+  P.barre(document.getElementById("barre"), { carte: P.urlPlan(mid, SM) });
+  var b = String.fromCharCode(92);
+  var chs = P.chapitresDe(mid, SM, "cours");
+  Promise.all(chs.map(function (ch) {
+    return fetch("court/chapitre-" + ch.id + ".html").then(function (r) { return r.ok ? r.text() : ""; }).catch(function () { return ""; });
+  })).then(function (pages) {
+    var liste = document.getElementById("liste"), html = "", total = 0;
+    pages.forEach(function (txt, k) {
+      if (!txt) return;
+      var doc = new DOMParser().parseFromString(txt, "text/html");
+      var qs = doc.querySelectorAll(".question-court");
+      if (!qs.length) return;
+      html += "<h2>" + P.nomChapitre(mid, chs[k].id) + " · " + chs[k].titre + "</h2>";
+      Array.prototype.forEach.call(qs, function (q, i) {
+        var texte = q.querySelector(".q"), rep = q.querySelector("details.corrige");
+        if (!texte || !rep) return;
+        var s = rep.querySelector("summary"); if (s) s.remove();
+        var num = texte.querySelector("span"); if (num) num.remove();
+        total++;
+        html += '<div class="rx"><p class="rx-q"><span>' + (i + 1) + ".</span>" + texte.innerHTML + "</p>" +
+          '<button type="button" class="rx-voir">Voir la réponse</button><div class="rx-r">' + rep.innerHTML + "</div></div>";
+      });
+    });
+    liste.innerHTML = html || "<p>Les questions n'ont pas pu être chargées.</p>";
+    renderMathInElement(liste, { delimiters: [{ left: b + "[", right: b + "]", display: true }, { left: b + "(", right: b + ")", display: false }], throwOnError: false });
+    Array.prototype.forEach.call(liste.querySelectorAll(".rx-voir"), function (bt) {
+      bt.addEventListener("click", function () { bt.parentNode.classList.add("vu"); });
+    });
+  });
+  var bc = document.getElementById("cacher");
+  bc.addEventListener("click", function () {
+    var c = !document.body.classList.contains("cacher");
+    document.body.classList.toggle("cacher", c);
+    bc.setAttribute("aria-pressed", c ? "true" : "false");
+    bc.textContent = c ? "Afficher toutes les réponses" : "Cacher les réponses";
+    Array.prototype.forEach.call(document.querySelectorAll(".rx.vu"), function (x) { x.classList.remove("vu"); });
+  });
+})();
+</script>
+</body>
+</html>
